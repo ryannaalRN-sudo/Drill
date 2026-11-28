@@ -189,6 +189,9 @@ h3{font-size:1.1rem;font-weight:700}
 .bulle p+p{margin-top:8px}
 .bulle ul.rx{margin:6px 0 4px 18px;display:grid;gap:4px}
 .bulle .btn.sec{display:block;padding:12px}
+.redir{display:grid;gap:8px;margin-top:12px}
+.redir .sous{font-size:.84rem;margin:0}
+.redir .btn.sec{width:100%}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .paysage{display:none}
 @media (orientation:landscape) and (max-height:520px){
@@ -467,6 +470,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.2),inset 0 -5px 9px rgba(40,28,150,.2),0 10px 24px rgba(20,14,80,.35)}
 .vi-logo::before{content:"";position:absolute;left:7px;right:7px;top:3px;height:48%;border-radius:999px 999px 60% 60%/999px 999px 40% 40%;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.05) 80%,rgba(255,255,255,0))}
 .vi-logo svg{position:relative;width:24px;height:24px}
+.bande-teinte{position:fixed;left:0;right:0;top:0;height:6px;z-index:45;pointer-events:none}
 .vi-halo{position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(255,255,255,.75);opacity:0}
 body[data-vue="prescri"] .bulle-ia,body[data-vue="ia"] .bulle-ia,body.en-saisie .bulle-ia,body.panier-ouvert .bulle-ia,body:not([data-vue]) .bulle-ia{opacity:0;transform:scale(.5);pointer-events:none;visibility:hidden;transition:transform .25s ease,opacity .2s,visibility 0s .25s}
 .onglets{bottom:calc(0px - var(--derive))}
@@ -667,6 +671,11 @@ function alertesGroupees(items, titres={}){
     return `<div class="ga ${n}"><p class="ga-t">${n==='info'?ICO.info:ICO.alerte}<span>${titres[n]||t}</span><span class="ga-nb">${l.length}</span></p>${l.map(x=>x.geste?`<div class="ga-i geste">${ICO_COCHE}<span>${x.html}</span></div>`:`<div class="ga-i">${x.html}</div>`).join('')}</div>`;
   }).join('');
 }
+document.addEventListener('click', ev=>{
+  const s=ev.target.closest('[data-scan-meds]');
+  if(s){ ev.preventDefault(); SC=nouveauSC(); SC.lignes=s.dataset.scanMeds.split('|').filter(Boolean); SC.etape='liste'; aller('scan'); return; }
+  const b=ev.target.closest('[data-aller]'); if(!b) return; ev.preventDefault(); aller(b.dataset.aller);
+});
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 const MOTION = window.Motion;
 const sansMouvement = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1961,13 +1970,43 @@ function intentionPrescription(texte){
   if(rep.ttt.some(x=>x!=='aucun') || rep.atcd.some(x=>x!=='aucun') || rep.allergies.some(x=>x!=='aucune') || ['enceinte','allaite'].includes(rep.profil)) return true;
   return !!M && !['Acte prévu'].includes(M.groupe) && !/\d+\s*dents?/.test(t);
 }
+/* Sections de Drill où aller quand l'assistant ne peut pas tout dire */
+function redirectionsIA(texte, deja='', tout=false){
+  if(tout){ const precis = redirectionsIA(texte, deja, false); if(precis) return precis; }
+  const t = norm(texte), b = [];
+  const mol = (()=>{ if(typeof POSO_MX!=='object') return '';
+    if(/amoxi/.test(t) && /clavulan|augmentin/.test(t)) return 'Amoxicilline acide clavulanique';
+    for(const [mq,c] of Object.entries(MARQUES_MX)) if(t.includes(mq)) return c;
+    return Object.keys(POSO_MX).find(k=>!k.includes('+') && t.includes(k)) || ''; })();
+  if(mol && !deja.includes('data-mx')) b.push(`<button class="btn sec" data-mx="${esc(mol)}">Fiche Médicodex : ${esc(mol.charAt(0).toUpperCase()+mol.slice(1))}</button>`);
+  else if(!deja.includes('data-mx') && (tout || /posolog|\bdose|\bmg\b|\bkg\b|galenique|sirop|suspension|comprim|medicament|molecule|contre.?indic|effets? indesir|antibio/.test(t))) b.push(`<button class="btn sec" data-aller="medoc">Chercher dans le Médicodex</button>`);
+  if(!deja.includes('data-ouvrir-prescri') && (tout || /antibio|prescri|ordonnance|abces|cellulite|alveolite|infection|douleur|antalg|donner|mettre|avuls|extraction|enfant|enceinte/.test(t))) b.push(`<button class="btn sec" data-aller="prescri">Remplir le questionnaire Prescri’Dent</button>`);
+  if(tout || /\bcode|ccam|coter|cotation|tarif|factur/.test(t)) b.push(`<button class="btn sec" data-aller="code">Ouvrir le Codage express</button>`);
+  if(tout || /traitement (du|de mon|de ce) patient|ordonnance du patient|interaction|scann/.test(t)) b.push(`<button class="btn sec" data-aller="scan">Scanner l’ordonnance du patient</button>`);
+  return b.length ? `<div class="redir"><p class="sous">Pour aller plus loin dans Drill :</p>${b.join('')}</div>` : '';
+}
 function repondrePrescription(texte){
   const rep = RECO.analyserQuestion(texte);
   const t = norm(texte), hyp = [];
   const antithrombo = (rep.ttt||[]).some(x=>RECO.ANTITHROMBO.includes(x));
   if(!rep.motif && antithrombo && /avuls|extrai|extraction|enlever|arracher|chirurg|operer|implant/.test(t)) rep.motif = /implant/.test(t)?'implant':'avulsion';
   if(!rep.motif){
-    return {html:`<p>Je peux t’aider, mais j’ai besoin de la situation clinique : quel acte ou quelle affection (abcès, cellulite, alvéolite, avulsion, péricoronarite, candidose…) ? Précise aussi l’âge si c’est un enfant, les allergies, les antécédents et les traitements.</p>`, brut:'', ia:true};
+    // antibiotique demandé sans infection précisée : posologies indicatives (amoxicilline en 1re intention), avec mise en garde
+    if(/antibio/.test(t) && typeof reponseAntibioSansInfectionMX==='function'){
+      const ab = reponseAntibioSansInfectionMX(texte);
+      if(ab) return {...ab, html: ab.html + redirectionsIA(texte, ab.html), demande:true};
+    }
+    const tttCites = (rep.ttt||[]).filter(x=>x!=='aucun');
+    if(tttCites.length){
+      const noms = [...new Set(String(texte).split(/[\s,;.!?()]+/).filter(w=>w.length>=4).filter(w=>{ try{ const x=MEDS.identifier(w); return !!(x.spe || x.meds.length); }catch(e){ return false; } }))];
+      let h = `<p>${noms.length?`Ton patient prend <b>${noms.map(esc).join(', ')}</b>. `:''}Pour voir les interactions entre ses médicaments et avec ce que tu vas prescrire, le <b>Scanner</b> analyse tout son traitement : interactions, précautions avant un geste, effets en bouche.</p>`;
+      if(tttCites.includes('antiplaq') && tttCites.some(x=>['aod','avk','heparine'].includes(x))) h += `<p><b>Antiplaquettaire et anticoagulant associés :</b> risque hémorragique majoré. Ne jamais les arrêter sans l’avis du prescripteur ; avant un geste sanglant, hémostase locale soigneuse et avis de ton senior.</p>`;
+      h += `<p class="sous" style="font-size:.86rem">Pour un geste, dis-moi lequel (avulsion, implant, détartrage…) et je te donne la conduite à tenir.</p>`;
+      h += noms.length ? `<div class="redir"><p class="sous">Pour aller plus loin dans Drill :</p><button class="btn sec" data-scan-meds="${esc(noms.join('|'))}">Analyser ce traitement dans le Scanner</button><button class="btn sec" data-aller="prescri">Remplir le questionnaire Prescri’Dent</button></div>` : redirectionsIA(texte, '', true);
+      return {html:h, brut:h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' '), ia:true, demande:true};
+    }
+    const h = `<p>Je peux t’aider, mais la conduite à tenir dépend de la situation clinique : quel acte ou quelle affection (abcès, cellulite, alvéolite, avulsion, péricoronarite, candidose…) ? Précise aussi l’âge si c’est un enfant, les allergies, les antécédents et les traitements.</p>`;
+    return {html: h + redirectionsIA(texte, '', false), brut:h.replace(/<[^>]+>/g,''), ia:true, demande:true};
   }
   if(!rep.profil){ rep.profil='adulte'; hyp.push('adulte'); }
   if(rep.profil==='enfant' && !rep.poids) hyp.push('poids non précisé (doses à calculer)');
@@ -2012,6 +2051,7 @@ function repondreLocal(texte){
   let suite = R.codes.map(carteIA).join('');
   if(R.alternatives.length) suite += `<p class="sous" style="margin-top:12px;font-size:.88rem">Selon le cas :</p>`+R.alternatives.map(carteIA).join('');
   if(R.questions.length) suite += `<p style="margin-top:12px">${R.questions.join('<br>')}</p>`;
+  suite += redirectionsIA(texte, suite, !R.codes.length && !R.alternatives.length);
   const pistes=[...R.codes,...R.alternatives].map(x=>({code:x.c, libelle:LIB[x.c].l, tarif:PRIX[x.c], note:x.pourquoi}));
   return {html: R.texte.map(p=>`<p>${p}</p>`).join('') + suite, suite, brut: R.texte.join(' ').replace(/<[^>]+>/g,''), ia:true, requete:{question:texte, pistes}};
 }
@@ -2048,9 +2088,11 @@ function brancherBulles(racine){
   racine.querySelectorAll('[data-ouvrir-prescri]').forEach(b=>b.onclick=()=>{ if(!IA.derniere) return; P=nouveauP(); P.rep=JSON.parse(JSON.stringify(IA.derniere)); P.i=etapes().length; aller('prescri'); });
 }
 async function envoyer(t){
-  IA.fil.push({moi:true, html:esc(t), brut:t});
+  const avant = IA.fil[IA.fil.length-1], question = IA.fil[IA.fil.length-2];
+  const suiteDe = avant && !avant.moi && avant.demande && question && question.moi ? question.brutComplet || question.brut : '';
+  IA.fil.push({moi:true, html:esc(t), brut:t, brutComplet: suiteDe ? suiteDe+'. '+t : t});
   const hist = IA.fil.slice(-6).map(m=>({role:m.moi?'user':'model', texte:m.brut||''}));
-  const m = repondreLocal(t);
+  const m = repondreLocal(suiteDe ? suiteDe+'. '+t : t);
   m.affine = !!(IA_URL && m.requete);
   IA.fil.push(m);
   const k = IA.fil.length - 1;
@@ -2556,9 +2598,16 @@ aller('accueil');
     const logo = voile.querySelector('.vi-logo');
     // la barre d'état (tout en haut) passe au violet quand le voile l'atteint, et redevient claire quand il se retire
     const barre = document.getElementById('couleurBarre');
-    const teinte = c => { if(barre) barre.content = c; };
+    const teinte = c => {
+      if(barre) barre.content = c;
+      // iOS 26 ignore theme-color dans l'app installée et ne recalcule la couleur que si un calque apparaît ou disparaît en haut de l'écran
+      const b = document.createElement('div'); b.className = 'bande-teinte'; b.style.background = c;
+      document.body.appendChild(b); setTimeout(() => b.remove(), 180);
+    };
     setTimeout(() => teinte('#7A6FF0'), 220);
-    const fin = () => { teinte('#F5F8F8'); voile.remove(); bulle.classList.remove('partie'); enCours = false; };
+    const tour = (bulle._tour = (bulle._tour||0) + 1);   // chaque ouverture a ses propres minuteurs
+    let fini = false;
+    const fin = () => { if(fini) return; fini = true; voile.remove(); teinte('#F5F8F8'); setTimeout(() => { if(bulle._tour === tour) teinte('#F5F8F8'); }, 350); bulle.classList.remove('partie'); enCours = false; };
     // 1. le violet envahit l'écran, la bulle file au centre en grandissant
     A(voile, {clipPath:[`circle(${r.width/2}px at ${cx}px ${cy}px)`, `circle(${couvre(cx,cy)}px at ${cx}px ${cy}px)`]}, {duration:.55, ease:EASE});
     A(logo, {x:[0, mx-cx], y:[0, my-cy]}, {duration:.6, ease:EASE});
@@ -2576,7 +2625,7 @@ aller('accueil');
       const saisie = document.querySelector('#app .saisie');
       if(saisie) A(saisie, {opacity:[0,1], y:[40,0]}, {duration:.7, delay:.45, ease:[.22,1,.36,1]});
     }, 820);
-    setTimeout(() => { if(enCours){ if(vue !== 'ia') aller('ia'); fin(); } }, 3000);   // filet de sécurité
+    setTimeout(() => { if(!fini && bulle._tour === tour){ if(vue !== 'ia') aller('ia'); fin(); } }, 3000);   // filet de sécurité
   };
   const racine = document.documentElement;
   let prevu = 0;

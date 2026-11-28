@@ -520,9 +520,23 @@ function reponsePosologieMX(texte) {
   const nom = m ? m.nom : majMX(cle);
   const titre = enfant ? `${nom}, enfant${kg > 0 ? ` de ${String(kg).replace('.', ',')} kg` : ''}${ageM ? ` (${ageM[1]} ${ageM[2]})` : ''}` : `${nom}, adulte`;
   const lignes = schemas.map(s => { const r = calculMX(s, kg, conc); return `<li><b>${esc(s.t)}</b> : ${esc(r.ligne)} <span class="src">${esc(s.src)}</span></li>`; }).join('');
-  const html = `<p><b>${esc(titre)}</b> : voici les posologies existantes, sans avoir besoin de l’infection.</p><ul class="rx">${lignes}</ul>`
+  const html = `<p><b>${esc(titre)}</b> : voici les posologies selon la situation.</p><ul class="rx">${lignes}</ul>`
     + (enfant && !(kg > 0) ? '<p class="sous" style="font-size:.86rem">Donne-moi le poids pour que je calcule les doses en mg et en mL.</p>' : '')
     + (enfant && kg > 0 && !conc ? '<p class="sous" style="font-size:.86rem">Les volumes en mL pour chaque suspension sont dans la fiche.</p>' : '')
     + `<button class="btn sec" data-mx="${esc(nom)}" style="margin-top:10px;width:100%">Ouvrir la fiche Médicodex</button>`;
-  return { html, suite: '', brut: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), ia: false, requete: null };
+  return { html, suite: '', brut: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), ia: false, requete: null, demande: enfant && !(kg > 0) };
+}
+
+/* « Antibiothérapie pour un enfant de 2 ans, 11 kg » sans infection précisée :
+   on ne bloque pas, on donne les posologies indicatives de l'amoxicilline (1re intention au cabinet)
+   en rappelant que tout dépend de l'infection et de l'avis du senior. */
+function reponseAntibioSansInfectionMX(texte) {
+  const t = nMX(texte);
+  const molNommee = (/amoxi/.test(t) && /clavulan|augmentin/.test(t)) || Object.keys(MARQUES_MX).some(mq => t.includes(mq)) || Object.keys(POSO_MX).some(k => !k.includes('+') && t.includes(k));
+  const poso = reponsePosologieMX(molNommee ? 'posologie ' + texte : 'posologie amoxicilline ' + texte);
+  if (!poso) return null;
+  const mise = `<p><b>Tout dépend de l’infection.</b> Le choix de l’antibiotique, la dose et la durée changent selon le diagnostic (abcès, cellulite, sinusite d’origine dentaire, antibioprophylaxie…), et sans infection avérée un antibiotique n’est souvent pas indiqué. Valide avec ton senior avant de prescrire.</p>`
+    + (molNommee ? '' : `<p>À titre indicatif, l’<b>amoxicilline</b> est l’antibiotique de première intention au cabinet (allergie aux pénicillines : clarithromycine ou azithromycine, fiches dans le Médicodex).</p>`);
+  const fin = `<p class="sous" style="font-size:.86rem">Dis-moi l’infection (abcès, cellulite, péricoronarite…) et je te donne la conduite à tenir complète.</p>`;
+  return { ...poso, html: mise + poso.html + fin, brut: (mise + poso.html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), demande: true };
 }
