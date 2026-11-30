@@ -1189,6 +1189,11 @@ R.analyserQuestion = function(texte){
   const ajT = (cl, k, v) => { if(!rep.ttt.includes(cl)) rep.ttt.push(cl); if(k && v){ rep[k] = rep[k]||[]; if(!rep[k].includes(v)) rep[k].push(v); } };
   const ajA = (v, k, val) => { if(!rep.atcd.includes(v)) rep.atcd.push(v); if(k && val!=null && rep[k]==null) rep[k] = val; };
   const hyp = rep._hyp = [];
+  // « dent de sagesse » : incluse par défaut, mais une dent de sagesse sur arcade (ou en bouche) est une avulsion simple (HAS 2026, tableau 4)
+  if(rep.motif==='avulsion_incluse' && /sagesse/.test(t) && !/inclus|enclav|ectopique|desinclusion|germe/.test(t)){
+    if(/arcade|erupt|en bouche|sortie|evoluee/.test(t)) rep.motif='avulsion';
+    else hyp.push('dent de sagesse incluse (si elle est sur arcade, précise-le : l’antibioprophylaxie n’est alors pas recommandée en population générale)');
+  }
   // Antithrombotiques
   const aapNoms = new Set((t.match(/kardegic|aspirine|aspegic|resitune|plavix|clopidogrel|brilique|ticagrelor|efient|prasugrel|duoplavin/g)||[]).map(x=>({aspegic:'aspirine',resitune:'aspirine',kardegic:'aspirine',plavix:'clopidogrel',brilique:'ticagrelor',efient:'prasugrel'}[x]||x)));
   if(/eliquis|apixaban|xarelto|rivaroxaban|pradaxa|dabigatran|lixiana|edoxaban|\baod\b/.test(t)) ajT('aod');
