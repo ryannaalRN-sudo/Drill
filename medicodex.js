@@ -404,7 +404,8 @@ function ficheMX(m) {
     ${marques.length ? `<details class="pr"${marques.length <= 6 ? ' open' : ''}><summary><span>Marques (${marques.length})</span></summary><ul>${marques.map(s => `<li>${esc(MEDS.titre(s.nom))}${s.pres.length ? `<small class="sous" style="display:block">${esc(s.pres.join(' · '))}</small>` : ''}</li>`).join('')}</ul></details>` : ''}
     ${generiques.length ? `<details class="pr" style="margin-top:8px"><summary><span>Génériques (${generiques.length})</span></summary><ul>${generiques.map(s => `<li>${esc(MEDS.titre(s.nom))}${s.pres.length ? `<small class="sous" style="display:block">${esc(s.pres.join(' · '))}</small>` : ''}</li>`).join('')}</ul></details>` : ''}
     <button class="btn sec" id="mxPrescri" style="width:100%;margin-top:16px">Ajouter à une ordonnance Prescri’Dent</button>
-    <p class="demo">Sources : base de données publique des médicaments et RCP (ANSM), HAS 2026 (antibiotiques en pratique bucco-dentaire). Vérifie toujours la dose avant de prescrire.</p>`;
+    <p class="demo">Sources : base de données publique des médicaments et RCP (ANSM), HAS 2026 (antibiotiques en pratique bucco-dentaire). Vérifie toujours la dose avant de prescrire.</p>
+    <button class="lien-scan" data-has="${e.schemas.some(s => /prophylax/i.test(s.t)) ? 'prophylaxie' : 'curatif'}" style="margin-top:4px">Consulter les recommandations HAS</button>`;
 }
 /* Remplace un morceau de la fiche sans faire sauter l'écran : l'élément touché reste au même endroit */
 function majMorceauMX(sel, html, ancre) {
