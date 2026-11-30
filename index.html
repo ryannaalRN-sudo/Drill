@@ -190,6 +190,8 @@ h3{font-size:1.1rem;font-weight:700}
 .bulle ul.rx{margin:6px 0 4px 18px;display:grid;gap:4px}
 .bulle .btn.sec{display:block;padding:12px}
 .redir{display:grid;gap:8px;margin-top:12px}
+.alt-ia{margin-top:10px;padding:10px 12px;border-radius:var(--r-s);background:var(--ambre-pale);color:#5E3A04}
+.alt-ia .rx{margin-top:6px}
 .presc-ia{margin-top:16px;padding-top:12px;border-top:1.5px solid #E4E1FA}
 .presc-ia-t{font-family:var(--display);font-weight:800;font-size:1.02rem;color:var(--ia);margin-bottom:4px}
 .redir .sous{font-size:.84rem;margin:0}
@@ -1881,6 +1883,27 @@ function raisonner(A){
   const incluse = /inclu|enclav|retenu|germe|semi|sous[- ]muqueu|osteotomie|lambeau/.test(t);
 
   const degagement = /degag|traction|exposition/.test(t);
+  // sans précision (ni « incluse/retenue/germe », ni « arcade ») : dents de sagesse supposées sur arcade, codes « retenues » en alternative
+  if((ext || (sagesse && !degagement)) && sagesse && !incluse && !/arcade|erupt|sortie|sur l'arcade|en bouche/.test(t)){
+    const n = A.n || Math.max(1, A.dents.filter(d=>[18,28,38,48].includes(d)).length) || 1;
+    const c = avulsion(n,'perm','simple');
+    if(c){
+      R.texte.push(`Je pars du principe que ${n>1?`les ${n} dents de sagesse étaient`:'la dent de sagesse était'} sur l’arcade : ${n>1?'un seul code pour l’ensemble de la séance, ':''}<b>${c}</b> (${fmt(c)}). Si ${n>1?'elles étaient retenues':'elle était retenue'} ou à l’état de germe, la CCAM a des codes spécifiques (ci-dessous).`);
+      code(c, LIB[c].l);
+      alt(avulsion(n,'perm','alveo'),'sur arcade, si tu as dû faire une alvéolectomie');
+      alt(avulsion(n,'perm','separation'),'sur arcade, si tu as séparé les racines');
+      if(n===1){
+        const mand = /mandib|du bas|en bas/.test(t) || A.dents.some(d=>d===38||d===48);
+        const maxi = /maxill|du haut|en haut/.test(t) || A.dents.some(d=>d===18||d===28);
+        if(!maxi) alt('HBGD004','si elle était retenue ou à l’état de germe (mandibulaire)');
+        if(!mand) alt('HBGD018','si elle était retenue ou à l’état de germe (maxillaire)');
+      } else {
+        alt({2:'HBGD025',3:'HBGD021',4:'HBGD038'}[Math.min(n,4)], `si les ${n} dents étaient retenues ou à l’état de germe : un seul code pour l’ensemble`);
+        if(n===4) alt('YYYY755','supplément avec HBGD038 si les 4 dents retenues ont été faites au cabinet sous anesthésie (vérifie les conditions)');
+      }
+      return R;
+    }
+  }
   if((ext || (sagesse && !degagement)) && sagesse && (incluse || !/arcade|erupt|sortie|sur l'arcade/.test(t))){
     const n = A.n || Math.max(1, A.dents.filter(d=>[18,28,38,48].includes(d)).length) || 1;
     if(n===1){
@@ -2093,10 +2116,20 @@ function repondrePrescription(texte){
   if(O.lignes.length) h += `<p><b>À prescrire :</b></p><ul class="rx">${O.lignes.map(l=>`<li><b>${l.med}</b>${l.decoche?' (facultatif)':''} : ${l.pos}, ${l.qsp.toLowerCase()}</li>`).join('')}</ul>`;
   const autres = O.alertes.filter(a=>a!==alerteAT && (a.n!=='info' || /écarté|Grossesse|moins de 6 ans/.test(a.t))).slice(0,5);
   if(autres.length) h += autres.map(a=>`<p><b>${a.t} :</b> ${a.d}</p>`).join('');
+  // dents de sagesse sans précision : conduite « sur arcade » ci-dessus, alternative « incluses » ici (HAS 2026, tableau 4)
+  let altCtx = '';
+  if(rep._sagesseAmbigu){
+    const r2 = JSON.parse(JSON.stringify(rep)); r2.motif = 'avulsion_incluse'; delete r2._sagesseAmbigu;
+    const O2 = RECO.decider(r2), deja = new Set(O.lignes.map(l=>l.med)), plus = O2.lignes.filter(l=>!deja.has(l.med));
+    const atb2 = O2.atb && !O.atb ? 'antibioprophylaxie recommandée, y compris en population générale (HAS 2026, tableau 4, grade A) :'
+      : O2.atb ? 'même indication d’antibiotique que ci-dessus.' : 'pas d’antibiotique non plus.';
+    h += `<div class="alt-ia"><p><b>Si les dents de sagesse sont incluses ou à l’état de germe :</b> ${atb2}</p>${plus.length?`<ul class="rx">${plus.map(l=>`<li><b>${l.med}</b> : ${l.pos}, ${l.qsp.toLowerCase()}</li>`).join('')}</ul>`:''}${O2.atb && !O.atb?'<p class="sous" style="font-size:.85rem">Le reste de l’ordonnance est inchangé.</p>':''}</div>`;
+    altCtx = '\nAlternative si les dents de sagesse sont incluses ou à l’état de germe : ' + (O2.atb && !O.atb ? 'antibioprophylaxie recommandée (HAS 2026 tableau 4, grade A) : ' + plus.map(l=>l.med+' '+l.pos).join(' ; ') : 'même conduite.');
+  }
   if(hyp.length) h += `<p class="sous" style="font-size:.85rem">J’ai supposé : ${hyp.join(', ')}. Si ce n’est pas le cas, précise-le.</p>`;
   h += `<button class="btn sec" data-ouvrir-prescri style="margin-top:10px;width:100%">Ouvrir dans Prescri'Dent</button>`;
   IA.derniere = rep;
-  return {html:h, brut:RECO.resumer(rep,O), contexte:RECO.resumer(rep,O)+(hyp.length?'\nHypothèses : '+hyp.join(', '):''), ia:true};
+  return {html:h, brut:RECO.resumer(rep,O)+altCtx, contexte:RECO.resumer(rep,O)+altCtx+(hyp.length?'\nHypothèses : '+hyp.join(', '):''), ia:true};
 }
 
 /* Réponse immédiate du moteur local ; le texte de l'IA vient ensuite l'enrichir s'il arrive à temps. */
