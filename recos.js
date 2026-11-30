@@ -1190,9 +1190,10 @@ R.analyserQuestion = function(texte){
   const ajA = (v, k, val) => { if(!rep.atcd.includes(v)) rep.atcd.push(v); if(k && val!=null && rep[k]==null) rep[k] = val; };
   const hyp = rep._hyp = [];
   // « dent de sagesse » : incluse par défaut, mais une dent de sagesse sur arcade (ou en bouche) est une avulsion simple (HAS 2026, tableau 4)
-  if(rep.motif==='avulsion_incluse' && /sagesse/.test(t) && !/inclus|enclav|ectopique|desinclusion|germe/.test(t)){
-    if(/arcade|erupt|en bouche|sortie|evoluee/.test(t)) rep.motif='avulsion';
-    else hyp.push('dent de sagesse incluse (si elle est sur arcade, précise-le : l’antibioprophylaxie n’est alors pas recommandée en population générale)');
+  // sans précision, une dent de sagesse est supposée sur arcade ; l'alternative « incluse » est donnée à côté
+  if(rep.motif==='avulsion_incluse' && /sagesse/.test(t) && !/inclus|enclav|ectopique|desinclusion|germe|retenu|semi|sous.?muqu|osteotomie|lambeau/.test(t)){
+    rep.motif='avulsion';
+    if(!/arcade|erupt|en bouche|sortie|evoluee/.test(t)){ rep._sagesseAmbigu=true; hyp.push('dents de sagesse sur arcade (si elles sont incluses ou à l’état de germe, vois l’alternative)'); }
   }
   // Antithrombotiques
   const aapNoms = new Set((t.match(/kardegic|aspirine|aspegic|resitune|plavix|clopidogrel|brilique|ticagrelor|efient|prasugrel|duoplavin/g)||[]).map(x=>({aspegic:'aspirine',resitune:'aspirine',kardegic:'aspirine',plavix:'clopidogrel',brilique:'ticagrelor',efient:'prasugrel'}[x]||x)));
@@ -1227,7 +1228,7 @@ R.analyserQuestion = function(texte){
   if(/pacemaker|pace-maker|stimulateur|defibrillateur/.test(t)) ajA('pacemaker');
   if(/cardiomyopathie/.test(t)) ajA('cmh');
   if(/valvulopathie|souffle|retrecissement aortique|insuffisance (mitrale|aortique)|bicuspid/.test(t)) ajA('valvulo');
-  if(/\bhta\b|hypertension/.test(t)) ajA('hypertension','eq_hta', /desequilibr|mal equilibr|non controle|sever/.test(t) ? 'non_eq' : /equilibr|controle/.test(t) ? 'eq' : 'nsp');
+  if(/\bhta\b|hypertension|hypertendu/.test(t)) ajA('hypertension','eq_hta', /desequilibr|mal equilibr|non.?equilibr|pas.?equilibr|non controle|pas controle|mal controle|sever/.test(t) ? 'non_eq' : /equilibr|controle/.test(t) ? 'eq' : 'nsp');
   if(/angor|infarctus|coronar|stent|pontage/.test(t)){ ajA('coronarien'); const pc=[];
     if(/stent/.test(t)){ if(/stent.{0,40}(moins d.un an|moins de (12|6) mois|recent|\b[1-9] mois|\b1[01] mois)/.test(t)) pc.push('stent_recent'); else { pc.push('stent_ancien'); hyp.push('stent posé il y a plus de 12 mois'); } }
     if(/pontage/.test(t)) pc.push('pontage'); if(/infarctus recent|angor instable/.test(t)) pc.push('idm_recent');
@@ -1239,7 +1240,7 @@ R.analyserQuestion = function(texte){
   if(/qt long/.test(t)) ajA('qt');
   // Diabète et hormones
   if(/diabet/.test(t)) ajA(/type 1|\bdt1\b|insulinodependant/.test(t) ? 'dt1' : 'dt2', /type 1|\bdt1\b|insulinodependant/.test(t) ? 'eq_dt1' : 'eq_dt2',
-    /desequilibr|mal equilibr|hba1c\s*(de\s*|a\s*)?(9|1\d)/.test(t) ? 'non_eq' : /equilibr|hba1c\s*(de\s*|a\s*)?[5-8]\b/.test(t) ? 'eq' : 'nsp');
+    /desequilibr|mal equilibr|non.?equilibr|pas.?equilibr|mal controle|non controle|pas controle|hba1c\s*(de\s*|a\s*)?(9|1\d)/.test(t) ? 'non_eq' : /equilibr|hba1c\s*(de\s*|a\s*)?[5-8]\b/.test(t) ? 'eq' : 'nsp');
   if(/insuline/.test(t)) ajT('insuline');
   if(/addison|insuffisance surrenal/.test(t)) ajA('surrenal');
   if(/bypass|sleeve|chirurgie bariatrique/.test(t)) ajA('obesite','p_bari', /bypass/.test(t)?'bypass':/sleeve/.test(t)?'sleeve':null);

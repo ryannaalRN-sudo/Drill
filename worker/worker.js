@@ -75,7 +75,7 @@ async function appel(env, modele, corps, delai, signalCommun) {
       if (r.ok) {
         const d = await r.json();
         const texte = d?.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
-        return { texte, modele, ms: Date.now() - t0 };
+        return { texte, modele, ms: Date.now() - t0, fin: d?.candidates?.[0]?.finishReason || '' };
       }
       let detail = ''; try { detail = (await r.json())?.error?.message || ''; } catch {}
       return { erreur: r.status, detail: `${modele} : ${detail}`.slice(0, 300) };
@@ -403,10 +403,10 @@ async function traiter(request, env) {
     const g = await gemini(env, {
       systemInstruction: { parts: [{ text: ordo ? CONSIGNES_ORDO : CONSIGNES }] },
       contents,
-      generationConfig: { temperature: 0.2, maxOutputTokens: ordo ? 1400 : 900 },
+      generationConfig: { temperature: 0.2, maxOutputTokens: ordo ? 4096 : 3072 },   // la réflexion compte dans la limite : marge pour ne pas couper la réponse
     }, ordo ? { delai: 25000, relance: 3500 } : { delai: 13000, relance: 3000, rapide: true });
     if (g.erreur) return json({ erreur: 'IA indisponible', statut: g.erreur, detail: g.detail }, 502, cors);
-    return json({ reponse: g.texte, modele: g.modele, ms: g.ms }, 200, cors);
+    return json({ reponse: g.texte, modele: g.modele, ms: g.ms, fin: g.fin }, 200, cors);
   }
 }
 
