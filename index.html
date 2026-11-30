@@ -190,6 +190,8 @@ h3{font-size:1.1rem;font-weight:700}
 .bulle ul.rx{margin:6px 0 4px 18px;display:grid;gap:4px}
 .bulle .btn.sec{display:block;padding:12px}
 .redir{display:grid;gap:8px;margin-top:12px}
+.presc-ia{margin-top:16px;padding-top:12px;border-top:1.5px solid #E4E1FA}
+.presc-ia-t{font-family:var(--display);font-weight:800;font-size:1.02rem;color:var(--ia);margin-bottom:4px}
 .redir .sous{font-size:.84rem;margin:0}
 .redir .btn.sec{width:100%}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -2111,9 +2113,17 @@ function repondreLocal(texte){
   let suite = R.codes.map(carteIA).join('');
   if(R.alternatives.length) suite += `<p class="sous" style="margin-top:12px;font-size:.88rem">Selon le cas :</p>`+R.alternatives.map(carteIA).join('');
   if(R.questions.length) suite += `<p style="margin-top:12px">${R.questions.join('<br>')}</p>`;
-  suite += redirectionsIA(texte, suite, !R.codes.length && !R.alternatives.length);
+  // acte chirurgical (avulsion, implant…) : la prescription associée suit la cotation
+  let ctxPresc = '';
+  const repP = RECO.analyserQuestion(texte), MP = RECO.MOTIF[repP.motif];
+  if((R.codes.length || R.alternatives.length) && MP && MP.chir){
+    const RP = repondrePrescription(texte);
+    if(RP && RP.contexte){ suite += `<div class="presc-ia"><p class="presc-ia-t">Prescription associée</p>${RP.html}</div>`; ctxPresc = RP.contexte; }
+  }
+  const politesse = /^(bonjour|salut|hello|merci|ok|super|parfait|top|genial|d'accord)\b/.test(norm(texte).trim()) && norm(texte).split(/\s+/).length <= 4;
+  if(!politesse) suite += redirectionsIA(texte, suite, !R.codes.length && !R.alternatives.length);
   const pistes=[...R.codes,...R.alternatives].map(x=>({code:x.c, libelle:LIB[x.c].l, tarif:PRIX[x.c], note:x.pourquoi}));
-  return {html: R.texte.map(p=>`<p>${p}</p>`).join('') + suite, suite, brut: R.texte.join(' ').replace(/<[^>]+>/g,''), ia:true, requete:{question:texte, pistes}};
+  return {html: R.texte.map(p=>`<p>${p}</p>`).join('') + suite, suite, brut: R.texte.join(' ').replace(/<[^>]+>/g,''), ia:true, requete:{question:texte, pistes, ...(ctxPresc?{contexte:ctxPresc}:{})}};
 }
 async function affinerIA(m, hist){
   const ctrl = new AbortController(), minuteur = setTimeout(()=>ctrl.abort(), 15000);
@@ -2147,9 +2157,20 @@ function brancherBulles(racine){
   racine.querySelectorAll('[data-ajout-ia]').forEach(b=>b.onclick=()=>{ const c=b.dataset.ajoutIa; if(!C.panier.some(p=>p.c===c)) C.panier.push({c, n:1}); C.ouvert=true; aller('code'); toast(c+' ajouté'); });
   racine.querySelectorAll('[data-ouvrir-prescri]').forEach(b=>b.onclick=()=>{ if(!IA.derniere) return; P=nouveauP(); P.rep=JSON.parse(JSON.stringify(IA.derniere)); P.i=etapes().length; aller('prescri'); });
 }
+/* « Et la prescription ? », « et pour un enfant ? », « et la cotation ? » : la question précédente reste le sujet */
+function relanceIA(t){
+  const n = norm(t).trim();
+  if(!n || /^(bonjour|salut|hello|merci|ok merci|super|parfait|top|genial)\b/.test(n)) return false;
+  const r = RECO.analyserQuestion(t);
+  if(r.motif) return false;   // nouvel acte ou nouvelle affection : nouvelle question
+  if(typeof POSO_MX==='object' && Object.keys(POSO_MX).some(k=>!k.includes('+') && n.includes(k))) return false;
+  return /^(et|pour|aussi|du coup|alors|donc|mais|sinon|ok|d'accord|dac)\b/.test(n) || n.split(/\s+/).length <= 6;
+}
 async function envoyer(t){
   const avant = IA.fil[IA.fil.length-1], question = IA.fil[IA.fil.length-2];
-  const suiteDe = avant && !avant.moi && avant.demande && question && question.moi ? question.brutComplet || question.brut : '';
+  const precedente = [...IA.fil].reverse().find(x=>x.moi);
+  const suiteDe = avant && !avant.moi && avant.demande && question && question.moi ? question.brutComplet || question.brut
+    : (precedente && relanceIA(t) ? precedente.brutComplet || precedente.brut : '');
   IA.fil.push({moi:true, html:esc(t), brut:t, brutComplet: suiteDe ? suiteDe+'. '+t : t});
   const hist = IA.fil.slice(-6).map(m=>({role:m.moi?'user':'model', texte:m.brut||''}));
   const m = repondreLocal(suiteDe ? suiteDe+'. '+t : t);
