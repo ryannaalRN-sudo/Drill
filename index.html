@@ -204,6 +204,73 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 }
 .groupe{margin:16px 2px 2px;font-family:var(--display);font-weight:700;font-size:.95rem;color:var(--encre-2)}
 .choix .groupe:first-child{margin-top:4px}
+/* Comptes rendus */
+.cr-acte-nom{margin:-2px 0 8px;font-weight:700;color:#065E54}
+.cr-dents{margin-top:10px;padding:12px;border-radius:var(--r-m);background:var(--carte);border:1.5px solid var(--trait)}
+.cr-dents-tete{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cr-seg-mini{margin:0;padding:3px}
+.cr-seg-mini button{padding:6px 10px;font-size:.78rem}
+.cr-racc{margin-top:10px}
+.cr-arcades{display:grid;gap:5px;margin-top:10px}
+.cr-q{display:grid;grid-template-columns:14px repeat(8,minmax(0,1fr));gap:4px;align-items:center}
+.cr-q.t{grid-template-columns:14px repeat(5,minmax(0,1fr))}
+.cr-qn{font-size:.7rem;font-weight:800;color:var(--encre-2);text-align:center}
+.cr-d{height:38px;border-radius:10px;border:1.5px solid var(--trait);background:var(--email);font-weight:800;font-size:.86rem;color:var(--encre-2);font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s,color .15s}
+.cr-d[aria-pressed="true"]{background:var(--lagon);border-color:var(--lagon);color:#fff}
+.cr-occl{height:2px;margin:3px 0 3px 18px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--trait) 0 6px,transparent 6px 10px)}
+.cr-champ{margin-top:4px}
+.cr-champ .groupe{margin:14px 0 6px}
+.cr-ligne{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.cr-ligne .stepper button{width:40px;height:40px}
+.cr-ligne .stepper .nb{width:58px;height:44px;font-size:1.4rem}
+.cr-in{width:100%;padding:13px 14px;border-radius:var(--r-s);border:1.5px solid var(--trait);background:var(--carte);font-size:16px}
+.cr-in:focus{outline:none;border-color:var(--lagon)}
+.cr-zone{resize:vertical;min-height:76px;font:inherit;font-size:16px}
+.cr-opt-chip{display:inline-flex;align-items:center;gap:4px}
+.cr-opt-chip svg{width:14px;height:14px}
+.cr-anesth .groupe{margin:16px 0 6px}
+.cr-produits{display:grid;gap:8px}
+.cr-produits .chip-pres{text-align:left;padding:10px 12px;border-radius:12px}
+.v-cr .opt + .opt,.v-cr .opt + .cr-anesth,.v-cr .choix .opt + .opt{margin-top:8px}
+.cr-oui-non{display:grid;gap:8px;margin-top:12px}
+.cr-sous{margin:-2px 0 4px;padding:4px 14px 14px;border-radius:0 0 var(--r-m) var(--r-m);background:var(--lagon-pale);border:1.5px solid var(--lagon);border-top:0}
+.v-cr .opt[aria-pressed="true"]:has(+ .cr-sous){border-bottom-left-radius:0;border-bottom-right-radius:0}
+.cr-presc{margin-top:12px}
+.cr-note{font-size:.82rem;color:var(--encre-2);margin:0 0 8px;line-height:1.4}
+.cr-lignes{display:grid;gap:8px}
+.cr-libre{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:var(--r-s);background:var(--email);font-size:.9rem}
+.cr-ajout{display:flex;gap:8px;margin:10px 0}
+.cr-ajout .cr-in{padding:11px 12px}
+.cr-ajout .mini{flex:none}
+.opt.cr-compact{padding:11px 12px;gap:10px}
+.opt.cr-compact .coche{width:20px;height:20px}
+.cr-texte{margin-top:6px;padding:18px 16px;border-radius:var(--r-m);background:#fff;border:1.5px dashed var(--lagon);font-size:.93rem;line-height:1.5;-webkit-user-select:text;user-select:text}
+.cr-texte p{margin:0 0 8px;border-radius:6px}
+.cr-texte .cr-titre{font-family:var(--display);font-weight:800;font-size:1.02rem;letter-spacing:.01em;text-transform:uppercase;color:#065E54;margin-bottom:10px}
+.cr-texte .cr-h{font-weight:800;margin:14px 0 4px}
+.cr-texte .cr-h2{font-weight:800;margin-bottom:6px}
+.cr-etapes{margin:0 0 10px 18px;padding:0;list-style:disc}
+.cr-etapes li{padding:1px 4px;border-radius:6px}
+.cr-ordo{margin:12px 0;padding:10px 12px;border-radius:var(--r-s);background:var(--lagon-pale);display:grid;gap:8px}
+.cr-ordo .ol b{display:block}
+.cr-ordo .ol span{display:block;color:var(--encre-2)}
+.cr-rapide{margin-top:10px}
+.cr-rapide-in{padding:0 14px 14px}
+.cr-rapide-in .cr-dents{margin-top:4px}
+.cr-actions{display:grid;gap:8px;margin-top:18px}
+.cr-actions .btn.sec{width:100%;display:flex;justify-content:center;align-items:center;gap:8px}
+.cr-actions .retirer{justify-self:center;margin-top:6px}
+.cr-type-form{display:grid;gap:8px;padding:12px;border-radius:var(--r-m);background:var(--ambre-pale)}
+.cr-type-form label{font-weight:700;font-size:.9rem;color:#7A4A05}
+.cr-retour{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px;padding:14px;border-radius:var(--r-m);background:var(--lagon-pale);color:#065E54}
+.cr-retour span{display:grid;grid-template-columns:22px 1fr;column-gap:8px;font-size:.9rem}
+.cr-retour svg{width:20px;height:20px;grid-row:span 2}
+.cr-retour b{display:block}
+.btn.cr-depuis{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;flex:none}
+.btn.cr-depuis svg{width:20px;height:20px}
+.m-cr{text-align:left}
+.m-crl{display:block;padding:6px 0;border-top:1px solid #E7EEEF;font-size:.76rem;color:var(--encre-2)}
+.m-crl:first-of-type{margin-top:8px}
 /* Recommandations HAS */
 .has-sur{font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--lagon)}
 .has-titre{font-size:1.55rem;margin-top:4px}
@@ -525,7 +592,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .vi-logo svg{position:relative;width:24px;height:24px}
 .bande-teinte{position:fixed;left:0;right:0;top:0;height:6px;z-index:45;pointer-events:none}
 .vi-halo{position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(255,255,255,.75);opacity:0}
-body[data-vue="prescri"] .bulle-ia,body[data-vue="ia"] .bulle-ia,body.en-saisie .bulle-ia,body.panier-ouvert .bulle-ia,body:not([data-vue]) .bulle-ia{opacity:0;transform:scale(.5);pointer-events:none;visibility:hidden;transition:transform .25s ease,opacity .2s,visibility 0s .25s}
+body[data-vue="prescri"] .bulle-ia,body[data-vue="ia"] .bulle-ia,body[data-vue="cr"] .bulle-ia,body.en-saisie .bulle-ia,body.panier-ouvert .bulle-ia,body:not([data-vue]) .bulle-ia{opacity:0;transform:scale(.5);pointer-events:none;visibility:hidden;transition:transform .25s ease,opacity .2s,visibility 0s .25s}
 .onglets{bottom:calc(0px - var(--derive))}
 .barre-action,.panier,.saisie{bottom:calc(72px + env(safe-area-inset-bottom) - var(--derive))}
 body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
@@ -725,6 +792,10 @@ function alertesGroupees(items, titres={}){
   }).join('');
 }
 document.addEventListener('click', ev=>{
+  const cro=ev.target.closest('[data-cr-ouvrir]');
+  if(cro){ ev.preventDefault(); ouvrirCR(); return; }
+  const crt=ev.target.closest('[data-cr-texte]');
+  if(crt){ ev.preventDefault(); crDepuisTexte(crt.dataset.crTexte); return; }
   const h=ev.target.closest('[data-has]');
   if(h){ ev.preventDefault(); ouvrirHAS(h.dataset.has||''); return; }
   const s=ev.target.closest('[data-scan-meds]');
@@ -753,7 +824,7 @@ function aller(v){
   vPrescri.vu = null; animerProgression.prec = null;
   // iOS : fermer le clavier avant de changer d'écran, sinon les barres fixes peuvent rester décalées
   if(document.activeElement && document.activeElement!==document.body) document.activeElement.blur();
-  ({accueil:vAccueil, prescri:vPrescri, medoc:()=>vMedoc(), scan:vScan, code:vCode, ia:vIA, has:()=>vHas()})[v]();
+  ({accueil:vAccueil, prescri:vPrescri, medoc:()=>vMedoc(), scan:vScan, code:vCode, ia:vIA, has:()=>vHas(), cr:()=>vCR()})[v]();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>aller(b.dataset.vue));
@@ -785,6 +856,10 @@ function vAccueil(){
       <button class="outil" data-go="prescri">
         <span class="ico l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h3.5a2 2 0 0 1 0 4H9V7m3.5 5 3 4m0-4-3 4"/></svg></span>
         <span><h3>Prescri'Dent</h3><p>Profil du patient, conduite à tenir et ordonnance à recopier</p></span><span class="fl">${ICO.fleche}</span>
+      </button>
+      <button class="outil" data-cr-ouvrir>
+        <span class="ico l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h5"/></svg></span>
+        <span><h3>Comptes rendus</h3><p>Le compte rendu de l’acte en quelques touches, prêt à copier</p></span><span class="fl">${ICO.fleche}</span>
       </button>
       <button class="outil" data-go="scan">
         <span class="ico l">${ICO_SCAN}</span>
@@ -1101,6 +1176,7 @@ function vOrdo(){
     <header class="top"><button class="retour" id="prec">${ICO.retour}Retour</button><button class="retour" id="raz" style="padding-left:12px">Nouveau patient</button></header>
     ${progressionHTML(etapes().length, etapes().length)}
     <section class="question fin" style="padding-bottom:120px">
+      ${P.retourCR?`<div class="cr-retour"><span>${ICO_CR}<b>Ordonnance pour ton compte rendu</b>Vérifie-la, puis ajoute-la au compte rendu en cours.</span><button class="btn" id="versCR2">Ajouter au compte rendu</button></div>`:''}
       ${cadreHTML('Conduite à tenir', `
         <div class="verdict ${O.atb?'oui':'non'}"><b>${O.atb?'Antibiotique : oui':'Antibiotique : non'}</b>${O.pourquoi.map(x=>`<p>${x}</p>`).join('')}</div>
         ${alertesGroupees([
@@ -1122,6 +1198,7 @@ function vOrdo(){
         ${toutes.length?`<p class="sous">Dans l’ordre : traitement de la cause, puis douleur, puis soins locaux.</p>
         <div class="ordo-texte" id="ordoTexte"></div>`:''}
         <div class="fav-actions">
+          <button class="btn sec cr-depuis" id="versCR">${ICO_CR}${P.retourCR?'Ajouter l’ordonnance au compte rendu':'Rédiger le compte rendu de l’acte'}</button>
           ${toutes.length?`<button class="btn sec" id="favSave">${ICO_ETOILE} Enregistrer comme ordonnance type</button>`:''}
           ${lireFavoris().length?`<button class="btn sec" id="favIns">Insérer une ordonnance type</button><div id="favInsListe" class="sugg-liste"></div>`:`${toutes.length?'':'<p class="sous">Aucune ordonnance type enregistrée.</p>'}`}
         </div>`)}
@@ -1144,6 +1221,8 @@ function vOrdo(){
     copierTexte(t).then(ok=>toast(ok?'Ordonnance copiée':'Sélectionne le texte et copie-le'));
   };
   brancherAjout(actives);
+  const vcr=$('#versCR'); if(vcr) vcr.onclick=()=>crDepuisPrescri(actives());
+  const vcr2=$('#versCR2'); if(vcr2) vcr2.onclick=()=>crDepuisPrescri(actives());
   const fs=$('#favSave'); if(fs) fs.onclick=()=>{
     const L=actives();
     vFavEdit(null, {id:null, nom:M.t||'', intitule:false, unite:L.some(l=>/^Antibioprophylaxie/.test(l.cat)), lignes:blocsOrdo(L).map(b=>({titre:b.titre, pos:b.pos, horsAMM:!!b.horsAMM}))});
@@ -2065,6 +2144,7 @@ function redirectionsIA(texte, deja='', tout=false){
   if(mol && !deja.includes('data-mx')) b.push(`<button class="btn sec" data-mx="${esc(mol)}">Fiche Médicodex : ${esc(mol.charAt(0).toUpperCase()+mol.slice(1))}</button>`);
   else if(!deja.includes('data-mx') && (tout || /posolog|\bdose|\bmg\b|\bkg\b|galenique|sirop|suspension|comprim|medicament|molecule|contre.?indic|effets? indesir|antibio/.test(t))) b.push(`<button class="btn sec" data-aller="medoc">Chercher dans le Médicodex</button>`);
   if(!deja.includes('data-ouvrir-prescri') && (tout || /antibio|prescri|ordonnance|abces|cellulite|alveolite|infection|douleur|antalg|donner|mettre|avuls|extraction|enfant|enceinte/.test(t))) b.push(`<button class="btn sec" data-aller="prescri">Remplir le questionnaire Prescri’Dent</button>`);
+  if(!deja.includes('data-cr-texte') && (/compte.?rendu/.test(t) || /\bj'?ai (extrait|fait|realise|pose|soigne|traite|termine|commence)|\bj ai (extrait|fait|realise|pose)/.test(t))) b.push(`<button class="btn sec" data-cr-texte="${esc(texte)}">Rédiger le compte rendu</button>`);
   if(/antibio|prophylax|recommand|\bhas\b/.test(t)) b.push(`<button class="btn sec" data-has="${/prophylax/.test(t)?'prophylaxie':'curatif'}">Recommandations HAS (antibiotiques)</button>`);
   if(tout || /\bcode|ccam|coter|cotation|tarif|factur/.test(t)) b.push(`<button class="btn sec" data-aller="code">Ouvrir le Codage express</button>`);
   if(tout || /traitement (du|de mon|de ce) patient|ordonnance du patient|interaction|scann/.test(t)) b.push(`<button class="btn sec" data-aller="scan">Scanner l’ordonnance du patient</button>`);
@@ -2573,7 +2653,7 @@ const G_ICO = {
 };
 
 const DIAPOS = [
-  { court:'Bienvenue', decor:'d-lagon', titre:'Bienvenue dans Drill',
+  { court:'Bienvenue', anim:'bienvenue', decor:'d-lagon', titre:'Bienvenue dans Drill',
     chapo:'Ton copilote au fauteuil : prescrire, vérifier un traitement, coder un acte. Voici comment marche chaque outil.',
     scene:()=>{
       const icos=[G_ICO.prescri, ICO_ETOILE.replace('width="18" height="18"',''), ICO_SCAN, G_ICO.code, G_ICO.ia];
@@ -2581,7 +2661,7 @@ const DIAPOS = [
         <img class="m-logo" src="icons/icon-192.png" alt=""><div class="m-main">${G_ICO.main}Glisse</div>`;
     },
   },
-  { court:'Prescri’Dent', decor:'d-lagon', titre:'Prescri’Dent',
+  { court:'Prescri’Dent', anim:'prescri', decor:'d-lagon', titre:'Prescri’Dent',
     chapo:'L’ordonnance adaptée à ton patient, en 5 questions.',
     scene:()=>`<div style="display:grid;justify-items:center;width:100%"><div class="m-prog"><div class="r"><i></i></div><ol>${[0,1,2,3,4].map(k=>`<li class="${k<2?'fait':k===2?'cours':''}">${k<2?ICO_COCHE:k===2?`<span class="m-fait">${ICO_COCHE}</span>`:''}</li>`).join('')}</ol></div>
       <div class="m-carte"><p class="m-petit">Question 3 sur 5</p><p class="m-titre">Allergies connues ?</p>
@@ -2589,7 +2669,7 @@ const DIAPOS = [
     etapes:['Réponds à 5 questions : l’acte, le patient, ses allergies, ses antécédents, ses traitements.','Lis la conduite à tenir : antibiotique ou non, alertes et précautions.','Recopie l’ordonnance proposée. Touche une ligne pour la retirer, ou ajoute un médicament.'],
     note:'Fondé sur les recommandations officielles : HAS 2026, SFCO 2015 et RCP de l’ANSM.',
     cta:'Essayer Prescri’Dent', go:()=>aller('prescri') },
-  { court:'Ordonnances types', decor:'d-ambre', classe:'ambre', titre:'Ordonnances types',
+  { court:'Ordonnances types', anim:'fav', decor:'d-ambre', classe:'ambre', titre:'Ordonnances types',
     chapo:'Tes ordonnances habituelles, prêtes à copier.',
     scene:()=>`<span class="m-toast">Ordonnance copiée</span>
       <div style="display:grid;justify-items:center;width:100%"><div class="m-fav" id="gFav1">${ICO_ETOILE}<span>Avulsion simple<small>2 médicaments</small></span><span class="m-doigt" style="right:22px;top:50%"></span></div>
@@ -2597,14 +2677,25 @@ const DIAPOS = [
     etapes:['Sur une ordonnance proposée, touche l’étoile pour l’enregistrer. Ou crée la tienne.','Retrouve-les depuis l’accueil et dès la première question de Prescri’Dent.','Copie-la en un geste, ou insère-la dans l’ordonnance du patient.'],
     note:'Elles restent sur ton téléphone : rien n’est envoyé.',
     cta:'Créer mes ordonnances types', go:()=>{ aller('prescri'); vFavEdit(null); } },
-  { court:'Scanner', decor:'d-nuit', titre:'Scanner',
+  { court:'Comptes rendus', anim:'cr', decor:'d-lagon', titre:'Comptes rendus',
+    chapo:'Le compte rendu de l’acte, en quelques touches.',
+    scene:()=>`<span class="m-toast">Compte rendu copié</span>
+      <div class="m-carte m-cr"><p class="m-petit">Compte rendu de séance</p><p class="m-titre">Avulsion de la 36</p>
+        <span class="m-crl">Anesthésie : 2 carpules d’articaïne au 1/200 000</span>
+        <span class="m-crl">Syndesmotomie, luxation, avulsion au davier</span>
+        <span class="m-crl">Curetage, rinçage, sutures (2 points)</span>
+        <span class="m-crl">Paracétamol, chlorhexidine 0,12 %</span></div>`,
+    etapes:['Choisis l’acte, la dent, l’anesthésie (technique, produit, carpules) et les gestes réalisés : alvéolectomie, RCPE, sutures…','Les étapes obligatoires s’ajoutent seules, et la prescription t’est proposée selon l’acte, ou reprise de Prescri’Dent.','Copie-le, ou enregistre-le en compte rendu type : tu changeras juste la dent ou l’anesthésie la prochaine fois.'],
+    note:'N’écris jamais le nom du patient : le compte rendu reste sur ton téléphone.',
+    cta:'Rédiger un compte rendu', go:()=>ouvrirCR() },
+  { court:'Scanner', anim:'scan', decor:'d-nuit', titre:'Scanner',
     chapo:'Le traitement du patient, décrypté avant ton geste.',
     scene:()=>`<div class="m-papier"><p>Kardégic 75 mg</p><div class="g" style="width:70%"></div><p>Metformine 1000 mg</p><div class="g" style="width:50%"></div><span class="m-laser"></span></div>
       <div class="m-puces"><span class="m-puce">Kardégic · antiagrégant</span><span class="m-puce">Metformine · antidiabétique</span></div>`,
     etapes:['Prends l’ordonnance du patient en photo, ou saisis ses médicaments.','Cadre uniquement les médicaments, puis vérifie la liste lue.','Découvre ce que ça change : précautions avant le geste, ce que tu peux prescrire, effets en bouche.'],
     note:'Données officielles de l’ANSM. Rien n’est enregistré : cadre les médicaments, pas le nom du patient.',
     cta:'Essayer le scanner', go:()=>aller('scan') },
-  { court:'Codage express', decor:'d-encre', titre:'Codage express',
+  { court:'Codage express', anim:'code', decor:'d-encre', titre:'Codage express',
     chapo:'Les bons codes CCAM et le total de la séance.',
     scene:()=>`<div style="display:grid;justify-items:center;width:100%">
       <div class="m-acte"><span><b>HBGD036 · 39,00 €</b>Avulsion d’1 dent permanente</span><span class="m-plus">+<i>✓</i></span></div>
@@ -2613,14 +2704,14 @@ const DIAPOS = [
     etapes:['Choisis une catégorie, ou cherche un acte par mot ou par code.','Touche + pour l’ajouter à ta sélection.','Saisis la date de naissance : les modificateurs d’âge s’appliquent seuls.'],
     note:'Tarifs : base CCAM V84 de l’Assurance Maladie.',
     cta:'Ouvrir le codage', go:()=>aller('code') },
-  { court:'Assistant', decor:'d-ia', classe:'ia', titre:'Assistant',
+  { court:'Assistant', anim:'ia', decor:'d-ia', classe:'ia', titre:'Assistant',
     chapo:'Pose ta question comme à un collègue.',
     scene:()=>`<div class="m-fil"><span class="m-bulle moi">Dent de sagesse du bas, incluse</span><span class="m-pts"><i></i><i></i><i></i></span>
       <span class="m-bulle lui"><b>HBGD004</b>Avulsion d’1 troisième molaire mandibulaire · 96,14 €</span></div>`,
     etapes:['Touche la bulle violette en bas à droite, depuis n’importe quel écran : décris l’acte avec tes mots, ou pose une question de prescription.','Il répond avec le code CCAM et son tarif, ou la conduite à tenir.','Ajoute le code au codage, ou ouvre le cas dans Prescri’Dent.'],
     note:'N’écris jamais le nom du patient.',
     cta:'Parler à l’assistant', go:()=>aller('ia') },
-  { court:'Médicodex', decor:'d-lagon', titre:'Médicodex',
+  { court:'Médicodex', anim:'medoc', decor:'d-lagon', titre:'Médicodex',
     chapo:'Une seule fiche par molécule, toutes les posologies.',
     scene:()=>`<div style="display:grid;justify-items:center;width:100%">
       <div class="m-acte"><span><b>Amoxicilline · enfant de 11 kg</b>180 mg (3,6 mL) 3 fois par jour</span><span class="m-plus">+<i>✓</i></span></div>
@@ -2628,7 +2719,7 @@ const DIAPOS = [
     etapes:['Cherche une molécule, une marque ou un générique : une seule fiche les regroupe tous.','Saisis le poids : chaque posologie se calcule, en mg et en mL.','Ajoute la posologie à l’ordonnance de Prescri’Dent en un geste.'],
     note:'RCP officiels de l’ANSM et HAS 2026.',
     cta:'Ouvrir le Médicodex', go:()=>aller('medoc') },
-  { court:'C’est parti', decor:'d-lagon', titre:'Tu es prêt !',
+  { court:'C’est parti', anim:'fin', decor:'d-lagon', titre:'Tu es prêt !',
     chapo:'Le guide reste sur l’accueil si tu veux le revoir.',
     scene:()=>`<div class="m-bravo"><svg viewBox="0 0 48 48"><path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M13 25l7 7 15-16"/></svg></div>
       <div class="m-confetti">${Array.from({length:22},(_,k)=>`<i style="background:${['#FFFFFF','#7FF5DD','#F2A93B','#C9C3FF'][k%4]}"></i>`).join('')}</div>`,
@@ -2701,14 +2792,14 @@ function activer(i){
   go(q(TEXTE_DIAPO), {opacity:[0,1], y:[26,0]}, {duration:.95, delay:MOTION.stagger(.13, {startDelay:.12}), ease:[.22,1,.36,1]});
   // puis la mini-démo de l'écran
   const fin = (kf) => fixe ? kf.map(()=>kf[kf.length-2]) : kf;
-  switch(i){
-    case 0:
+  switch(DIAPOS[i].anim){
+    case 'bienvenue':
       boucle(q('.m-orbite'), {rotate:[0,360]}, {duration:18, ease:'linear'});
       boucle(q('.m-orbite span'), {rotate:[0,-360]}, {duration:18, ease:'linear'});
       boucle(q('.m-logo'), {scale:[1,1.07,1]}, {duration:2.4});
       boucle(q('.m-main'), {x:[30,-30], opacity:[0,1,1,0]}, {duration:1.6, repeatDelay:.5});
       break;
-    case 1: {
+    case 'prescri': {
       const T1 = {duration:3.4, times:[0,.3,.36,.88,1]};
       boucle(q('.m-sel'), {opacity:fin([0,0,1,1,0])}, T1);
       boucle(q('.m-ok'), {opacity:fin([0,0,1,1,0]), scale:fin([.4,.4,1,1,.4])}, T1);
@@ -2716,30 +2807,34 @@ function activer(i){
       boucle(q('.m-prog .m-fait'), {opacity:fin([0,0,1,1,0]), scale:fin([.5,.5,1,1,.5])}, {duration:3.4, times:[0,.38,.45,.88,1]});
       boucle(q('.m-prog .r i'), {scaleX:fin([.5,.5,.75,.75,.5])}, {duration:3.4, times:[0,.4,.5,.88,1]});
       break; }
-    case 2:
+    case 'fav':
       boucle(q('.m-doigt'), {opacity:[0,1,1,0,0], scale:[1.4,1,.8,1,1]}, {duration:3, times:[0,.15,.3,.42,1]});
       boucle(q('#gFav1'), {scale:[1,1,.96,1,1]}, {duration:3, times:[0,.24,.3,.38,1]});
       boucle(q('.m-toast'), {opacity:fin([0,0,1,1,0]), x:['-50%','-50%','-50%','-50%','-50%'], y:fin([-12,-12,0,0,-12])}, {duration:3, times:[0,.32,.4,.86,1]});
       break;
-    case 3: {
+    case 'cr':
+      q('.m-crl').forEach((p,k)=>boucle(p, {opacity:fin([0,0,1,1,0]), x:fin([16,16,0,0,0])}, {duration:3.8, times:[0,.1+k*.13,.18+k*.13,.9,1]}));
+      boucle(q('.m-toast'), {opacity:fin([0,0,1,1,0]), x:['-50%','-50%','-50%','-50%','-50%'], y:fin([-12,-12,0,0,-12])}, {duration:3.8, times:[0,.7,.76,.9,1]});
+      break;
+    case 'scan': {
       const h = (q('.m-papier')[0]?.offsetHeight || 140) - 6;
       boucle(q('.m-laser'), {y:[0,h,h], opacity:fin([0,1,1,0,0])}, {duration:3, times:[0,.08,.55,.62,1], y:{duration:3, times:[0,.6,1]}});
       q('.m-puce').forEach((p,k)=>boucle(p, {opacity:fin([0,0,1,1,0]), x:fin([24,24,0,0,0])}, {duration:3, times:[0,.4+k*.12,.5+k*.12,.9,1]}));
       break; }
-    case 4:
+    case 'code':
       q('.m-plus i').forEach((p,k)=>boucle(p, {opacity:fin([0,0,1,1,0]), scale:fin([.4,.4,1,1,.4])}, {duration:3.4, times:[0,.2+k*.22,.26+k*.22,.9,1]}));
       boucle(q('.m-panier'), {opacity:fin([0,0,1,1,0]), y:fin([12,12,0,0,0])}, {duration:3.4, times:[0,.5,.58,.9,1]});
       break;
-    case 5:
+    case 'ia':
       boucle(q('.m-bulle.moi'), {opacity:fin([0,1,1,0]), y:fin([12,0,0,0])}, {duration:4, times:[0,.08,.9,1]});
       boucle(q('.m-pts'), {opacity:[0,0,1,1,0,0]}, {duration:4, times:[0,.16,.2,.4,.44,1]});
       if(!fixe) boucle(q('.m-pts i'), {y:[0,-4,0]}, {duration:.6, delay:MOTION.stagger(.12)});
       boucle(q('.m-bulle.lui'), {opacity:fin([0,0,1,1,0]), y:fin([12,12,0,0,0])}, {duration:4, times:[0,.42,.5,.9,1]});
       break;
-    case 6:
+    case 'medoc':
       q('.m-plus i').forEach((p,k)=>boucle(p, {opacity:fin([0,0,1,1,0]), scale:fin([.4,.4,1,1,.4])}, {duration:3.4, times:[0,.25+k*.25,.31+k*.25,.9,1]}));
       break;
-    case 7:
+    case 'fin':
       go(q('.m-bravo'), {scale:[.4,1]}, {type:'spring', bounce:.5, visualDuration:.5});
       go(q('.m-bravo path'), {strokeDashoffset:[1,0]}, {duration:.5, delay:.25, ease:[.16,1,.3,1]});
       if(!fixe) q('.m-confetti i').forEach((c,k)=>{ const a=k/22*Math.PI*2, r=90+(k%4)*28;
@@ -2793,6 +2888,8 @@ aller('accueil');
 </script>
 <script src="medicodex.js"></script>
 <script src="has.js"></script>
+<script src="cr-actes.js"></script>
+<script src="cr.js"></script>
 <script>
 /* Bulle de l'assistant : au-dessus des onglets et des barres d'action de l'écran (bouton, sélection, saisie) */
 (function(){
