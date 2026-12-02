@@ -204,6 +204,23 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 }
 .groupe{margin:16px 2px 2px;font-family:var(--display);font-weight:700;font-size:.95rem;color:var(--encre-2)}
 .choix .groupe:first-child{margin-top:4px}
+/* Visionneuse PDF */
+.lpdf{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#E9EEEF;will-change:transform}
+.lpdf-tete{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--carte);border-bottom:1px solid var(--trait);box-shadow:0 2px 10px rgba(15,42,51,.06)}
+.lpdf-x{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--email);border:1.5px solid var(--trait);color:var(--encre)}
+.lpdf-x svg{width:20px;height:20px}
+.lpdf-titre{flex:1;min-width:0}
+.lpdf-titre b{display:block;font-family:var(--display);font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpdf-titre small{display:block;font-size:.78rem;color:var(--encre-2)}
+.lpdf-zoom{flex:none;display:flex;gap:6px}
+.lpdf-zoom button{width:40px;height:40px;border-radius:50%;background:var(--email);border:1.5px solid var(--trait);font-size:1.3rem;font-weight:700;color:var(--encre)}
+.lpdf-corps{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
+.lpdf-pages{margin:0 auto;padding:12px;display:grid;gap:12px;justify-items:center;min-width:100%}
+.lpdf-page{position:relative;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(15,42,51,.14);overflow:hidden}
+.lpdf-page canvas{position:absolute;inset:0;width:100%;height:100%}
+.lpdf-num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.4rem;color:#C9D4D6}
+.lpdf-attente{padding:40px 16px;text-align:center;color:var(--encre-2)}
+html.lpdf-ouvert,html.lpdf-ouvert body{overflow:hidden}
 /* Comptes rendus */
 .cr-acte-nom{margin:-2px 0 8px;font-weight:700;color:#065E54}
 .cr-dents{margin-top:10px;padding:12px;border-radius:var(--r-m);background:var(--carte);border:1.5px solid var(--trait)}
@@ -360,10 +377,14 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .opt:active{transform:scale(.985)}
 #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
   background:radial-gradient(70% 40% at 25% 30%,rgba(127,245,221,.28),transparent 70%),linear-gradient(180deg,#20BDA1 0%,#0E9384 45%,#0A3556 100%);transition:opacity .45s ease, visibility .45s}
+#splash .sp-disque{position:fixed;z-index:0;border-radius:50%;background-color:#0E9384;background-repeat:no-repeat;
+  background-image:radial-gradient(70% 40% at 25% 30%,rgba(127,245,221,.28),transparent 70%),linear-gradient(180deg,#20BDA1 0%,#0E9384 45%,#0A3556 100%);will-change:transform}
+#splash .logo-l,#splash .mot{z-index:1}
+#splash img,#splash .halo,#splash .mot i,#splash .logo-l{will-change:transform,opacity}
 #splash .logo-l{position:relative;width:112px;height:112px}
 #splash img{position:relative;width:112px;height:112px;border-radius:26px;box-shadow:0 18px 40px rgba(4,36,58,.45)}
 #splash .halo{position:absolute;inset:-6px;border-radius:32px;border:3px solid rgba(255,255,255,.75);opacity:0}
-#splash .mot{display:flex;overflow:hidden;padding:2px 4px 6px;font-family:var(--display);font-weight:800;font-size:2rem;letter-spacing:.02em;color:#fff}
+#splash .mot{position:relative;display:flex;overflow:hidden;padding:2px 4px 6px;font-family:var(--display);font-weight:800;font-size:2rem;letter-spacing:.02em;color:#fff}
 #splash .mot i{display:inline-block;font-style:normal}
 #splash.sans-motion img{animation:splashLogo .7s cubic-bezier(.2,1.3,.4,1) both}
 #splash.sans-motion .mot{animation:splashTxt .6s .25s ease-out both}
@@ -2326,7 +2347,7 @@ function acteHAS(a, etiquette=''){
     : c.map((x,i)=>`<div class="has-l"><span class="has-p">${HAS.POPS[i]}</span><span class="has-v">${celluleHAS(x)}</span></div>`).join('');
   return `<div class="has-acte">${etiquette?`<small class="has-et">${esc(etiquette)}</small>`:''}<b class="has-nom">${esc(nom)}</b>${lignes}</div>`;
 }
-const notesHAS = (notes, page) => `${notes.length?`<div class="has-notes">${notes.map(n=>`<p>${esc(n)}</p>`).join('')}</div>`:''}${page?`<a class="vidal" href="docs/has-2026-antibiotiques-fiche-synthese.pdf" target="_blank" rel="noopener">Voir dans la fiche de synthèse (p. ${page}) ↗</a>`:''}`;
+const notesHAS = (notes, page) => `${notes.length?`<div class="has-notes">${notes.map(n=>`<p>${esc(n)}</p>`).join('')}</div>`:''}${page?`<a class="vidal" href="docs/has-2026-antibiotiques-fiche-synthese.pdf" data-page="${page}" data-titre="Fiche de synthèse HAS">Voir dans la fiche de synthèse (p. ${page}) ↗</a>`:''}`;
 function modalitesHAS(M, curatif){
   return M.lignes.map(l=>`<div class="has-mod">
     ${l.cas?`<small class="has-et">${esc(l.cas)}</small>`:''}
@@ -2366,7 +2387,7 @@ function corpsHAS(){
   }
   if(o==='documents'){
     return cadreHTML('Documents officiels', `<p class="sous" style="font-size:.86rem">Les documents complets de la HAS, à lire dans la visionneuse de ton téléphone (zoom, recherche).</p>
-        ${H.DOCUMENTS.map(d=>`<a class="has-doc" href="${d.fichier}" target="_blank" rel="noopener"><span class="ico l">${ICO_LIVRE_HAS}</span><span><b>${esc(d.t)}</b><small>${esc(d.d)}</small><small>PDF · ${d.pages} pages · ${esc(d.taille)}</small></span><span class="fl">↗</span></a>`).join('')}
+        ${H.DOCUMENTS.map(d=>`<a class="has-doc" href="${d.fichier}" data-titre="${esc(d.t)} · HAS 2026"><span class="ico l">${ICO_LIVRE_HAS}</span><span><b>${esc(d.t)}</b><small>${esc(d.d)}</small><small>PDF · ${d.pages} pages · ${esc(d.taille)}</small></span><span class="fl">↗</span></a>`).join('')}
         <a class="vidal" href="${H.page}" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px">Site de la HAS ↗</a>`)
       + cadreHTML('Grades des recommandations', H.GRADES.map(([g,t,d])=>`<div class="has-grade"><span class="has-g gros">${g}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join(''));
   }
@@ -2867,22 +2888,34 @@ aller('accueil');
   const fondu=(delai)=>setTimeout(()=>{ sp.classList.add('fini'); if(barre) barre.content='#F5F8F8'; setTimeout(()=>sp.remove(), 500); }, delai);
   if(reduit) return fondu(300);
   if(!MOTION){ sp.classList.add('sans-motion'); return fondu(1100); }
-  const A=MOTION.animate, img=sp.querySelector('img'), logoL=sp.querySelector('.logo-l');
+  const A=MOTION.animate, img=sp.querySelector('img'), logoL=sp.querySelector('.logo-l'), mot=sp.querySelector('.mot');
+  // Tout passe par la carte graphique (WAAPI) : transformations complètes et opacité, jamais de propriété
+  // qui oblige à redessiner l'écran. Le fond est un disque centré sur le logo, identique au fond de l'écran,
+  // qui rétrécit par mise à l'échelle au lieu d'un clip-path (repeint à chaque image).
+  const disque=document.createElement('div'); disque.className='sp-disque'; sp.prepend(disque);
+  const r=logoL.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, W=window.innerWidth, H=window.innerHeight;
+  const R=Math.ceil(Math.hypot(Math.max(cx,W-cx), Math.max(cy,H-cy)))+2;
+  // dégradé recalculé sur tout le disque, aligné sur l'écran (sinon un rectangle apparaît en rétrécissant)
+  const x0=R-cx, y0=R-cy;
+  Object.assign(disque.style,{width:2*R+'px', height:2*R+'px', left:(cx-R)+'px', top:(cy-R)+'px',
+    backgroundImage:`radial-gradient(${Math.round(.7*W)}px ${Math.round(.4*H)}px at ${Math.round(x0+.25*W)}px ${Math.round(y0+.3*H)}px,rgba(127,245,221,.28),transparent 70%),linear-gradient(180deg,#20BDA1 ${y0}px,#0E9384 ${Math.round(y0+.45*H)}px,#0A3556 ${y0+H}px)`});
   // le logo arrive en rebondissant, un halo s'en échappe, les lettres montent une à une
   A(img, {opacity:[0,1]}, {duration:.35});
-  A(img, {scale:[.35,1], rotate:[-14,0]}, {type:'spring', bounce:.4, visualDuration:.85});
-  sp.querySelectorAll('.halo').forEach((h,k)=>A(h, {scale:[.8,1,1.9], opacity:[0,0,.7,0]}, {duration:1.7+k*.25, ease:'easeOut', scale:{duration:1.7+k*.25, times:[0,.2+k*.12,1], ease:[.16,1,.3,1]}, opacity:{duration:1.7+k*.25, times:[0,.18+k*.12,.3+k*.12,1]}}));
-  A(sp.querySelectorAll('.mot i'), {y:['110%','0%'], opacity:[0,1]}, {duration:.75, delay:MOTION.stagger(.08,{startDelay:.45}), ease:[.16,1,.3,1]});
+  A(img, {transform:['scale(.35) rotate(-14deg)','scale(1) rotate(0deg)']}, {type:'spring', bounce:.4, visualDuration:.85});
+  sp.querySelectorAll('.halo').forEach((h,k)=>{ const d=1.7+k*.25;
+    A(h, {transform:['scale(.8)','scale(1)','scale(1.9)'], opacity:[0,0,.7,0]}, {transform:{duration:d, times:[0,.2+k*.12,1], ease:[.16,1,.3,1]}, opacity:{duration:d, times:[0,.18+k*.12,.3+k*.12,1]}}); });
+  A(sp.querySelectorAll('.mot i'), {transform:['translateY(110%)','translateY(0%)'], opacity:[0,1]}, {duration:.75, delay:MOTION.stagger(.08,{startDelay:.45}), ease:[.16,1,.3,1]});
   // l'écran de lancement se referme sur le logo et dévoile l'accueil
   setTimeout(()=>{
     if(barre) barre.content='#F5F8F8';
-    A(logoL, {scale:[1,1.08,0]}, {duration:.8, ease:[.65,0,.35,1], times:[0,.35,1]});
-    A(sp.querySelector('.mot'), {opacity:[1,0], y:[0,10]}, {duration:.3, ease:'easeIn'});
-    A(sp, {clipPath:['circle(150% at 50% 46%)','circle(0% at 50% 46%)']}, {duration:.85, ease:[.65,0,.35,1]})
+    sp.style.background='none';   // le disque (même dégradé, même position) prend le relais
+    A(logoL, {transform:['scale(1)','scale(1.08)','scale(0)']}, {duration:.8, ease:[.65,0,.35,1], times:[0,.35,1]});
+    A(mot, {opacity:[1,0], transform:['translateY(0px)','translateY(10px)']}, {duration:.3, ease:'easeIn'});
+    A(disque, {transform:['scale(1)','scale(0)']}, {duration:.85, ease:[.65,0,.35,1]})
       .finished.then(()=>sp.remove(), ()=>sp.remove());
     const elements=[...document.querySelectorAll('#app .vue > *:not(.outils), #app .outils > *')].slice(0,9);
-    A(elements, {opacity:[0,1], y:[22,0]}, {duration:.8, delay:MOTION.stagger(.08,{startDelay:.4}), ease:[.22,1,.36,1]});
-    A(document.querySelector('.onglets'), {y:[90,0]}, {duration:.8, delay:.55, ease:[.22,1,.36,1]});
+    A(elements, {opacity:[0,1], transform:['translateY(22px)','translateY(0px)']}, {duration:.8, delay:MOTION.stagger(.08,{startDelay:.4}), ease:[.22,1,.36,1]});
+    A(document.querySelector('.onglets'), {transform:['translateY(90px)','translateY(0px)']}, {duration:.8, delay:.55, ease:[.22,1,.36,1]});
   }, 1500);
 })();
 </script>
@@ -2890,6 +2923,7 @@ aller('accueil');
 <script src="has.js"></script>
 <script src="cr-actes.js"></script>
 <script src="cr.js"></script>
+<script src="lecteur-pdf.js"></script>
 <script>
 /* Bulle de l'assistant : au-dessus des onglets et des barres d'action de l'écran (bouton, sélection, saisie) */
 (function(){
