@@ -144,6 +144,13 @@ h3{font-size:1.1rem;font-weight:700}
 .recherche input{width:100%;padding:15px 16px 15px 46px;border-radius:999px;border:1.5px solid var(--trait);background:var(--carte)}
 .recherche input:focus{border-color:var(--lagon);outline:none}
 .recherche svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--encre-2)}
+/* croix pour tout effacer, visible dès qu'il y a du texte */
+.recherche input{padding-right:50px}
+.recherche input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.rech-x{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--trait);color:var(--encre);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s,transform .22s cubic-bezier(.22,1,.36,1),visibility 0s}
+.rech-x:active{transform:translateY(-50%) scale(.88)}
+.recherche .rech-x svg{position:static;transform:none;width:15px;height:15px;color:currentColor}
+.recherche input:placeholder-shown + .rech-x{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-50%) scale(.6);transition:opacity .15s,transform .2s,visibility 0s .2s}
 .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cat{flex:none;padding:9px 16px;border-radius:999px;border:1.5px solid var(--trait);background:var(--carte);font-weight:700;font-size:.9rem}
@@ -242,6 +249,7 @@ html.lpdf-ouvert,html.lpdf-ouvert body{overflow:hidden}
 body[data-vue="cr"]{--lagon:var(--cr);--lagon-pale:var(--cr-pale)}
 body[data-vue="cr"] .chip-pres[aria-pressed="true"],body[data-vue="cr"] .lien-scan,body[data-vue="cr"] .mini.sec,body[data-vue="cr"] .alerte.info{color:var(--cr-fonce)}
 .cr-acte-nom{margin:-2px 0 8px;font-weight:700;color:var(--cr-fonce)}
+#crAjoutActe{border-color:var(--cr);color:var(--cr-fonce)}
 .cr-saisie{margin-top:10px}
 .cr-saisie .cr-in{padding:11px 12px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .cr-in.faux{border-color:var(--gencive)}
@@ -876,6 +884,27 @@ document.addEventListener('click', ev=>{
   const s=ev.target.closest('[data-scan-meds]');
   if(s){ ev.preventDefault(); SC=nouveauSC(); SC.lignes=s.dataset.scanMeds.split('|').filter(Boolean); SC.etape='liste'; aller('scan'); return; }
   const b=ev.target.closest('[data-aller]'); if(!b) return; ev.preventDefault(); aller(b.dataset.aller);
+});
+/* Barres de recherche : une croix efface tout le texte d'un geste (visible seulement s'il y a du texte) */
+const ICO_EFFACER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+function croixRecherche(){
+  document.querySelectorAll('.recherche input:not([data-croix])').forEach(inp=>{
+    inp.dataset.croix='1';
+    if(!inp.placeholder) inp.placeholder=' ';
+    const b=document.createElement('button');
+    b.type='button'; b.className='rech-x'; b.setAttribute('aria-label','Effacer la recherche'); b.innerHTML=ICO_EFFACER;
+    inp.after(b);
+  });
+}
+new MutationObserver(croixRecherche).observe(document.body, {childList:true, subtree:true});
+document.addEventListener('pointerdown', ev=>{ if(ev.target.closest('.rech-x')) ev.preventDefault(); });   // le clavier reste ouvert
+document.addEventListener('click', ev=>{
+  const b=ev.target.closest('.rech-x'); if(!b) return;
+  ev.preventDefault();
+  const inp=b.previousElementSibling; if(!inp) return;
+  const id=inp.id;
+  inp.value=''; inp.dispatchEvent(new Event('input', {bubbles:true}));   // la vue se met à jour comme si on avait tout effacé
+  const n=(id && document.getElementById(id)) || inp; if(n.isConnected) n.focus();
 });
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 const MOTION = window.Motion;
@@ -1848,7 +1877,7 @@ function resultatCompteur(k){
   return k==='nAv' ? resultat(codeAvulsion(C.nAv, C.avQual), 'Base CCAM en cours de chargement…') : resultat(RADIOS[C.nRx], '');
 }
 function brancherAjoutCode(racine){
-  racine.querySelectorAll('[data-ajout]').forEach(b=>b.onclick=()=>{ if(!C.panier.some(p=>p.c===b.dataset.ajout)) basculer(b.dataset.ajout); else toast('Déjà dans la sélection'); });
+  racine.querySelectorAll('[data-ajout]').forEach(b=>b.onclick=()=>basculer(b.dataset.ajout));   // « Ajouté ✓ » : un toucher le retire
   racine.querySelectorAll('[data-qd]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); changerQte(b.dataset.qc, Number(b.dataset.qd)); });
 }
 function majCompteur(k){
@@ -1878,7 +1907,7 @@ function brancherOutils(){
 }
 function basculer(c){
   const i=C.panier.findIndex(p=>p.c===c);
-  if(i>=0) C.panier.splice(i,1); else { C.panier.push({c, n:1}); toast(c+' ajouté'); }
+  if(i>=0){ C.panier.splice(i,1); toast(c+' retiré de la sélection'); } else { C.panier.push({c, n:1}); toast(c+' ajouté'); }
   vCode();
 }
 function panierHTML(){
