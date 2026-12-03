@@ -82,7 +82,7 @@ h3{font-size:1.1rem;font-weight:700}
 .tuile .compte{position:absolute;top:14px;right:14px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:grid;place-items:center;background:var(--ambre-pale);color:#7A4A05;font-weight:800;font-size:.8rem}
 .accueil-sec{margin:24px 0 10px;font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--encre-2)}
 .accueil-sec:first-of-type{margin-top:4px}
-.guide-carte.bas{margin:22px 0 0}
+
 .bientot{opacity:.55}
 .pastille{font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--trait);color:var(--encre-2)}
 .bloc-titre{margin:26px 0 10px;font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--encre-2)}
@@ -917,7 +917,6 @@ function vAccueil(){
   const salut = h<12 ? 'Bonjour' : h<18 ? 'Bon après-midi' : 'Bonsoir';
   // cr.js se charge après ce script : lecture directe des comptes rendus types
   const nOrdo = lireFavoris().length, nCR = (()=>{ try{ return (JSON.parse(localStorage.getItem('drill.crtypes.v1'))||[]).length; }catch(e){ return 0; } })();
-  const carteGuide = bas => `<button class="guide-carte${bas?' bas':''}" id="goGuide"><span class="ico">${ICO_GUIDE}</span><span><h3>${bas?'Revoir le guide':'Découvre Drill'}${guideVu()?'':'<span class="nouveau">Nouveau</span>'}</h3><p>Tous les outils expliqués en 1 minute</p></span><span class="fl">${ICO.fleche}</span></button>`;
   const tuile = (attr, ico, titre, txt, n) => `<button class="tuile" ${attr}><span class="ico ${ico[0]}">${ico[1]}</span>${n?`<span class="compte" aria-label="${n} enregistré${n>1?'s':''}">${n}</span>`:''}<span><h3>${titre}</h3><p>${txt}</p></span></button>`;
   const ICO_HAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7.5h7M9 11h5"/></svg>';
   const ICO_MEDOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="m8.9 8.9 6.2 6.2"/></svg>';
@@ -928,7 +927,7 @@ function vAccueil(){
       <h1>${salut}. On prépare quel patient ?</h1>
       <p class="sous" style="margin-top:8px">Ordonnance, compte rendu et codes CCAM, en quelques touches.</p>
     </section>
-    ${guideVu()?'':carteGuide(false)}
+    <button class="guide-carte" id="goGuide"><span class="ico">${ICO_GUIDE}</span><span><h3>Découvre Drill${guideVu()?'':'<span class="nouveau">Nouveau</span>'}</h3><p>Tous les outils expliqués en 1 minute</p></span><span class="fl">${ICO.fleche}</span></button>
     <p class="accueil-sec">Au fauteuil</p>
     <div class="outils">
       <button class="outil" data-go="prescri">
@@ -959,7 +958,6 @@ function vAccueil(){
       ${tuile('data-go="ia"', ['i', G_ICO.ia], 'Assistant', 'Ta question avec tes mots')}
       ${tuile('data-has', ['l', ICO_HAS], 'Recommandations HAS', 'Antibiotiques en pratique bucco-dentaire')}
     </div>
-    ${guideVu()?carteGuide(true):''}
     <p class="accueil-sec">Bientôt</p>
     <div class="outils">
       <div class="outil bientot"><span class="ico a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><span><h3>Logbook de clinique</h3><p>Tes actes validés, ton niveau, tes séries</p></span><span class="pastille">V2</span></div>
