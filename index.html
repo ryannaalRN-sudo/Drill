@@ -1390,7 +1390,7 @@ function vFavoris(){
   app.innerHTML=`<div class="vue">
     <header class="top"><button class="retour" id="ret">${ICO.retour}Prescri’Dent</button></header>
     <h2 style="margin-top:6px">Mes ordonnances types</h2>
-    <p class="sous" style="margin-top:4px">Tes ordonnances habituelles, prêtes à copier. Elles restent sur ce téléphone.</p>
+    <p class="sous" style="margin-top:4px">Tes ordonnances habituelles, prêtes à copier. Elles restent sur ton téléphone ou ton ordinateur.</p>
     <div class="lignes" style="margin-top:14px">${favs.map(f=>`
       <button class="fav-carte" data-fav="${f.id}"><b>${esc(f.nom)}</b><small>${f.lignes.length} médicament${f.lignes.length>1?'s':''} · ${esc(f.lignes.map(l=>l.titre.split(/[ ,]/)[0]).join(', '))}</small><span class="fl">${ICO.fleche}</span></button>`).join('')
       || `<div class="vide"><p><b>Aucune ordonnance type.</b></p><p class="sous">Crée-la ici, ou enregistre directement une ordonnance proposée par Prescri’Dent avec le bouton ${ICO_ETOILE}.</p></div>`}</div>
@@ -2779,7 +2779,7 @@ const DIAPOS = [
       <div style="display:grid;justify-items:center;width:100%"><div class="m-fav" id="gFav1">${ICO_ETOILE}<span>Avulsion simple<small>2 médicaments</small></span><span class="m-doigt" style="right:22px;top:50%"></span></div>
       <div class="m-fav">${ICO_ETOILE}<span>Détartrage<small>1 médicament</small></span></div></div>`,
     etapes:['Sur une ordonnance proposée, touche l’étoile pour l’enregistrer. Ou crée la tienne.','Retrouve-les sur l’accueil, dans « Mes modèles », et dès la première question de Prescri’Dent.','Copie-la en un geste, ou insère-la dans l’ordonnance du patient.'],
-    note:'Elles restent sur ton téléphone : rien n’est envoyé.',
+    note:'Elles restent sur ton téléphone ou ton ordinateur : rien n’est envoyé.',
     cta:'Créer mes ordonnances types', go:()=>{ aller('prescri'); vFavEdit(null); } },
   { court:'Comptes rendus', anim:'cr', decor:'d-cr', classe:'cr', titre:'Comptes rendus',
     chapo:'Le compte rendu de l’acte, en quelques touches.',
@@ -2790,7 +2790,7 @@ const DIAPOS = [
         <span class="m-crl">Rinçage à la chlorhexidine</span>
         <span class="m-crl">Paracétamol, chlorhexidine</span></div>`,
     etapes:['Choisis l’acte, puis touche les dents sur le schéma ou tape directement leurs numéros. Pour des composites, indique les faces et le matériau de chaque dent.','Indique l’anesthésie et les gestes réalisés (alvéolectomie, RCPE, sutures…) : les étapes obligatoires s’ajoutent seules. La prescription est proposée selon l’acte, et calculée au poids pour un enfant.','Copie-le, ou enregistre-le en compte rendu type : il t’attend sur l’accueil, dans « Mes modèles ». La prochaine fois, change juste la dent.'],
-    note:'N’écris jamais le nom du patient : le compte rendu reste sur ton téléphone.',
+    note:'N’écris jamais le nom du patient : le compte rendu reste sur ton téléphone ou ton ordinateur.',
     cta:'Rédiger un compte rendu', go:()=>ouvrirCR() },
   { court:'Scanner', anim:'scan', decor:'d-nuit', titre:'Scanner',
     chapo:'Le traitement du patient, décrypté avant ton geste.',
