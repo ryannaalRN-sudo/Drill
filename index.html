@@ -538,6 +538,13 @@ body[data-vue="cr"] .chip-pres[aria-pressed="true"],body[data-vue="cr"] .lien-sc
 .med-edit:focus{outline:none;border-bottom:1.5px solid var(--lagon)}
 .med-ligne small{display:block;font-size:.82rem;line-height:1.35;margin-top:2px}
 .med-ligne small.ok{color:#065E54}.med-ligne small.ko{color:#8E1F31}
+.mx-fiche{margin-top:8px;padding:7px 12px 7px 10px;font-size:.84rem;max-width:100%;text-align:left}
+.mx-fiche svg{width:16px;height:16px;flex:none}
+.mx-fiche span{font-size:1.1rem;line-height:1;margin-left:2px}
+.mx-scan{margin-top:12px;padding:14px 16px;grid-template-columns:44px 1fr auto;width:100%}
+.mx-scan .ico{width:44px;height:44px;border-radius:13px}
+.mx-scan .ico svg{width:24px;height:24px}
+#mxScanZone .lien-scan{margin-top:10px}
 .suppr{flex:none;width:32px;height:32px;border-radius:50%;background:var(--email);color:var(--encre-2);font-size:1.2rem;font-weight:700}
 .ajout-med{display:flex;gap:8px;align-items:flex-end;margin-top:12px;padding:8px 8px 8px 14px;border-radius:var(--r-m);border:1.5px dashed var(--trait);background:var(--carte)}
 .ajout-med textarea{flex:1;border:0;background:none;resize:none;font:inherit;font-size:16px;padding:6px 0;min-height:34px}
@@ -933,7 +940,7 @@ function aller(v){
   ({accueil:vAccueil, prescri:vPrescri, medoc:()=>vMedoc(), scan:vScan, code:vCode, ia:vIA, has:()=>vHas(), cr:()=>vCR()})[v]();
   window.scrollTo(0,0);
 }
-document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>aller(b.dataset.vue));
+document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{ try{ MX.depuisScan=false; }catch(e){} aller(b.dataset.vue); });
 function placerIndic(i, ia, sec){
   const el=$('.indic'); if(!el) return;
   placerIndic.i = i;
@@ -2524,8 +2531,11 @@ function vHas(){
    Scanner : ordonnance du patient → interactions, terrain, précautions
    (règles dans medicaments.js ; la photo n'est jamais conservée)
 --------------------------------------------------------- */
-const nouveauSC = () => ({etape:'debut', image:null, cadre:{x:.04,y:.22,w:.92,h:.5}, lignes:[], R:null, meds:[], specs:[], fiches:{}, fichesEtat:'', inconnus:[], ia:'', iaAttente:false, lecture:false, erreur:'', depuisPrescri:false});
+const nouveauSC = () => ({etape:'debut', image:null, cadre:{x:.04,y:.22,w:.92,h:.5}, lignes:[], R:null, meds:[], specs:[], fiches:{}, fichesEtat:'', inconnus:[], ia:'', iaAttente:false, lecture:false, erreur:'', depuisPrescri:false, depuisMx:false});
 let SC = nouveauSC();
+// recommencer un scan sans perdre l'écran d'où il a été lancé (Prescri'Dent, Médicodex)
+const scNeuf = () => { const o={depuisPrescri:SC.depuisPrescri, depuisMx:SC.depuisMx}; SC=Object.assign(nouveauSC(), o); };
+const ICO_PILULE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="m8.9 8.9 6.2 6.2"/></svg>';
 const ICO_SCAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M9 9h6M9 12h6M9 15h3"/></svg>';
 
 function vScan(){
@@ -2534,10 +2544,12 @@ function vScan(){
   if(SC.etape==='liste') return vScanListe();
   if(SC.etape==='resultat') return vScanResultat();
   app.innerHTML = `<div class="vue">
-    <header class="top"><button class="retour" id="scanRet">${ICO.retour}${SC.depuisPrescri ? 'Prescri’Dent' : 'Accueil'}</button></header>
+    <header class="top"><button class="retour" id="scanRet">${ICO.retour}${SC.depuisMx ? 'Médicodex' : SC.depuisPrescri ? 'Prescri’Dent' : 'Accueil'}</button></header>
     <section class="accroche">
-      <h1>L’ordonnance du patient, décryptée.</h1>
-      <p class="sous" style="margin-top:8px">Interactions avec ce que tu vas prescrire, précautions avant le geste, effets en bouche.</p>
+      ${SC.depuisMx ? `<h1>Une fiche pour chaque médicament.</h1>
+      <p class="sous" style="margin-top:8px">Scanne l’ordonnance : chaque médicament détecté s’ouvre dans le Médicodex (formes, posologies, RCP officiel).</p>`
+      : `<h1>L’ordonnance du patient, décryptée.</h1>
+      <p class="sous" style="margin-top:8px">Interactions avec ce que tu vas prescrire, précautions avant le geste, effets en bouche.</p>`}
     </section>
     <div class="outils">
       <label class="outil scan-choix"><input type="file" accept="image/*" capture="environment" id="photoCam" hidden>
@@ -2554,7 +2566,7 @@ function vScan(){
     const lec=new FileReader(); lec.onload=()=>{ SC.image=lec.result; SC.etape='cadrage'; SC.erreur=''; vScan(); }; lec.readAsDataURL(f);
   });
   $('#saisie').onclick=()=>{ SC.etape='liste'; vScan(); setTimeout(()=>$('#ajout')?.focus(),50); };
-  $('#scanRet').onclick=()=>{ const p=SC.depuisPrescri; SC.depuisPrescri=false; aller(p ? 'prescri' : 'accueil'); };
+  $('#scanRet').onclick=()=>{ const p=SC.depuisPrescri, x=SC.depuisMx; SC.depuisPrescri=false; aller(x ? 'medoc' : p ? 'prescri' : 'accueil'); };
 }
 
 function vScanCadrage(){
@@ -2593,7 +2605,7 @@ function vScanCadrage(){
     SC.cadre=c; placer();
   });
   const fin=()=>{ geste=null; }; zone.addEventListener('pointerup',fin); zone.addEventListener('pointercancel',fin);
-  $('#ret').onclick=$('#autre').onclick=()=>{ SC=nouveauSC(); vScan(); };
+  $('#ret').onclick=$('#autre').onclick=()=>{ scNeuf(); vScan(); };
   $('#lire').onclick=lirePhoto;
 }
 
@@ -2626,12 +2638,12 @@ function vScanListe(){
     const info = spe ? `${esc(MEDS.titre(spe.nom))} · ${esc(spe.subs.join(' + ')||'composition non précisée')}${m.length?'<br>'+m.map(x=>esc(x.classe)).filter((v,j,a)=>a.indexOf(v)===j).join(' · '):''}`
                : m.length ? m.map(x=>esc(x.dci)+' · '+esc(x.classe)).join('<br>') : '';
     return `<div class="med-ligne"><div class="med-txt"><input value="${esc(l)}" data-i="${i}" class="med-edit" aria-label="Médicament ${i+1}">
-      ${info?`<small class="ok">${info}</small>`:`<small class="ko">${MEDS.dateBDPM()?'Non trouvé dans la base officielle : vérifie l’orthographe (ou complément alimentaire)':'Chargement de la base des médicaments…'}</small>`}</div>
+      ${info?`<small class="ok">${info}</small>`:`<small class="ko">${MEDS.dateBDPM()?'Non trouvé dans la base officielle : vérifie l’orthographe (ou complément alimentaire)':'Chargement de la base des médicaments…'}</small>`}${SC.depuisMx && info?`<span class="mx-fl" data-fl="${i}"></span>`:''}</div>
       <button class="suppr" data-s="${i}" aria-label="Retirer">×</button></div>`; }).join('');
   app.innerHTML = `<div class="vue">
     <header class="top"><button class="retour" id="ret">${ICO.retour}Retour</button><button class="retour" id="raz" style="padding-left:12px">Effacer</button></header>
-    <h2 style="margin-top:6px">Traitement du patient</h2>
-    <p class="sous" style="margin-top:4px">${SC.lignes.length?'Vérifie chaque ligne : la lecture peut se tromper.':'Ajoute les médicaments un par un, ou colle une liste (un par ligne).'}</p>
+    <h2 style="margin-top:6px">${SC.depuisMx?'Médicaments de l’ordonnance':'Traitement du patient'}</h2>
+    <p class="sous" style="margin-top:4px">${SC.lignes.length?'Vérifie chaque ligne : la lecture peut se tromper.'+(SC.depuisMx?' Touche une fiche pour l’ouvrir dans le Médicodex.':''):'Ajoute les médicaments un par un, ou colle une liste (un par ligne).'}</p>
     <div class="med-liste">${items}</div>
     <div class="ajout-med"><textarea id="ajout" rows="1" placeholder="Ex. Eliquis 5 mg, Kardégic 75…"></textarea><button class="mini" id="plus">Ajouter</button></div>
     <div style="height:100px"></div>
@@ -2643,8 +2655,9 @@ function vScanListe(){
   $('#ajout').addEventListener('input',e=>{ e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'; });
   app.querySelectorAll('.med-edit').forEach(inp=>inp.onchange=()=>{ SC.lignes[+inp.dataset.i]=inp.value.trim(); if(!SC.lignes[+inp.dataset.i]) SC.lignes.splice(+inp.dataset.i,1); vScanListe(); });
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ SC.lignes.splice(+b.dataset.s,1); vScanListe(); });
-  $('#ret').onclick=()=>{ const d=SC.depuisPrescri; SC=nouveauSC(); SC.depuisPrescri=d; vScan(); };
-  $('#raz').onclick=()=>{ const d=SC.depuisPrescri; SC=nouveauSC(); SC.depuisPrescri=d; SC.etape='liste'; vScan(); };
+  $('#ret').onclick=()=>{ scNeuf(); vScan(); };
+  $('#raz').onclick=()=>{ scNeuf(); SC.etape='liste'; vScan(); };
+  if(SC.depuisMx) fichesListeMx();
   $('#analyser').onclick=()=>{
     const pend=$('#ajout').value.trim(); if(pend) SC.lignes.push(...pend.split('\n').map(x=>x.trim()).filter(Boolean));
     const vus=new Map(); SC.inconnus=[]; SC.specs=[];
@@ -2657,6 +2670,16 @@ function vScanListe(){
   };
 }
 
+/* Médicodex : sous chaque médicament reconnu, un bouton vers sa fiche */
+function fichesListeMx(){
+  const places=[...app.querySelectorAll('[data-fl]')]; if(!places.length) return;
+  if(!MXI){ indexMX().then(()=>{ if(vue==='scan' && SC.etape==='liste') fichesListeMx(); }).catch(()=>{}); return; }
+  places.forEach(p=>{
+    const m=moleculeLigneMX(SC.lignes[+p.dataset.fl]);
+    p.innerHTML = m ? `<button class="lien-scan mx-fiche" data-mxcle="${esc(m.cle)}" data-mxforme="${esc(formeLigneMX(SC.lignes[+p.dataset.fl], m)||'')}">${ICO_PILULE}Fiche ${esc(m.nom)}<span aria-hidden="true">›</span></button>` : '';
+    const b=p.querySelector('[data-mxcle]'); if(b) b.onclick=()=>ouvrirFicheScanMX(b.dataset.mxcle, b.dataset.mxforme);
+  });
+}
 function htmlMesMeds(){
   return SC.specs.map(x=>{
     const f = x.cis ? SC.fiches[x.cis] : null;
@@ -2722,7 +2745,7 @@ function vScanResultat(){
   </div>
   <div class="barre-action"><div class="in"><button class="btn" id="versP">${SC.depuisPrescri?'Reporter dans Prescri’Dent':'Préparer l’ordonnance'}</button></div></div>`;
   $('#ret').onclick=()=>{ SC.etape='liste'; vScan(); };
-  $('#raz').onclick=()=>{ SC=nouveauSC(); vScan(); };
+  $('#raz').onclick=()=>{ scNeuf(); vScan(); };
   $('#versP').onclick=()=>{
     const pf=pfP;
     if(!SC.depuisPrescri) P=nouveauP();
@@ -2821,7 +2844,7 @@ const DIAPOS = [
     scene:()=>`<div style="display:grid;justify-items:center;width:100%">
       <div class="m-acte"><span><b>Amoxicilline · enfant de 11 kg</b>180 mg (3,6 mL) 3 fois par jour</span><span class="m-plus">+<i>✓</i></span></div>
       <div class="m-acte"><span><b>Antibioprophylaxie · 11 kg</b>550 mg (11 mL) en une prise</span><span class="m-plus">+<i>✓</i></span></div></div>`,
-    etapes:['Cherche une molécule, une marque ou un générique : une seule fiche les regroupe tous.','Saisis le poids : chaque posologie se calcule, en mg et en mL.','Ajoute la posologie à l’ordonnance de Prescri’Dent en un geste.'],
+    etapes:['Cherche une molécule, une marque ou un générique, ou scanne une ordonnance : chaque médicament a sa fiche.','Saisis le poids : chaque posologie se calcule, en mg et en mL.','Ajoute la posologie à l’ordonnance de Prescri’Dent en un geste.'],
     note:'RCP officiels de l’ANSM et HAS 2026.',
     cta:'Ouvrir le Médicodex', go:()=>aller('medoc') },
   { court:'Assistant', anim:'ia', decor:'d-ia', classe:'ia', titre:'Assistant',
