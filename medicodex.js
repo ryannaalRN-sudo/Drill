@@ -67,6 +67,34 @@ function moleculeMX(texte) {
   if (combo.length > 1) { const r = chercherMX(combo.join(' '), 1)[0]; if (r && r.cle.includes(' + ')) return r; }
   return chercherMX(t.split(/[ +]/).filter(w => w.length >= 4)[0] || t, 1)[0] || null;
 }
+/* Molécule d'une ligne d'ordonnance scannée : d'abord par le code CIS de la spécialité reconnue, sinon par sa composition */
+function moleculeLigneMX(l) {
+  if (!MXI || !l) return null;
+  const { spe, meds: m } = MEDS.identifier(l);
+  if (!spe && !m.length) return null;
+  if (spe && spe.cis) {
+    if (!MXI.parCis) { MXI.parCis = new Map(); MXI.liste.forEach(x => x.specs.forEach(s => MXI.parCis.set(String(s.cis), x))); }
+    const x = MXI.parCis.get(String(spe.cis)); if (x) return x;
+  }
+  const subs = spe ? spe.subs : m.map(x => x.dci);
+  return (subs.length && moleculeMX(subs.join(' + '))) || moleculeMX(l);
+}
+/* Forme et dosage écrits sur la ligne (« Eliquis 5 mg » → 5 mg, comprimé pelliculé), pour ouvrir la fiche dessus */
+function formeLigneMX(l, m) {
+  const { spe } = MEDS.identifier(l);
+  const n = x => nMX(x).replace(/(\d)\s*(?:[µμ]g|mcg|microgramme)s?\b/g, '$1microgrammes').replace(/\s+/g, '').replace(/,/g, '.'), ligne = n(l);
+  const ok = (spe?.pres || []).map(normFormeMX).filter(f => f && m.formes.has(f)).filter(f => {
+    const d = n(f.split(/,\s/)[0]);
+    return /\d/.test(d) && new RegExp('(^|[^0-9.])' + d.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '(?![0-9])').test(ligne);
+  });
+  // même dosage sous plusieurs formes : celle dont la ligne cite la forme (gélule, comprimé, sachet…)
+  const mots = f => nMX(f.split(/,\s/).slice(1).join(' ')).split(/[^a-z]+/).filter(w => w.length >= 4 && ligne.includes(w)).length;
+  return ok.sort((a, b) => mots(b) - mots(a))[0] || null;
+}
+function ouvrirFicheScanMX(cle, forme) {
+  MX.q = ''; MX.cle = cle; MX.forme = forme || null; MX.conc = null; MX.depuisScan = true;
+  aller('medoc');
+}
 const estGeneriqueMX = (m, s) => nMX(s.nom).includes(m.cle.split(' + ')[0].split(' ')[0]);
 
 /* ---------- Posologies au poids : schémas de la HAS 2026 et des RCP ---------- */
@@ -225,7 +253,9 @@ function ouvrirMX(texte) {
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-mx]'); if (!b) return;
   ev.preventDefault(); ev.stopPropagation();
+  const scan = vue === 'scan';
   ouvrirMX(b.dataset.mx);
+  MX.depuisScan = scan;   // depuis le Scanner : la fiche propose de revenir à l'ordonnance
 }, true);
 
 /* ---------- Écran ---------- */
@@ -235,18 +265,27 @@ function vMedoc() {
   const calme = !!app.querySelector('.vue.v-medoc');
   const m = MX.cle && MXI ? MXI.mol.get(MX.cle) : null;
   app.innerHTML = `<div class="vue v-medoc${calme ? ' calme' : ''}">
-    <header class="top">${m ? `<button class="retour" id="mxRet">${ICO.retour}Recherche</button>` : `<div class="logo">${logo}Médicodex</div>`}</header>
+    <header class="top">${m || MX.depuisScan ? `<button class="retour" id="mxRet">${ICO.retour}${MX.depuisScan ? 'Ordonnance scannée' : 'Recherche'}</button>` : `<div class="logo">${logo}Médicodex</div>`}</header>
     ${m ? ficheMX(m) : `<section class="accroche" style="padding:14px 0 10px"><h2>Une fiche par molécule</h2>
       <p class="sous" style="margin-top:6px">Toutes les spécialités, formes et posologies réunies. Données officielles de l’ANSM.</p></section>
       <label class="recherche">${ICO.loupe}<input id="mxQ" type="search" placeholder="Molécule, princeps ou générique" value="${esc(MX.q)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Rechercher un médicament"></label>
+      <div id="mxScanZone">
+        <button class="outil mx-scan" id="mxScan"><span class="ico l">${ICO_SCAN}</span><span><h3>Scanner une ordonnance</h3><p>La fiche de chaque médicament détecté</p></span><span class="fl">${ICO.fleche}</span></button>
+        ${SC.depuisMx && SC.lignes.length ? `<button class="lien-scan" id="mxScanRep">${SC.lignes.length > 1 ? `Revoir les ${SC.lignes.length} médicaments scannés` : 'Revoir le médicament scanné'}</button>` : ''}
+      </div>
       <div id="mxRes" class="mx-res"></div>`}
     <div style="height:110px"></div>
   </div>`;
+  const ret = $('#mxRet');
+  if (ret) ret.onclick = () => { MX.cle = null; if (MX.depuisScan) { MX.depuisScan = false; MX.q = ''; aller('scan'); } else vMedoc(); };
   if (!m) {
     const qi = $('#mxQ'), zone = $('#mxRes');
+    $('#mxScan').onclick = () => { SC = nouveauSC(); SC.depuisMx = true; aller('scan'); };
+    const rep = $('#mxScanRep'); if (rep) rep.onclick = () => { if (SC.etape !== 'resultat') SC.etape = 'liste'; aller('scan'); };
     const afficher = () => {
       if (!MXI) { zone.innerHTML = '<p class="sous" style="margin-top:14px">Chargement de la base officielle…</p>'; return; }
       MX.q = qi.value;
+      $('#mxScanZone').hidden = MX.q.trim().length >= 2;
       const res = chercherMX(MX.q);
       zone.innerHTML = MX.q.trim().length < 2
         ? `<p class="groupe">Au cabinet dentaire</p><div class="mx-sugg">${SUGG_MX.map(s => `<button class="chip-pres" data-mxq="${esc(s)}">${esc(s)}</button>`).join('')}</div>`
@@ -419,7 +458,6 @@ function majMorceauMX(sel, html, ancre) {
   }
 }
 function brancherFicheMX(m) {
-  $('#mxRet').onclick = () => { MX.cle = null; vMedoc(); };
   brancherCalcMX(m); brancherFormesMX(m); chargerMonoMX(m); majVidalMX(m);
   $('#mxPrescri').onclick = () => {
     const e = etatFicheMX(m);
