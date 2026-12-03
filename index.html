@@ -2774,13 +2774,6 @@ const DIAPOS = [
     etapes:['Choisis une catégorie, ou cherche un acte par mot ou par code.','Touche + pour l’ajouter à ta sélection.','Saisis la date de naissance : les modificateurs d’âge s’appliquent seuls.'],
     note:'Tarifs : base CCAM V84 de l’Assurance Maladie.',
     cta:'Ouvrir le codage', go:()=>aller('code') },
-  { court:'Assistant', anim:'ia', decor:'d-ia', classe:'ia', titre:'Assistant',
-    chapo:'Pose ta question comme à un collègue.',
-    scene:()=>`<div class="m-fil"><span class="m-bulle moi">Dent de sagesse du bas, incluse</span><span class="m-pts"><i></i><i></i><i></i></span>
-      <span class="m-bulle lui"><b>HBGD004</b>Avulsion d’1 troisième molaire mandibulaire · 96,14 €</span></div>`,
-    etapes:['Touche la bulle violette en bas à droite, depuis n’importe quel écran : décris l’acte avec tes mots, ou pose une question de prescription.','Il répond avec le code CCAM et son tarif, ou la conduite à tenir.','Ajoute le code au codage, ou ouvre le cas dans Prescri’Dent.'],
-    note:'N’écris jamais le nom du patient.',
-    cta:'Parler à l’assistant', go:()=>aller('ia') },
   { court:'Médicodex', anim:'medoc', decor:'d-lagon', titre:'Médicodex',
     chapo:'Une seule fiche par molécule, toutes les posologies.',
     scene:()=>`<div style="display:grid;justify-items:center;width:100%">
@@ -2789,6 +2782,13 @@ const DIAPOS = [
     etapes:['Cherche une molécule, une marque ou un générique : une seule fiche les regroupe tous.','Saisis le poids : chaque posologie se calcule, en mg et en mL.','Ajoute la posologie à l’ordonnance de Prescri’Dent en un geste.'],
     note:'RCP officiels de l’ANSM et HAS 2026.',
     cta:'Ouvrir le Médicodex', go:()=>aller('medoc') },
+  { court:'Assistant', anim:'ia', decor:'d-ia', classe:'ia', titre:'Assistant',
+    chapo:'Pose ta question comme à un collègue.',
+    scene:()=>`<div class="m-fil"><span class="m-bulle moi">Dent de sagesse du bas, incluse</span><span class="m-pts"><i></i><i></i><i></i></span>
+      <span class="m-bulle lui"><b>HBGD004</b>Avulsion d’1 troisième molaire mandibulaire · 96,14 €</span></div>`,
+    etapes:['Touche la bulle violette en bas à droite, depuis n’importe quel écran : décris l’acte avec tes mots, ou pose une question de prescription.','Il répond avec le code CCAM et son tarif, ou la conduite à tenir.','Ajoute le code au codage, ou ouvre le cas dans Prescri’Dent.'],
+    note:'N’écris jamais le nom du patient.',
+    cta:'Parler à l’assistant', go:()=>aller('ia') },
   { court:'C’est parti', anim:'fin', decor:'d-lagon', titre:'Tu es prêt !',
     chapo:'Le guide reste sur l’accueil si tu veux le revoir.',
     scene:()=>`<div class="m-bravo"><svg viewBox="0 0 48 48"><path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M13 25l7 7 15-16"/></svg></div>
