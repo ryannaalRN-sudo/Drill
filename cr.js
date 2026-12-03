@@ -422,7 +422,7 @@ function vCRTypes(depuis) {
   app.innerHTML = `<div class="vue v-crtypes">
     <header class="top"><button class="retour" id="crtRet">${ICO.retour}${vCRTypes.depuis === 'cr' ? 'Compte rendu' : 'Accueil'}</button></header>
     <h2 style="margin-top:6px">Mes comptes rendus types</h2>
-    <p class="sous" style="margin-top:4px">Ouvre-en un, change la dent ou l’anesthésie, puis copie. Ils restent sur ce téléphone.</p>
+    <p class="sous" style="margin-top:4px">Ouvre-en un, change la dent ou l’anesthésie, puis copie. Ils restent sur ton téléphone ou ton ordinateur.</p>
     <div class="lignes crt-liste" style="margin-top:14px">${L.map(f => `<div class="crt" data-crt="${f.id}"><button class="fav-carte" data-crtype="${f.id}"><b>${esc(f.nom)}</b><small>${esc(crResumeType(f))}</small><span class="fl">${ICO.fleche}</span></button><button class="crt-suppr" data-crt-suppr="${f.id}" aria-label="Supprimer « ${esc(f.nom)} »">${ICO_POUBELLE}</button></div>`).join('')
       || `<div class="vide"><p><b>Aucun compte rendu type.</b></p><p class="sous">Rédige un compte rendu, puis touche « ${ICO_ETOILE} Enregistrer comme compte rendu type » : tu le retrouveras ici, prêt à adapter.</p></div>`}</div>
     <div style="height:90px"></div>
@@ -644,7 +644,7 @@ function crResultat() {
       ${CRS.presc.source === 'prescri' ? '' : '<button class="btn sec" data-cr-prescri>Faire l’ordonnance avec Prescri’Dent</button>'}
       ${type ? '<button class="vidal retirer" id="crTypeSuppr">Supprimer ce compte rendu type</button>' : ''}
     </div>
-    <p class="demo">Relis toujours le compte rendu avant de l’enregistrer dans le dossier du patient. Il reste sur ton téléphone : n’y écris pas le nom du patient.</p>
+    <p class="demo">Relis toujours le compte rendu avant de l’enregistrer dans le dossier du patient. Il reste sur ton téléphone ou ton ordinateur : n’y écris pas le nom du patient.</p>
     <div style="height:110px"></div>
   </div>
   <div class="barre-action"><div class="in"><button class="btn" id="crCopier">Copier le compte rendu</button></div></div>`;
