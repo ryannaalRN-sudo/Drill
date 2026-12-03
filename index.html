@@ -491,12 +491,14 @@ body[data-vue="cr"] .chip-pres[aria-pressed="true"],body[data-vue="cr"] .lien-sc
 
 /* ---------- barre d'onglets ---------- */
 .onglets{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--trait);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
-.onglets .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
-.indic{position:absolute;left:0;top:2px;width:20%;height:32px;display:flex;justify-content:center;pointer-events:none;transition:opacity .2s}
+.onglets .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,auto);position:relative}   /* chaque onglet : son libellé + une part égale de la place restante */
+.indic{position:absolute;left:0;top:2px;width:56px;height:32px;display:flex;justify-content:center;pointer-events:none;transition:opacity .2s}
 .indic i{width:56px;height:32px;border-radius:999px;background:var(--lagon-pale);transition:background .2s}
 .indic.ia i{background:var(--ia-pale)}
 .onglet{position:relative;z-index:1;display:grid;justify-items:center;gap:3px;padding:6px 0;font-size:.72rem;font-weight:700;color:var(--encre-2);letter-spacing:-.01em;min-width:0}
 .onglet svg{width:24px;height:24px}
+.onglet{white-space:nowrap}   /* libellés sur une ligne, même « Compte rendu » */
+@media (max-width:360px){.onglet{font-size:.63rem;letter-spacing:-.02em}}
 .onglet[aria-current="page"]{color:var(--lagon)}
 .onglet.ia[aria-current="page"]{color:var(--ia)}
 
@@ -830,7 +832,7 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
   <span class="indic" aria-hidden="true"><i></i></span>
   <button class="onglet" data-vue="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
   <button class="onglet" data-vue="prescri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h3.5a2 2 0 0 1 0 4H9V7m3.5 5 3 4m0-4-3 4"/></svg>Prescrire</button>
-  <button class="onglet" data-vue="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M9 9h6M9 12h6M9 15h3"/></svg>Scanner</button>
+  <button class="onglet" data-vue="cr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h5"/></svg>Compte rendu</button>
   <button class="onglet" data-vue="medoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="m8.9 8.9 6.2 6.2"/></svg>Médicodex</button>
   <button class="onglet" data-vue="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg>Coder</button>
 </div></nav>
@@ -932,16 +934,21 @@ function aller(v){
   window.scrollTo(0,0);
 }
 document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>aller(b.dataset.vue));
-function placerIndic(i, ia){
+function placerIndic(i, ia, sec){
   const el=$('.indic'); if(!el) return;
+  placerIndic.i = i;
   el.style.opacity = i<0 ? '0' : '';   // assistant : aucun onglet actif
   if(i<0) return;
   el.classList.toggle('ia', ia);
-  const x=i*100+'%';
+  // les onglets n'ont pas tous la même largeur : la pastille se centre sous l'icône de l'onglet
+  const o=document.querySelectorAll('.onglet')[i]; if(!o || !o.offsetWidth) return;
+  const x=Math.round(o.offsetLeft + o.offsetWidth/2 - el.offsetWidth/2)+'px';
   if(!MOTION){ el.style.transform=`translateX(${x})`; return; }
-  anime(el, {x}, placerIndic.fait ? {type:'spring', visualDuration:.35, bounce:.15} : {duration:0});
+  anime(el, {x}, placerIndic.fait && !sec ? {type:'spring', visualDuration:.35, bounce:.15} : {duration:0});
   placerIndic.fait = true;
 }
+// largeur de l'écran qui change, barre affichée après coup : la pastille se replace sans animation
+if(window.ResizeObserver) new ResizeObserver(()=>{ if(placerIndic.i>=0) placerIndic(placerIndic.i, vue==='ia', true); }).observe(document.querySelector('.onglets .in'));
 
 /* ---------------------------------------------------------
    Accueil
@@ -2527,7 +2534,7 @@ function vScan(){
   if(SC.etape==='liste') return vScanListe();
   if(SC.etape==='resultat') return vScanResultat();
   app.innerHTML = `<div class="vue">
-    <header class="top"><div class="logo">${logo}Scanner</div></header>
+    <header class="top"><button class="retour" id="scanRet">${ICO.retour}${SC.depuisPrescri ? 'Prescri’Dent' : 'Accueil'}</button></header>
     <section class="accroche">
       <h1>L’ordonnance du patient, décryptée.</h1>
       <p class="sous" style="margin-top:8px">Interactions avec ce que tu vas prescrire, précautions avant le geste, effets en bouche.</p>
@@ -2547,6 +2554,7 @@ function vScan(){
     const lec=new FileReader(); lec.onload=()=>{ SC.image=lec.result; SC.etape='cadrage'; SC.erreur=''; vScan(); }; lec.readAsDataURL(f);
   });
   $('#saisie').onclick=()=>{ SC.etape='liste'; vScan(); setTimeout(()=>$('#ajout')?.focus(),50); };
+  $('#scanRet').onclick=()=>{ const p=SC.depuisPrescri; SC.depuisPrescri=false; aller(p ? 'prescri' : 'accueil'); };
 }
 
 function vScanCadrage(){
