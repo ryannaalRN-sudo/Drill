@@ -20,7 +20,7 @@ const nouveauCR = () => ({
   contexte: '', favId: null, ouverts: [],
 });
 let CRS = nouveauCR();
-const crActeNouveau = id => ({ id, dents: [], champs: {}, opts: {}, parDent: {}, temp: !!(CRD.acte(id) || {}).temp });
+const crActeNouveau = id => ({ id, dents: [], champs: {}, opts: {}, parDent: {}, optDents: {}, temp: !!(CRD.acte(id) || {}).temp });
 const crMaj = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 const crPhrase = t => { t = String(t || '').trim(); return t ? crMaj(t) + (/[.!?]$/.test(t) ? '' : '.') : ''; };
 const ICO_CR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h5"/></svg>';
@@ -35,24 +35,40 @@ function crS(a) {
     const ch = def.champs.find(c => c.id === id); if (!ch || ch.defaut == null) return a.champs[id] ?? null;
     return Array.isArray(ch.defaut) ? [...ch.defaut] : ch.defaut;
   };
-  // valeur d'un champ propre à une dent (faces, matériau d'une restauration)
+  // valeur d'un champ propre à une dent (faces, matériau, type, nombre de canaux…)
+  const propre = (x, id) => { const pd = a.parDent && a.parDent[x]; return pd && Object.prototype.hasOwnProperty.call(pd, id) ? pd : null; };
   s.pd = (d, id) => {
-    const pd = a.parDent && a.parDent[d];
-    if (pd && Object.prototype.hasOwnProperty.call(pd, id)) return pd[id];
-    if (d === dents[0] && a.champs[id] != null) return a.champs[id];   // ancien format, une seule dent
-    const ch = (def.parDent || []).find(c => c.id === id);
-    return ch && ch.defaut != null ? (Array.isArray(ch.defaut) ? [...ch.defaut] : ch.defaut) : null;
+    let p = propre(d, id); if (p) return p[id];
+    const d0 = dents[0], ch = (def.parDent || []).find(c => c.id === id);
+    if ((d === d0 || d0 == null) && a.champs[id] != null) return a.champs[id];   // ancien format, une seule dent
+    // pas encore de réponse pour cette dent : même choix que la première (matériau, type…), sauf ce qui est propre à chaque dent
+    if (ch && ch.type === 'un' && !ch.propre && d0 != null && d !== d0) { p = propre(d0, id); if (p) return p[id]; if (a.champs[id] != null) return a.champs[id]; }
+    if (!ch || ch.defaut == null) return null;
+    const v = typeof ch.defaut === 'function' ? ch.defaut(s, d) : ch.defaut;
+    return Array.isArray(v) ? [...v] : v;
   };
   s.temp = dents.length ? dents.some(d => d >= 50) : !!a.temp;
   s.o = id => {
+    const op = def.options.find(x => x.id === id);
+    if (op && op.si && !op.si(s)) return false;   // geste proposé seulement dans certains cas (coiffage après une pulpotomie)
     if (id in a.opts) return !!a.opts[id];
-    const op = def.options.find(x => x.id === id); if (!op) return false;
+    if (!op) return false;
     return typeof op.defaut === 'function' ? !!op.defaut(s) : !!op.defaut;
+  };
+  // dents concernées par un geste (coiffage, dépose…) : à choisir parmi les dents de l'acte
+  s.odCand = id => { const op = def.options.find(x => x.id === id); return op && typeof op.dents === 'function' ? op.dents(s) : dents; };
+  s.od = (id, pourTexte) => {
+    const op = def.options.find(x => x.id === id) || {}, cand = s.odCand(id);
+    if (cand.length <= 1) return cand;
+    const v = a.optDents && a.optDents[id];
+    if (Array.isArray(v)) return cand.filter(d => v.includes(d));
+    const parDefaut = op.dentsDefaut ? op.dentsDefaut(s).filter(d => cand.includes(d)) : [];
+    return pourTexte && parDefaut.length === dents.length ? [] : parDefaut;   // toutes les dents par défaut : inutile de les citer
   };
   return s;
 }
 const crMotif = a => { const def = CRD.acte(a.id); if (!def) return null; return typeof def.motif === 'function' ? def.motif(crS(a)) : def.motif; };
-const CR_SANS_CONSEIL = ['bilan', 'urgence', 'radio', 'controle_postop', 'scellement'];
+const CR_SANS_CONSEIL = ['bilan', 'urgence', 'radio', 'controle_postop', 'scellement', 'fluoration'];
 const crAvecAnesth = () => CRS.actes.some(a => (CRD.acte(a.id) || {}).anesth !== false);
 
 /* ---------- Étapes du questionnaire ---------- */
@@ -80,7 +96,7 @@ function crValide(e) {
     if (!def) return false;
     const s = crS(a);
     if ((def.dents === 'une' || def.dents === 'plusieurs') && !def.dentsOptionnelles && !a.dents.length) return false;
-    if (def.parDent && !s.dents.every(d => def.parDent.every(ch => !ch.requis || [].concat(s.pd(d, ch.id) || []).length))) return false;
+    if (def.parDent && !s.dents.every(d => def.parDent.every(ch => !ch.requis || (ch.si && !ch.si(s, d)) || [].concat(s.pd(d, ch.id) || []).length))) return false;
     return def.champs.every(ch => !ch.requis || (ch.si && !ch.si(s)) || (Array.isArray(s.c(ch.id)) ? s.c(ch.id).length : String(s.c(ch.id) || '').trim()));
   }
   if (e === 'anesth') {
@@ -121,7 +137,7 @@ const crLignesOn = () => CRS.presc.lignes.filter(l => l.on);
 function crAnesthTxt() {
   if (!crAvecAnesth()) return '';
   const A = CRS.anesth;
-  if (A.aucune) return 'Sans anesthésie.';
+  if (A.aucune) return '';
   const T = A.tech.filter(t => t !== 'topique').map(t => (CRD.TECHNIQUES.find(x => x.v === t) || {}).txt).filter(Boolean);
   const topique = A.tech.includes('topique');
   if (!T.length) return topique ? 'Anesthésie topique de contact.' : '';
@@ -138,7 +154,7 @@ const crNomCourt = m => {
 const crSansNotes = t => String(t || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim();
 function crPrescPhrases() {
   const P0 = CRS.presc;
-  if (P0.fait === false) return ['Pas de prescription.'];
+  if (P0.fait === false) return [];
   if (!P0.fait) return [];
   const L = typeof trierLignes === 'function' ? trierLignes(crLignesOn()) : crLignesOn();
   const libres = P0.libres.map(x => String(x).trim()).filter(Boolean).map(x => /^[A-ZÀ-Ý][a-zà-ÿ]/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x).map(x => x.replace(/\.$/, ''));
@@ -151,7 +167,7 @@ function crPrescPhrases() {
     else if (!autres.includes(nom)) autres.push(nom);
   });
   const items = [...abx, ...autres, ...libres], out = [];
-  if (!items.length && !proph.length) return ['Pas de prescription.'];
+  if (!items.length && !proph.length) return [];
   if (items.length) proph.forEach(p => out.push(`${p.cat} : ${p.x}.`));
   else items.push(...proph.map(p => `${p.cat.toLowerCase()} par ${p.x}`));
   out.push(`Prescription remise au patient : ${items.join(', ')}.`);
@@ -171,7 +187,8 @@ function crModele() {
     if (an && !anPlacee && def.anesth !== false) { B.push({ t: 'li', x: an }); anPlacee = true; }
     def.etapes(s).filter(Boolean).forEach(x => B.push({ t: 'li', x }));
   });
-  if (CRS.actes.some(a => (CRD.acte(a.id) || {}).anesth !== false || /chir|endo/.test(CRD.typeConseil(a.id)))) B.push({ t: 'p', x: S.incident && S.incidentTxt.trim() ? `Incident per-opératoire : ${crPhrase(S.incidentTxt).replace(/^./, c => c.toLowerCase())}` : 'Pas d’incident per-opératoire.' });
+  // incident : écrit seulement s'il y en a eu un
+  if (S.incident && S.incidentTxt.trim()) B.push({ t: 'p', x: `Incident per-opératoire : ${crPhrase(S.incidentTxt).replace(/^./, c => c.toLowerCase())}` });
   crPrescPhrases().forEach(x => B.push({ t: 'p', x }));
   const types = CRS.actes.filter(a => a.id && !CR_SANS_CONSEIL.includes(a.id));
   if ((S.oral || S.ecrit) && types.length) B.push({ t: 'p', x: `Conseils post-opératoires ${S.oral && S.ecrit ? 'donnés oralement et remis par écrit' : S.oral ? 'donnés oralement' : 'remis par écrit'}.` });
@@ -245,18 +262,25 @@ function crDentsHTML(a, k) {
 /* Ce qui dépend des dents choisies (faces et matériau de chaque dent, champs de l'acte) : redessiné pendant la saisie */
 function crDentBlocHTML(a, d, k) {
   const def = CRD.acte(a.id), s = crS(a);
-  const manque = def.parDent.some(ch => ch.requis && ![].concat(s.pd(d, ch.id) || []).length);
-  return `<div class="cr-pd${manque ? ' manque' : ''}"><span class="cr-pd-n">${d}</span><div class="cr-pd-c">${def.parDent.map(ch => {
-    const v = s.pd(d, ch.id);
-    return `<div class="cr-pd-l"><span class="cr-pd-t">${esc(ch.t)}${ch.requis && manque && ![].concat(v || []).length ? ' <em>à préciser</em>' : ''}</span><div class="mx-sugg">${ch.options.map(([o, t]) => `<button class="chip-pres" data-pd="${d}" data-champ="${ch.id}" data-type="${ch.type}" data-v="${esc(o)}" data-a="${k}" aria-pressed="${ch.type === 'multi' ? (v || []).includes(o) : v === o}">${esc(t)}</button>`).join('')}</div></div>`;
+  const champs = def.parDent.filter(ch => !ch.si || ch.si(s, d)); if (!champs.length) return '';
+  const vide = ch => ![].concat(s.pd(d, ch.id) ?? []).filter(x => String(x).trim()).length;
+  const manque = champs.some(ch => ch.requis && vide(ch));
+  return `<div class="cr-pd${manque ? ' manque' : ''}"><span class="cr-pd-n">${d}</span><div class="cr-pd-c">${champs.map(ch => {
+    const v = s.pd(d, ch.id), t = `<span class="cr-pd-t">${esc(ch.t)}${ch.requis && vide(ch) ? ' <em>à préciser</em>' : ''}</span>`;
+    if (ch.type === 'texte') return `<label class="cr-pd-l">${t}<input type="text" class="cr-in cr-pd-in" data-pd-in="${d}" data-champ="${ch.id}" data-a="${k}" value="${esc(v ?? '')}" placeholder="${esc(ch.ph || '')}"${ch.num ? ' inputmode="numeric"' : ''} autocomplete="off"></label>`;
+    return `<div class="cr-pd-l">${t}<div class="mx-sugg">${ch.options.map(([o, t]) => `<button class="chip-pres" data-pd="${d}" data-champ="${ch.id}" data-type="${ch.type}" data-v="${esc(o)}" data-a="${k}" aria-pressed="${ch.type === 'multi' ? (v || []).includes(o) : v === o}">${esc(t)}</button>`).join('')}</div></div>`;
   }).join('')}</div></div>`;
 }
 function crSousDentsHTML(a, k, rapide) {
-  const def = CRD.acte(a.id), s = crS(a);
-  let h = '';
-  if (def.parDent) h += s.n ? `${def.aideParDent ? `<p class="sous cr-pd-aide">${esc(def.aideParDent)}</p>` : ''}${s.dents.map(d => crDentBlocHTML(a, d, k)).join('')}`
-    : '<p class="sous cr-pd-aide">Choisis les dents : tu préciseras ensuite les faces et le matériau de chacune.</p>';
-  return h + def.champs.filter(ch => rapide || !ch.apres).map(ch => crChampHTML(a, ch, k)).join('');
+  const def = CRD.acte(a.id), s = crS(a), champs = def.champs.filter(ch => rapide || !ch.apres);
+  // champs de l'acte marqués « avant » (séance…), puis le détail de chaque dent, puis les autres champs
+  let h = champs.filter(ch => ch.avant).map(ch => crChampHTML(a, ch, k)).join('');
+  if (def.parDent) {
+    const blocs = s.dents.map(d => crDentBlocHTML(a, d, k)).join('');
+    h += s.n ? (blocs ? `${def.aideParDent ? `<p class="sous cr-pd-aide">${esc(def.aideParDent)}</p>` : ''}${blocs}` : '')
+      : `<p class="sous cr-pd-aide">${esc(def.aideSansDent || 'Choisis les dents : tu préciseras ensuite les détails de chacune.')}</p>`;
+  }
+  return h + champs.filter(ch => !ch.avant).map(ch => crChampHTML(a, ch, k)).join('');
 }
 function crDetailsHTML(a, k, rapide) {
   const def = CRD.acte(a.id);
@@ -287,11 +311,18 @@ function crChampHTML(a, ch, k) {
   if (ch.type === 'nombre') return `<div class="cr-champ cr-ligne"><span class="groupe" style="margin:0">${esc(ch.t)}</span><div class="stepper"><button data-nbch="${ch.id}" data-d="-1" data-a="${k}" aria-label="Moins">−</button><input class="nb" type="text" inputmode="numeric" data-champ="${ch.id}" data-type="nombre" data-a="${k}" value="${esc(v ?? '')}" placeholder="–" aria-label="${esc(ch.t)}"><button data-nbch="${ch.id}" data-d="1" data-a="${k}" aria-label="Plus">+</button></div></div>`;
   return `<div class="cr-champ champ" style="margin-top:12px"><label>${esc(ch.t)}</label><input type="text" class="cr-in" data-champ="${ch.id}" data-type="texte" data-a="${k}" value="${esc(v ?? '')}" placeholder="${esc(ch.ph || '')}" autocomplete="off"></div>`;
 }
+/* Dents concernées par un geste coché (coiffage, dépose…) : parmi les dents déjà choisies, s'il y en a plusieurs */
+function crOdHTML(a, k, o, s, chips) {
+  if (!o.dents || !s.o(o.id)) return '';
+  const cand = s.odCand(o.id); if (cand.length < 2) return '';
+  const sel = s.od(o.id);
+  return `<div class="cr-od"><span class="cr-pd-t">${chips ? esc(o.t) : 'Dents concernées'}</span><div class="mx-sugg">${cand.map(d => `<button class="chip-pres" data-od="${o.id}" data-v="${d}" data-a="${k}" aria-pressed="${sel.includes(d)}">${d}</button>`).join('')}</div></div>`;
+}
 function crOptionsHTML(a, k, chips) {
-  const def = CRD.acte(a.id), s = crS(a);
-  if (chips) return `<div class="mx-sugg">${def.options.map(o => `<button class="chip-pres cr-opt-chip" data-opt="${o.id}" data-a="${k}" aria-pressed="${s.o(o.id)}">${s.o(o.id) ? ICO_COCHE : ''}${esc(o.t)}</button>`).join('')}</div>`;
-  return def.options.map(o => {
-    const sous = s.o(o.id) ? def.champs.filter(ch => ch.apres === o.id).map(ch => crChampHTML(a, ch, k)).join('') : '';
+  const def = CRD.acte(a.id), s = crS(a), opts = def.options.filter(o => !o.si || o.si(s));
+  if (chips) return `<div class="mx-sugg">${opts.map(o => `<button class="chip-pres cr-opt-chip" data-opt="${o.id}" data-a="${k}" aria-pressed="${s.o(o.id)}">${s.o(o.id) ? ICO_COCHE : ''}${esc(o.t)}</button>`).join('')}</div>${opts.map(o => crOdHTML(a, k, o, s, true)).join('')}`;
+  return opts.map(o => {
+    const sous = s.o(o.id) ? crOdHTML(a, k, o, s, false) + def.champs.filter(ch => ch.apres === o.id).map(ch => crChampHTML(a, ch, k)).join('') : '';
     return `<button class="opt multi" data-opt="${o.id}" data-a="${k}" aria-pressed="${s.o(o.id)}"><span class="coche"></span><span><b>${esc(o.t)}</b>${o.d ? `<small>${esc(o.d)}</small>` : ''}</span></button>${sous ? `<div class="cr-sous">${sous}</div>` : ''}`;
   }).join('');
 }
@@ -519,13 +550,15 @@ function crBrancherCommun(zone, apresSaisie, redessiner) {
     else if (d.pd && d.champ && d.v != null) {   // faces ou matériau d'une dent
       const a = acte(t), def = CRD.acte(a.id), s = crS(a), n = d.pd;
       a.parDent = a.parDent || {}; const cur = a.parDent[n] = a.parDent[n] || {};
-      def.parDent.forEach(ch => { if (!(ch.id in cur)) cur[ch.id] = s.pd(+n, ch.id); });
+      if (!def.parDent.some(ch => ch.id === d.champ)) return;
+      if (!(d.champ in cur)) cur[d.champ] = s.pd(+n, d.champ);
       if (d.type === 'multi') { const v = cur[d.champ] || []; cur[d.champ] = v.includes(d.v) ? v.filter(x => x !== d.v) : [...v, d.v]; } else cur[d.champ] = d.v;
     }
     else if (d.profil) { CRS.patient = { ...(CRS.patient || {}), profil: d.profil }; crMajPropositions(); }
     else if (d.raccourci != null) { const a = acte(t), def = CRD.acte(a.id); const tous = def.raccourci[0]; a.dents = tous.every(x => a.dents.includes(x)) ? [] : [...tous]; }
     else if (d.champ && d.v != null) { const a = acte(t), s = crS(a); if (d.type === 'multi') { const v = s.c(d.champ) || []; a.champs[d.champ] = v.includes(d.v) ? v.filter(x => x !== d.v) : [...v, d.v]; } else a.champs[d.champ] = d.v; }
     else if (d.nbch) { const a = acte(t), def = CRD.acte(a.id), ch = def.champs.find(c => c.id === d.nbch); const v = (Number(crS(a).c(d.nbch)) || 0) + Number(d.d); a.champs[d.nbch] = Math.max(ch.min || 0, Math.min(ch.max || 99, v)) || ''; }
+    else if (d.od) { const a = acte(t), n = +d.v, cur = crS(a).od(d.od); a.optDents = { ...(a.optDents || {}), [d.od]: cur.includes(n) ? cur.filter(x => x !== n) : [...cur, n] }; }
     else if (d.opt) { const a = acte(t); a.opts[d.opt] = !crS(a).o(d.opt); }
     else if (d.aucune != null) { CRS.anesth.aucune = !CRS.anesth.aucune; }
     else if (d.tech) { const A = CRS.anesth; A.tech = A.tech.includes(d.tech) ? A.tech.filter(x => x !== d.tech) : [...A.tech, d.tech]; if (A.tech.length) A.aucune = false; }
@@ -553,6 +586,11 @@ function crBrancherCommun(zone, apresSaisie, redessiner) {
       crMajPropositions();
       zone.querySelectorAll('.cr-lignes').forEach(z => { z.innerHTML = crLignesHTML(z.dataset.compact === '1'); });
       zone.querySelectorAll('.cr-note').forEach(n => { n.textContent = crPrescNote(); });
+    }
+    else if (d.pdIn != null) {   // saisie propre à une dent (longueurs de travail, implant)
+      const a = acte(t); let v = t.value;
+      if (t.inputMode === 'numeric') { v = v.replace(/[^\d]/g, '').slice(0, 3); if (v !== t.value) t.value = v; }
+      a.parDent = a.parDent || {}; (a.parDent[d.pdIn] = a.parDent[d.pdIn] || {})[d.champ] = v;
     }
     else if (d.champ) { const a = acte(t); if (d.type === 'nombre') { const v = t.value.replace(/[^\d]/g, ''); if (v !== t.value) t.value = v; a.champs[d.champ] = v; } else a.champs[d.champ] = t.value; }
     else if (d.carpules != null) { const v = t.value.replace(/[^\d]/g, ''); if (v !== t.value) t.value = v; CRS.anesth.carpules = Math.min(12, Number(v) || 0); }
@@ -645,7 +683,7 @@ function crBrancherResultat() {
     toast('Compte rendu copié : colle-le dans le dossier du patient');
     b.textContent = 'Copié ✓'; anime(b, { scale: [.95, 1.03, 1] }, { duration: .35 }); setTimeout(() => { if (b.isConnected) b.textContent = 'Copier le compte rendu'; }, 1800);
   };
-  $('#crAjoutActe').onclick = () => { CRS.actes.push({ id: null, dents: [], champs: {}, opts: {}, parDent: {}, temp: false }); CRS.courant = CRS.actes.length - 1; CRS.ajout = true; CRS.i = 0; CRS.sens = 1; CRS.q = ''; vCR(); window.scrollTo(0, 0); };
+  $('#crAjoutActe').onclick = () => { CRS.actes.push({ id: null, dents: [], champs: {}, opts: {}, parDent: {}, optDents: {}, temp: false }); CRS.courant = CRS.actes.length - 1; CRS.ajout = true; CRS.i = 0; CRS.sens = 1; CRS.q = ''; vCR(); window.scrollTo(0, 0); };
   const formType = (nouveau) => {
     const f = $('#crTypeForm'), def = CRD.acte(CRS.actes[0].id);
     f.innerHTML = `<div class="cr-type-form"><label for="crTypeNom">Nom du compte rendu type</label><input id="crTypeNom" class="cr-in" type="text" value="${esc(nouveau ? '' : def ? def.t : '')}" placeholder="ex. Avulsion simple, Endo molaire" autocomplete="off"><button class="btn" id="crTypeOk">Enregistrer</button></div>`;
@@ -745,9 +783,9 @@ function crVersCodage() {
   C.q = '';
   if (a.id === 'avulsion' && s.dents.length && s.dents.every(x => x >= 50)) C.q = 'dent temporaire';
   else if (a.id === 'avulsion') { C.cat = 'Chirurgie'; C.nAv = Math.max(1, s.n); C.avQual = s.o('separation') ? 'separation' : s.o('alveolectomie') ? 'alveo' : 'simple'; }
-  else if (a.id === 'avulsion_incluse' && s.c('situation') !== 'arcade') { C.cat = 'Chirurgie'; C.nM3 = Math.max(1, Math.min(4, s.n)); C.arcM3 = [1, 2].includes(Math.floor(d / 10)) ? 'max' : 'mand'; }
+  else if (a.id === 'avulsion_incluse' && s.dents.some(x => s.pd(x, 'situation') !== 'arcade')) { const H = s.dents.filter(x => s.pd(x, 'situation') !== 'arcade'); C.cat = 'Chirurgie'; C.nM3 = Math.max(1, Math.min(4, H.length)); C.arcM3 = [1, 2].includes(Math.floor(H[0] / 10)) ? 'max' : 'mand'; }
   else if (a.id === 'composite') { C.cat = 'Soins'; C.faces = Math.max(1, Math.min(3, (s.pd(d, 'faces') || []).length)); C.sect = u && u <= 3 ? 'ic' : 'pm'; }
-  else if (a.id === 'endo' || a.id === 'retraitement') { C.cat = 'Endodontie'; C.dent = u <= 3 ? 'ic' : u === 4 && [1, 2].includes(Math.floor(d / 10)) ? 'pm1' : u <= 5 ? 'pm' : 'm'; C.vital = s.c('diag') === 'pulpite' ? 'v' : 'n'; }
+  else if (a.id === 'endo' || a.id === 'retraitement') { C.cat = 'Endodontie'; C.dent = u <= 3 ? 'ic' : u === 4 && [1, 2].includes(Math.floor(d / 10)) ? 'pm1' : u <= 5 ? 'pm' : 'm'; C.vital = s.pd(d, 'diag') === 'pulpite' ? 'v' : 'n'; }
   else if (a.id === 'radio') C.cat = 'Radiologie';
   else if (a.id === 'detartrage' || a.id === 'surfacage') C.cat = 'Parodontologie';
   else C.q = def.coder || '';
