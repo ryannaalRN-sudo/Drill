@@ -28,6 +28,9 @@
   --ambre-pale:#FDF3E2;
   --ia:#5B4FD9;         /* tout ce qui touche à l'IA */
   --ia-pale:#EEECFC;
+  --cr:#1C6FD8;         /* comptes rendus */
+  --cr-pale:#E6EFFC;
+  --cr-fonce:#0E4A94;
   --r-l:22px; --r-m:14px; --r-s:10px;
   --display:"Bricolage Grotesque", system-ui, sans-serif;
   --texte:"Atkinson Hyperlegible", system-ui, sans-serif;
@@ -67,6 +70,19 @@ h3{font-size:1.1rem;font-weight:700}
 .ico.i{background:var(--ia-pale);color:var(--ia)}
 .ico.g{background:var(--gencive-pale);color:var(--gencive)}
 .ico.a{background:var(--ambre-pale);color:var(--ambre)}
+.ico.b{background:var(--cr-pale);color:var(--cr)}
+/* tuiles de l'accueil, deux par ligne */
+.tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tuile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;text-align:left;background:var(--carte);border:1px solid var(--trait);border-radius:var(--r-l);padding:16px 14px 14px}
+.tuile:active{transform:scale(.97)}
+.tuile .ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center}
+.tuile .ico svg{width:23px;height:23px}
+.tuile h3{font-size:1rem;line-height:1.15;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.tuile p{font-size:.82rem;color:var(--encre-2);line-height:1.35;margin-top:3px}
+.tuile .compte{position:absolute;top:14px;right:14px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:grid;place-items:center;background:var(--ambre-pale);color:#7A4A05;font-weight:800;font-size:.8rem}
+.accueil-sec{margin:24px 0 10px;font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--encre-2)}
+.accueil-sec:first-of-type{margin-top:4px}
+.guide-carte.bas{margin:22px 0 0}
 .bientot{opacity:.55}
 .pastille{font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--trait);color:var(--encre-2)}
 .bloc-titre{margin:26px 0 10px;font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--encre-2)}
@@ -222,7 +238,36 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .lpdf-attente{padding:40px 16px;text-align:center;color:var(--encre-2)}
 html.lpdf-ouvert,html.lpdf-ouvert body{overflow:hidden}
 /* Comptes rendus */
-.cr-acte-nom{margin:-2px 0 8px;font-weight:700;color:#065E54}
+/* Comptes rendus : leur couleur, le bleu (Prescri'Dent garde le lagon, l'assistant le violet, les modèles l'ambre) */
+body[data-vue="cr"]{--lagon:var(--cr);--lagon-pale:var(--cr-pale)}
+body[data-vue="cr"] .chip-pres[aria-pressed="true"],body[data-vue="cr"] .lien-scan,body[data-vue="cr"] .mini.sec,body[data-vue="cr"] .alerte.info{color:var(--cr-fonce)}
+.cr-acte-nom{margin:-2px 0 8px;font-weight:700;color:var(--cr-fonce)}
+.cr-saisie{margin-top:10px}
+.cr-saisie .cr-in{padding:11px 12px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.cr-in.faux{border-color:var(--gencive)}
+.cr-dmsg{margin:6px 2px 0;font-size:.8rem;line-height:1.35;color:#8E1F31}
+.cr-pd-aide{font-size:.8rem;margin:14px 0 2px}
+.cr-pd{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;margin-top:8px;padding:10px;border-radius:var(--r-m);background:var(--carte);border:1.5px solid var(--trait)}
+.cr-pd.manque{border-color:#F3B7C1}
+.cr-pd-n{display:grid;place-items:center;height:44px;border-radius:12px;background:var(--lagon);color:#fff;font-family:var(--display);font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.cr-pd-c{display:grid;gap:8px;min-width:0}
+.cr-pd-t{display:block;margin-bottom:4px;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--encre-2)}
+.cr-pd-t em{font-weight:700;letter-spacing:0;text-transform:none;color:#C23A52}
+.cr-pd .mx-sugg{gap:6px}
+.cr-pd .chip-pres{padding:6px 11px}
+.cr-patient{margin-bottom:12px}
+.cr-patient .groupe{margin:2px 0 6px}
+.cr-patient .seg{margin-top:0}
+.cr-enfant{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.cr-mesure{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 12px;border-radius:var(--r-s);border:1.5px solid var(--trait);background:var(--carte)}
+.cr-mesure:focus-within{border-color:var(--lagon)}
+.cr-mesure span{font-weight:700;font-size:.85rem;color:var(--encre-2)}
+.cr-mesure .cr-in{flex:1;min-width:0;border:0;padding:9px 2px;text-align:right;font-weight:800;font-size:1.1rem;background:none}
+.cr-mesure small{color:var(--encre-2);font-size:.82rem}
+.crt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;overflow:hidden}
+.crt-suppr{min-width:50px;padding:0 12px;border-radius:var(--r-m);border:1.5px solid var(--trait);background:var(--carte);color:var(--encre-2);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.crt-suppr svg{width:20px;height:20px}
+.crt-suppr.ok{background:var(--gencive-pale);border-color:#F3B7C1;color:#8E1F31}
 .cr-dents{margin-top:10px;padding:12px;border-radius:var(--r-m);background:var(--carte);border:1.5px solid var(--trait)}
 .cr-dents-tete{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .cr-seg-mini{margin:0;padding:3px}
@@ -279,12 +324,13 @@ html.lpdf-ouvert,html.lpdf-ouvert body{overflow:hidden}
 .cr-actions .retirer{justify-self:center;margin-top:6px}
 .cr-type-form{display:grid;gap:8px;padding:12px;border-radius:var(--r-m);background:var(--ambre-pale)}
 .cr-type-form label{font-weight:700;font-size:.9rem;color:#7A4A05}
-.cr-retour{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px;padding:14px;border-radius:var(--r-m);background:var(--lagon-pale);color:#065E54}
+.cr-retour{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px;padding:14px;border-radius:var(--r-m);background:var(--cr-pale);color:var(--cr-fonce)}
+.cr-retour .btn{background:var(--cr)}
 .cr-retour span{display:grid;grid-template-columns:22px 1fr;column-gap:8px;font-size:.9rem}
 .cr-retour svg{width:20px;height:20px;grid-row:span 2}
 .cr-retour b{display:block}
 .btn.cr-depuis{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;flex:none}
-.btn.cr-depuis svg{width:20px;height:20px}
+.btn.cr-depuis svg{width:20px;height:20px;color:var(--cr)}
 .m-cr{text-align:left}
 .m-crl{display:block;padding:6px 0;border-top:1px solid #E7EEEF;font-size:.76rem;color:var(--encre-2)}
 .m-crl:first-of-type{margin-top:8px}
@@ -681,6 +727,7 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
 .decor.d-nuit{background:radial-gradient(90% 90% at 80% 10%,#1E7FB8 0%,#0A3556 55%,#04182A 100%)}
 .decor.d-encre{background:radial-gradient(90% 90% at 20% 10%,#1F5A5C 0%,#0F2A33 55%,#071419 100%)}
 .decor.d-ia{background:radial-gradient(90% 90% at 80% 10%,#8F86FF 0%,#5B4FD9 50%,#2A1F86 100%)}
+.decor.d-cr{background:radial-gradient(90% 90% at 20% 10%,#6FB1FF 0%,#1C6FD8 50%,#0B2F66 100%)}
 .diapo h2{margin-top:16px;font-size:1.6rem}
 .diapo .chapo{margin-top:6px;color:var(--encre-2)}
 .etapes{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
@@ -688,11 +735,13 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
 .etapes li>b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--lagon-pale);color:var(--lagon);font-family:var(--display);font-weight:800}
 .diapo.ia .etapes li>b{background:var(--ia-pale);color:var(--ia)}
 .diapo.ambre .etapes li>b{background:var(--ambre-pale);color:var(--ambre)}
+.diapo.cr .etapes li>b{background:var(--cr-pale);color:var(--cr)}
 .guide-note{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:var(--r-m);background:var(--carte);border:1px solid var(--trait);font-size:.86rem;color:var(--encre-2)}
 .guide-note svg{flex:none;width:20px;height:20px;color:var(--lagon);margin-top:1px}
 .essayer{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:12px 18px;border-radius:999px;background:var(--lagon-pale);color:#065E54;font-weight:700}
 .diapo.ia .essayer{background:var(--ia-pale);color:var(--ia)}
 .diapo.ambre .essayer{background:var(--ambre-pale);color:#7A4A05}
+.diapo.cr .essayer{background:var(--cr-pale);color:var(--cr-fonce)}
 .guide-bas{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;max-width:560px;width:100%;margin:0 auto;padding:10px 20px calc(16px + env(safe-area-inset-bottom))}
 .guide-prec{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--carte);border:1.5px solid var(--trait)}
 .guide-prec[disabled]{visibility:hidden}
@@ -866,51 +915,52 @@ function placerIndic(i, ia){
 function vAccueil(){
   const h = new Date().getHours();
   const salut = h<12 ? 'Bonjour' : h<18 ? 'Bon après-midi' : 'Bonsoir';
+  // cr.js se charge après ce script : lecture directe des comptes rendus types
+  const nOrdo = lireFavoris().length, nCR = (()=>{ try{ return (JSON.parse(localStorage.getItem('drill.crtypes.v1'))||[]).length; }catch(e){ return 0; } })();
+  const carteGuide = bas => `<button class="guide-carte${bas?' bas':''}" id="goGuide"><span class="ico">${ICO_GUIDE}</span><span><h3>${bas?'Revoir le guide':'Découvre Drill'}${guideVu()?'':'<span class="nouveau">Nouveau</span>'}</h3><p>Tous les outils expliqués en 1 minute</p></span><span class="fl">${ICO.fleche}</span></button>`;
+  const tuile = (attr, ico, titre, txt, n) => `<button class="tuile" ${attr}><span class="ico ${ico[0]}">${ico[1]}</span>${n?`<span class="compte" aria-label="${n} enregistré${n>1?'s':''}">${n}</span>`:''}<span><h3>${titre}</h3><p>${txt}</p></span></button>`;
+  const ICO_HAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7.5h7M9 11h5"/></svg>';
+  const ICO_MEDOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="m8.9 8.9 6.2 6.2"/></svg>';
+  const etoile = ICO_ETOILE.replace('width="18" height="18"','');
   app.innerHTML = `<div class="vue">
     <header class="top"><div class="logo">${logo}Drill</div></header>
     <section class="accroche">
       <h1>${salut}. On prépare quel patient ?</h1>
-      <p class="sous" style="margin-top:8px">Ordonnance en quelques questions, codes CCAM sans chercher.</p>
+      <p class="sous" style="margin-top:8px">Ordonnance, compte rendu et codes CCAM, en quelques touches.</p>
     </section>
-    <button class="guide-carte" id="goGuide"><span class="ico">${ICO_GUIDE}</span><span><h3>Découvre Drill${guideVu()?'':'<span class="nouveau">Nouveau</span>'}</h3><p>Tous les outils expliqués en 1 minute</p></span><span class="fl">${ICO.fleche}</span></button>
+    ${guideVu()?'':carteGuide(false)}
+    <p class="accueil-sec">Au fauteuil</p>
     <div class="outils">
       <button class="outil" data-go="prescri">
-        <span class="ico l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h3.5a2 2 0 0 1 0 4H9V7m3.5 5 3 4m0-4-3 4"/></svg></span>
+        <span class="ico l">${G_ICO.prescri}</span>
         <span><h3>Prescri'Dent</h3><p>Profil du patient, conduite à tenir et ordonnance à recopier</p></span><span class="fl">${ICO.fleche}</span>
       </button>
       <button class="outil" data-cr-ouvrir>
-        <span class="ico l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h5"/></svg></span>
+        <span class="ico b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h5"/></svg></span>
         <span><h3>Comptes rendus</h3><p>Le compte rendu de l’acte en quelques touches, prêt à copier</p></span><span class="fl">${ICO.fleche}</span>
       </button>
-      <button class="outil" data-go="scan">
-        <span class="ico l">${ICO_SCAN}</span>
-        <span><h3>Scanner une ordonnance</h3><p>Le traitement du patient : interactions, précautions, effets en bouche</p></span><span class="fl">${ICO.fleche}</span>
-      </button>
-      <button class="outil" id="goFav">
-        <span class="ico a">${ICO_ETOILE.replace('width="18" height="18"','')}</span>
-        <span><h3>Ordonnances types</h3><p>Tes ordonnances habituelles, prêtes à copier</p></span><span class="fl">${ICO.fleche}</span>
-      </button>
-      <button class="outil" data-go="medoc">
-        <span class="ico l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="m8.9 8.9 6.2 6.2"/></svg></span>
-        <span><h3>Médicodex</h3><p>Une fiche par molécule : posologies au poids, formes, contre-indications</p></span><span class="fl">${ICO.fleche}</span>
-      </button>
       <button class="outil" data-go="code">
-        <span class="ico l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg></span>
-        <span><h3>Codage express</h3><p>Choisis tes actes, active les modificateurs, copie</p></span><span class="fl">${ICO.fleche}</span>
-      </button>
-      <button class="outil" data-go="ia">
-        <span class="ico i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2"/><circle cx="12" cy="12" r="3"/></svg></span>
-        <span><h3>Assistant</h3><p>Décris l'acte avec tes mots, il trouve le code</p></span><span class="fl">${ICO.fleche}</span>
+        <span class="ico l">${G_ICO.code}</span>
+        <span><h3>Codage express</h3><p>Codes CCAM, modificateurs et total de la séance</p></span><span class="fl">${ICO.fleche}</span>
       </button>
     </div>
-    <p class="bloc-titre">Annexes</p>
-    <div class="outils">
-      <button class="outil" data-has>
-        <span class="ico l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7.5h7M9 11h5"/></svg></span>
-        <span><h3>Recommandations HAS</h3><p>Antibiotiques en pratique bucco-dentaire (juillet 2026) : tableaux et documents officiels</p></span><span class="fl">${ICO.fleche}</span>
-      </button>
+    <p class="accueil-sec">Mes modèles</p>
+    <div class="tuiles">
+      ${tuile('id="goFav"', ['a', etoile], 'Ordonnances types', 'Tes ordonnances habituelles, prêtes à copier', nOrdo)}
+      ${tuile('id="goCRTypes"', ['a', etoile], 'Comptes rendus types', 'Change la dent, copie : c’est prêt', nCR)}
     </div>
-    <p class="bloc-titre">Bientôt</p>
+    <p class="accueil-sec">Médicaments</p>
+    <div class="tuiles">
+      ${tuile('data-go="medoc"', ['l', ICO_MEDOC], 'Médicodex', 'Posologies au poids, formes, contre-indications')}
+      ${tuile('data-go="scan"', ['l', ICO_SCAN], 'Scanner', 'Le traitement du patient, décrypté')}
+    </div>
+    <p class="accueil-sec">Aide</p>
+    <div class="tuiles">
+      ${tuile('data-go="ia"', ['i', G_ICO.ia], 'Assistant', 'Ta question avec tes mots')}
+      ${tuile('data-has', ['l', ICO_HAS], 'Recommandations HAS', 'Antibiotiques en pratique bucco-dentaire')}
+    </div>
+    ${guideVu()?carteGuide(true):''}
+    <p class="accueil-sec">Bientôt</p>
     <div class="outils">
       <div class="outil bientot"><span class="ico a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><span><h3>Logbook de clinique</h3><p>Tes actes validés, ton niveau, tes séries</p></span><span class="pastille">V2</span></div>
       <div class="outil bientot"><span class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><h3>Mode urgence</h3><p>De la douleur au diagnostic et à la conduite à tenir</p></span><span class="pastille">V2</span></div>
@@ -919,6 +969,7 @@ function vAccueil(){
   </div>`;
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>aller(b.dataset.go));
   $('#goFav').onclick=()=>{ aller('prescri'); vFavoris(); };
+  $('#goCRTypes').onclick=()=>ouvrirCRTypes();
   $('#goGuide').onclick=()=>ouvrirGuide();
 }
 
@@ -2675,10 +2726,10 @@ const G_ICO = {
 
 const DIAPOS = [
   { court:'Bienvenue', anim:'bienvenue', decor:'d-lagon', titre:'Bienvenue dans Drill',
-    chapo:'Ton copilote au fauteuil : prescrire, vérifier un traitement, coder un acte. Voici comment marche chaque outil.',
+    chapo:'Ton copilote au fauteuil : prescrire, rédiger le compte rendu, vérifier un traitement, coder un acte. Voici comment marche chaque outil.',
     scene:()=>{
-      const icos=[G_ICO.prescri, ICO_ETOILE.replace('width="18" height="18"',''), ICO_SCAN, G_ICO.code, G_ICO.ia];
-      return `<div class="m-orbite">${icos.map((s,k)=>{ const a=k*2*Math.PI/5-Math.PI/2; return `<span style="left:${50+50*Math.cos(a)}%;top:${50+50*Math.sin(a)}%">${s}</span>`; }).join('')}</div>
+      const icos=[G_ICO.prescri, ICO_CR, ICO_ETOILE.replace('width="18" height="18"',''), ICO_SCAN, G_ICO.code, G_ICO.ia];
+      return `<div class="m-orbite">${icos.map((s,k)=>{ const a=k*2*Math.PI/icos.length-Math.PI/2; return `<span style="left:${50+50*Math.cos(a)}%;top:${50+50*Math.sin(a)}%">${s}</span>`; }).join('')}</div>
         <img class="m-logo" src="icons/icon-192.png" alt=""><div class="m-main">${G_ICO.main}Glisse</div>`;
     },
   },
@@ -2695,18 +2746,18 @@ const DIAPOS = [
     scene:()=>`<span class="m-toast">Ordonnance copiée</span>
       <div style="display:grid;justify-items:center;width:100%"><div class="m-fav" id="gFav1">${ICO_ETOILE}<span>Avulsion simple<small>2 médicaments</small></span><span class="m-doigt" style="right:22px;top:50%"></span></div>
       <div class="m-fav">${ICO_ETOILE}<span>Détartrage<small>1 médicament</small></span></div></div>`,
-    etapes:['Sur une ordonnance proposée, touche l’étoile pour l’enregistrer. Ou crée la tienne.','Retrouve-les depuis l’accueil et dès la première question de Prescri’Dent.','Copie-la en un geste, ou insère-la dans l’ordonnance du patient.'],
+    etapes:['Sur une ordonnance proposée, touche l’étoile pour l’enregistrer. Ou crée la tienne.','Retrouve-les sur l’accueil, dans « Mes modèles », et dès la première question de Prescri’Dent.','Copie-la en un geste, ou insère-la dans l’ordonnance du patient.'],
     note:'Elles restent sur ton téléphone : rien n’est envoyé.',
     cta:'Créer mes ordonnances types', go:()=>{ aller('prescri'); vFavEdit(null); } },
-  { court:'Comptes rendus', anim:'cr', decor:'d-lagon', titre:'Comptes rendus',
+  { court:'Comptes rendus', anim:'cr', decor:'d-cr', classe:'cr', titre:'Comptes rendus',
     chapo:'Le compte rendu de l’acte, en quelques touches.',
     scene:()=>`<span class="m-toast">Compte rendu copié</span>
-      <div class="m-carte m-cr"><p class="m-petit">Compte rendu de séance</p><p class="m-titre">Avulsion de la 36</p>
-        <span class="m-crl">Anesthésie : 2 carpules d’articaïne au 1/200 000</span>
-        <span class="m-crl">Syndesmotomie, luxation, avulsion au davier</span>
-        <span class="m-crl">Curetage, rinçage, sutures (2 points)</span>
-        <span class="m-crl">Paracétamol, chlorhexidine 0,12 %</span></div>`,
-    etapes:['Choisis l’acte, la dent, l’anesthésie (technique, produit, carpules) et les gestes réalisés : alvéolectomie, RCPE, sutures…','Les étapes obligatoires s’ajoutent seules, et la prescription t’est proposée selon l’acte, ou reprise de Prescri’Dent.','Copie-le, ou enregistre-le en compte rendu type : tu changeras juste la dent ou l’anesthésie la prochaine fois.'],
+      <div class="m-carte m-cr"><p class="m-petit">Compte rendu</p><p class="m-titre">Avulsion des 36 et 37</p>
+        <span class="m-crl">Tronculaire : 2 carpules d’articaïne</span>
+        <span class="m-crl">Syndesmotomie, avulsion au davier</span>
+        <span class="m-crl">Rinçage à la chlorhexidine</span>
+        <span class="m-crl">Paracétamol, chlorhexidine</span></div>`,
+    etapes:['Choisis l’acte, puis touche les dents sur le schéma ou tape directement leurs numéros. Pour des composites, indique les faces et le matériau de chaque dent.','Indique l’anesthésie et les gestes réalisés (alvéolectomie, RCPE, sutures…) : les étapes obligatoires s’ajoutent seules. La prescription est proposée selon l’acte, et calculée au poids pour un enfant.','Copie-le, ou enregistre-le en compte rendu type : il t’attend sur l’accueil, dans « Mes modèles ». La prochaine fois, change juste la dent.'],
     note:'N’écris jamais le nom du patient : le compte rendu reste sur ton téléphone.',
     cta:'Rédiger un compte rendu', go:()=>ouvrirCR() },
   { court:'Scanner', anim:'scan', decor:'d-nuit', titre:'Scanner',
@@ -2913,7 +2964,7 @@ aller('accueil');
     A(mot, {opacity:[1,0], transform:['translateY(0px)','translateY(10px)']}, {duration:.3, ease:'easeIn'});
     A(disque, {transform:['scale(1)','scale(0)']}, {duration:.85, ease:[.65,0,.35,1]})
       .finished.then(()=>sp.remove(), ()=>sp.remove());
-    const elements=[...document.querySelectorAll('#app .vue > *:not(.outils), #app .outils > *')].slice(0,9);
+    const elements=[...document.querySelectorAll('#app .vue > *:not(.outils):not(.tuiles), #app .outils > *, #app .tuiles > *')].slice(0,12);
     A(elements, {opacity:[0,1], transform:['translateY(22px)','translateY(0px)']}, {duration:.8, delay:MOTION.stagger(.08,{startDelay:.4}), ease:[.22,1,.36,1]});
     A(document.querySelector('.onglets'), {transform:['translateY(90px)','translateY(0px)']}, {duration:.8, delay:.55, ease:[.22,1,.36,1]});
   }, 1500);
