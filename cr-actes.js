@@ -16,12 +16,12 @@ window.CRD = (function () {
   const TECHNIQUES = [
     { v: 'para', t: 'Para-apicale', d: 'Infiltration vestibulaire', txt: 'para-apicale vestibulaire' },
     { v: 'palatine', t: 'Palatine ou linguale', d: 'Complément', txt: 'complémentaire palatine ou linguale' },
-    { v: 'spix', t: 'Épine de Spix', d: 'Locorégionale du nerf alvéolaire inférieur', txt: 'locorégionale à l’épine de Spix' },
+    { v: 'spix', t: 'Tronculaire', d: 'Nerf alvéolaire inférieur (épine de Spix)', txt: 'tronculaire du nerf alvéolaire inférieur' },
     { v: 'mentonniere', t: 'Foramen mentonnier', d: 'Locorégionale', txt: 'locorégionale au foramen mentonnier' },
     { v: 'tuberositaire', t: 'Tubérositaire', d: 'Locorégionale', txt: 'locorégionale tubérositaire' },
     { v: 'intraseptale', t: 'Intraseptale', d: '', txt: 'intraseptale' },
     { v: 'il', t: 'Intraligamentaire', d: '', txt: 'intraligamentaire' },
-    { v: 'osteo', t: 'Ostéocentrale', d: 'Intra-osseuse', txt: 'ostéocentrale' },
+    { v: 'osteo', t: 'Intra-osseuse', d: 'Ostéocentrale', txt: 'intra-osseuse' },
     { v: 'pulpaire', t: 'Intrapulpaire', d: '', txt: 'intrapulpaire' },
     { v: 'topique', t: 'Topique', d: 'Anesthésie de contact', txt: 'topique de contact' },
   ];
@@ -34,13 +34,15 @@ window.CRD = (function () {
   ];
 
   /* ---------- Faces d'une restauration ---------- */
-  const FACES = [['O', 'occlusale'], ['M', 'mésiale'], ['D', 'distale'], ['V', 'vestibulaire'], ['L', 'linguale ou palatine']];
-  const facesTxt = s => {
-    const f = s.c('faces') || []; if (!f.length) return '';
-    const maxi = s.dents[0] && [1, 2, 5, 6].includes(Math.floor(s.dents[0] / 10));
+  const FACES = [['M', 'mésiale'], ['O', 'occlusale'], ['D', 'distale'], ['V', 'vestibulaire'], ['L', 'linguale ou palatine']];
+  const facesDent = (d, f) => {
+    f = f || []; if (!f.length) return '';
+    const maxi = d && [1, 2, 5, 6].includes(Math.floor(d / 10));
     const mots = FACES.filter(([k]) => f.includes(k)).map(([k, m]) => k === 'L' ? (maxi ? 'palatine' : 'linguale') : m);
     return `${FACES.filter(([k]) => f.includes(k)).map(([k]) => k === 'L' ? (maxi ? 'P' : 'L') : k).join('')} (${liste(mots)})`;
   };
+  const facesTxt = s => facesDent(s.dents[0], s.pd(s.dents[0], 'faces'));
+  const tempDents = s => s.dents.some(d => d >= 50);   // au moins une dent temporaire (51 à 85)
 
   /* ---------- Gestes communs ---------- */
   const isolation = s => s.o('digue') ? 'Mise en place de la digue (champ opératoire étanche).' : 'Isolation relative (rouleaux de coton, aspiration).';
@@ -209,40 +211,62 @@ window.CRD = (function () {
       ] },
 
     /* ===== Soins conservateurs ===== */
-    { id: 'composite', g: 'Soins conservateurs', t: 'Restauration coronaire (composite, CVI)', mots: 'obturation carie composite cvi amalgame plombage restauration coiffage', dents: 'une', anesth: true, coder: 'faces',
+    { id: 'composite', g: 'Soins conservateurs', t: 'Restauration coronaire (composite, CVI)', mots: 'obturation carie composite cvi amalgame plombage restauration coiffage', dents: 'plusieurs', anesth: true, coder: 'faces',
       motif: s => s.o('coiffage_dir') ? 'endo_vitale' : 'soins',
-      titre: s => `Restauration ${({ composite: 'au composite', cvi: 'au CVI', cvimar: 'au CVI modifié par adjonction de résine', amalgame: 'à l’amalgame' })[s.c('materiau')] || ''} de la ${s.dt}${facesTxt(s) ? `, cavité ${facesTxt(s)}` : ''}`,
-      champs: [
-        { id: 'faces', t: 'Faces restaurées', type: 'multi', options: FACES.map(([k, m]) => [k, k === 'L' ? 'L / P' : k]), requis: true, aide: 'O occlusale · M mésiale · D distale · V vestibulaire · L/P linguale ou palatine' },
+      // chaque dent a ses faces et son matériau ; le système adhésif est demandé une seule fois
+      parDent: [
+        { id: 'faces', t: 'Faces', type: 'multi', options: FACES.map(([k]) => [k, k === 'L' ? 'L / P' : k]), requis: true },
         { id: 'materiau', t: 'Matériau', type: 'un', options: [['composite', 'Composite'], ['cvi', 'CVI'], ['cvimar', 'CVI-MAR'], ['amalgame', 'Amalgame']], defaut: 'composite' },
-        { id: 'adhesif', t: 'Système adhésif', type: 'un', si: s => s.c('materiau') === 'composite', options: [['mr3', 'M&R 3 temps'], ['mr2', 'M&R 2 temps'], ['sam', 'Auto-mordançant'], ['universel', 'Universel']], defaut: 'universel' },
+      ],
+      aideParDent: 'M mésiale · O occlusale · D distale · V vestibulaire · L/P linguale ou palatine',
+      titre: s => {
+        const mats = [...new Set(s.dents.map(d => s.pd(d, 'materiau')))];
+        const au = m => ({ composite: 'au composite', cvi: 'au CVI', cvimar: 'au CVI modifié par adjonction de résine', amalgame: 'à l’amalgame' })[m] || '';
+        if (s.n <= 1) return `Restauration ${au(mats[0])} de la ${s.dt}${facesTxt(s) ? `, cavité ${facesTxt(s)}` : ''}`;
+        return `Restaurations ${mats.length === 1 ? au(mats[0]) : 'coronaires'} des ${s.dt}`;
+      },
+      champs: [
+        { id: 'adhesif', t: 'Système adhésif', type: 'un', si: s => s.dents.some(d => s.pd(d, 'materiau') === 'composite'), options: [['mr3', 'M&R 3 temps'], ['mr2', 'M&R 2 temps'], ['sam', 'Auto-mordançant'], ['universel', 'Universel']], defaut: 'universel' },
       ],
       options: [
         { id: 'digue', t: 'Digue', defaut: true }, { id: 'depose', t: 'Dépose d’une ancienne restauration' },
         { id: 'coiffage_ind', t: 'Coiffage pulpaire indirect', d: 'Fond de cavité au silicate tricalcique ou à l’hydroxyde de calcium' },
         { id: 'coiffage_dir', t: 'Coiffage pulpaire direct', d: 'Exposition pulpaire' },
-        { id: 'matrice', t: 'Matrice et coin interdentaire', defaut: s => (s.c('faces') || []).some(f => f === 'M' || f === 'D') },
+        { id: 'matrice', t: 'Matrice et coin interdentaire', defaut: s => s.dents.some(d => (s.pd(d, 'faces') || []).some(f => f === 'M' || f === 'D')) },
         { id: 'radio_post', t: 'Radiographie de contrôle' },
       ],
       etapes: s => {
-        const m = s.c('materiau') || 'composite', f = s.c('faces') || [];
+        const mats = s.dents.map(d => s.pd(d, 'materiau') || 'composite'), a = m => mats.includes(m);
+        const proximal = s.dents.some(d => (s.pd(d, 'faces') || []).some(x => x === 'M' || x === 'D'));
+        const adhesif = ({ mr3: 'Mordançage à l’acide orthophosphorique 37 % (émail 30 s, dentine 15 s), rinçage, séchage ; application du primaire puis de l’adhésif, photopolymérisation.',
+          mr2: 'Mordançage à l’acide orthophosphorique 37 %, rinçage, séchage ; application de l’adhésif, photopolymérisation.',
+          sam: 'Application du système adhésif auto-mordançant, photopolymérisation.',
+          universel: 'Application de l’adhésif universel (mordançage sélectif de l’émail), photopolymérisation.' })[s.c('adhesif') || 'universel'];
+        const conditionnement = 'Conditionnement de la dentine à l’acide polyacrylique, rinçage.';
+        const pose = { composite: 'restauration au composite par incréments de 2 mm au plus, photopolymérisation de chaque incrément',
+          cvi: 'restauration au CVI, protégé par un vernis', cvimar: 'restauration au CVI modifié par adjonction de résine, photopolymérisé',
+          amalgame: 'restauration à l’amalgame, condensé, bruni et sculpté' };
+        let coeur;
+        if (s.n <= 1) {
+          const m = mats[0] || 'composite';
+          coeur = m === 'composite' ? [adhesif, 'Restauration au composite par incréments de 2 mm au plus, photopolymérisation de chaque incrément.']
+            : m === 'amalgame' ? ['Condensation de l’amalgame, brunissage et sculpture.']
+            : [conditionnement, `Mise en place du ${m === 'cvimar' ? 'CVI modifié par adjonction de résine, photopolymérisation' : 'CVI, protection par un vernis'}.`];
+        } else coeur = [
+          a('composite') && adhesif,
+          (a('cvi') || a('cvimar')) && conditionnement,
+          ...s.dents.map(d => { const f = facesDent(d, s.pd(d, 'faces')); return `${d}${f ? ` : cavité ${f},` : ' :'} ${pose[s.pd(d, 'materiau') || 'composite']}.`; }),
+        ];
         return [
           isolation(s),
-          s.o('depose') && 'Dépose de l’ancienne restauration.',
-          `Éviction du tissu carieux (curetage sélectif) et mise en forme de la cavité${facesTxt(s) ? ` ${facesTxt(s)}` : ''}.`,
+          s.o('depose') && `Dépose ${s.n > 1 ? 'des anciennes restaurations' : 'de l’ancienne restauration'}.`,
+          s.n > 1 ? 'Éviction du tissu carieux (curetage sélectif) et mise en forme des cavités.' : `Éviction du tissu carieux (curetage sélectif) et mise en forme de la cavité${facesTxt(s) ? ` ${facesTxt(s)}` : ''}.`,
           s.o('coiffage_dir') && 'Coiffage pulpaire direct de l’exposition au silicate tricalcique après hémostase.',
           s.o('coiffage_ind') && 'Coiffage pulpaire indirect (fond de cavité au silicate tricalcique ou à l’hydroxyde de calcium).',
           s.o('matrice') && 'Mise en place d’une matrice et d’un coin interdentaire.',
-          ...(m === 'composite' ? [
-            ({ mr3: 'Mordançage à l’acide orthophosphorique 37 % (émail 30 s, dentine 15 s), rinçage, séchage ; application du primaire puis de l’adhésif, photopolymérisation.',
-               mr2: 'Mordançage à l’acide orthophosphorique 37 %, rinçage, séchage ; application de l’adhésif, photopolymérisation.',
-               sam: 'Application du système adhésif auto-mordançant, photopolymérisation.',
-               universel: 'Application de l’adhésif universel (mordançage sélectif de l’émail), photopolymérisation.' })[s.c('adhesif') || 'universel'],
-            'Restauration au composite par incréments de 2 mm au plus, photopolymérisation de chaque incrément.',
-          ] : m === 'amalgame' ? ['Condensation de l’amalgame, brunissage et sculpture.']
-            : ['Conditionnement de la dentine à l’acide polyacrylique, rinçage.', `Mise en place du ${m === 'cvimar' ? 'CVI modifié par adjonction de résine, photopolymérisation' : 'CVI, protection par un vernis'}.`]),
+          ...coeur,
           'Finitions et polissage.',
-          f.some(x => x === 'M' || x === 'D') && 'Contrôle des points de contact au fil dentaire.',
+          proximal && 'Contrôle des points de contact au fil dentaire.',
           'Contrôle et réglage de l’occlusion au papier à articuler.',
           s.o('radio_post') && 'Radiographie de contrôle.',
         ];
@@ -369,11 +393,12 @@ window.CRD = (function () {
 
     /* ===== Chirurgie orale ===== */
     { id: 'avulsion', g: 'Chirurgie orale', t: 'Avulsion dentaire', mots: 'avulsion extraction extraire dent arracher racine sur arcade', dents: 'plusieurs', anesth: true, motif: 'avulsion', coder: 'avulsion',
-      titre: s => `Avulsion ${la(s)}${({ temp: ' (dent temporaire)', racine: ' (racine résiduelle)' })[s.c('type')] || ''}`,
-      champs: [{ id: 'type', t: 'Type', type: 'un', options: [['perm', 'Dent permanente'], ['temp', 'Dent temporaire'], ['racine', 'Racine résiduelle']], defaut: 'perm' }, ...CHAMPS_SUTURES],
+      titre: s => `Avulsion ${la(s)}`,
+      champs: [...CHAMPS_SUTURES],
       options: [
         { id: 'lambeau', t: 'Lambeau mucopériosté' }, { id: 'alveolectomie', t: 'Alvéolectomie' }, { id: 'separation', t: 'Séparation des racines' },
-        { id: 'curetage', t: 'Curetage alvéolaire', defaut: true }, { id: 'regularisation', t: 'Régularisation osseuse' }, { id: 'rincage', t: 'Rinçage au sérum physiologique', defaut: true },
+        { id: 'curetage', t: 'Curetage alvéolaire', d: 'Décoché d’office pour une dent temporaire : protège le germe', defaut: s => !tempDents(s) }, { id: 'regularisation', t: 'Régularisation osseuse' },
+        { id: 'rincage', t: 'Rinçage à la chlorhexidine', defaut: true }, { id: 'betadine', t: 'Rinçage à la Bétadine' },
         { id: 'hemostatique', t: 'Hémostatique résorbable', d: 'Éponge de collagène, cellulose oxydée' }, { id: 'sutures', t: 'Sutures' },
         { id: 'compression', t: 'Compression', defaut: true }, { id: 'radio_post', t: 'Radiographie post-opératoire' },
       ],
@@ -386,10 +411,11 @@ window.CRD = (function () {
         `Contrôle de l’intégrité ${s.n > 1 ? 'des dents extraites' : 'de la dent extraite'}.`,
         s.o('curetage') && 'Curetage et révision de l’alvéole.',
         s.o('regularisation') && 'Régularisation des rebords osseux.',
-        s.o('rincage') && 'Rinçage au sérum physiologique.',
+        s.o('rincage') && 'Rinçage à la chlorhexidine.',
+        s.o('betadine') && 'Rinçage à la Bétadine.',
         s.o('hemostatique') && 'Mise en place d’un hémostatique résorbable dans l’alvéole.',
         s.o('sutures') && suturesTxt(s),
-        s.o('compression') && 'Hémostase par compression (compresse mordue 20 à 30 minutes).',
+        s.o('compression') && 'Hémostase par compression.',
         'Contrôle de l’hémostase avant le départ du patient.',
         s.o('radio_post') && 'Radiographie post-opératoire.',
       ] },
@@ -401,7 +427,7 @@ window.CRD = (function () {
         { id: 'imagerie', t: 'Imagerie pré-opératoire (panoramique, CBCT)', defaut: true }, { id: 'decharge', t: 'Incision de décharge' },
         { id: 'osteotomie', t: 'Ostéotomie', defaut: s => s.c('situation') !== 'arcade' }, { id: 'separation', t: 'Séparation corono-radiculaire', defaut: s => s.c('situation') !== 'arcade' },
         { id: 'sac', t: 'Énucléation du sac péricoronaire', defaut: s => s.c('situation') !== 'arcade' }, { id: 'curetage', t: 'Curetage alvéolaire', defaut: true },
-        { id: 'regularisation', t: 'Régularisation osseuse' }, { id: 'rincage', t: 'Rinçage au sérum physiologique', defaut: true },
+        { id: 'regularisation', t: 'Régularisation osseuse' }, { id: 'rincage', t: 'Rinçage à la chlorhexidine', defaut: true }, { id: 'betadine', t: 'Rinçage à la Bétadine' },
         { id: 'hemostatique', t: 'Hémostatique résorbable' }, { id: 'sutures', t: 'Sutures', defaut: true }, { id: 'compression', t: 'Compression', defaut: true },
       ],
       etapes: s => [
@@ -414,10 +440,11 @@ window.CRD = (function () {
         s.o('sac') && 'Énucléation du sac péricoronaire.',
         s.o('curetage') && 'Curetage et révision alvéolaire.',
         s.o('regularisation') && 'Régularisation des rebords osseux.',
-        s.o('rincage') && 'Rinçage au sérum physiologique.',
+        s.o('rincage') && 'Rinçage à la chlorhexidine.',
+        s.o('betadine') && 'Rinçage à la Bétadine.',
         s.o('hemostatique') && 'Mise en place d’un hémostatique résorbable.',
         s.o('sutures') && suturesTxt(s),
-        s.o('compression') && 'Hémostase par compression (compresse mordue 20 à 30 minutes).',
+        s.o('compression') && 'Hémostase par compression.',
         'Contrôle de l’hémostase avant le départ du patient.',
       ] },
     { id: 'incision', g: 'Chirurgie orale', t: 'Drainage d’un abcès', mots: 'incision drainage abces collection pus cellulite', dents: 'une', dentsOptionnelles: true, anesth: true, motif: 'abces', extension: ['suppuration'], coder: 'abces',
