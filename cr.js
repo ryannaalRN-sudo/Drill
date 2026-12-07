@@ -41,8 +41,8 @@ function crS(a) {
     let p = propre(d, id); if (p) return p[id];
     const d0 = dents[0], ch = (def.parDent || []).find(c => c.id === id);
     if ((d === d0 || d0 == null) && a.champs[id] != null) return a.champs[id];   // ancien format, une seule dent
-    // pas encore de réponse pour cette dent : même choix que la première (matériau, type…), sauf ce qui est propre à chaque dent
-    if (ch && ch.type === 'un' && !ch.propre && d0 != null && d !== d0) { p = propre(d0, id); if (p) return p[id]; if (a.champs[id] != null) return a.champs[id]; }
+    // chaque dent a son propre choix ; seul l'ancien format (un choix pour tout l'acte) vaut pour toutes les dents
+    if (ch && ch.type === 'un' && d0 != null && d !== d0 && a.champs[id] != null) return a.champs[id];
     if (!ch || ch.defaut == null) return null;
     const v = typeof ch.defaut === 'function' ? ch.defaut(s, d) : ch.defaut;
     return Array.isArray(v) ? [...v] : v;
@@ -120,7 +120,7 @@ function crPropositions() {
   const pat = enfant ? { profil: 'enfant', ...(crAge() != null ? { age: String(crAge()) } : {}), ...(crPoids() ? { poids: String(crPoids()) } : {}) } : { profil: 'adulte' };
   CRS.actes.forEach(a => {
     const m = crMotif(a), def = CRD.acte(a.id); if (!m || !RECO.MOTIF[m]) return;
-    const rep = { motif: m, ...pat, allergies: ['aucune'], atcd: ['aucun'], ttt: ['aucun'], extension: def.extension || (RECO.AVEC_EXTENSION.includes(m) ? ['aucun'] : []), gravite: ['aucun'], implant: ['aucun'] };
+    const rep = { motif: m, ...pat, allergies: ['aucune'], atcd: ['aucun'], ttt: ['aucun'], extension: (typeof def.extension === 'function' ? def.extension(crS(a)) : def.extension) || (RECO.AVEC_EXTENSION.includes(m) ? ['aucun'] : []), gravite: ['aucun'], implant: ['aucun'] };
     let O; try { O = RECO.decider(rep); } catch (e) { return; }
     O.lignes.forEach(l => { if (!vues.has(l.med)) vues.set(l.med, { ...l, on: !l.decoche }); });
   });
@@ -721,7 +721,7 @@ function crBrancherResultat() {
 const CR_DEPUIS_MOTIF = {
   avulsion: ['avulsion'], avulsion_incluse: ['avulsion_incluse'], implant: ['implant'], greffe_osseuse: ['implant', { opts: { rog: true } }],
   chir_paro: ['chir_paro'], detartrage: ['detartrage'], endo: ['endo', { champs: { diag: 'necrose' } }], endo_vitale: ['endo', { champs: { diag: 'pulpite' } }],
-  endo_temp: ['pulpo_temp'], chir_periapicale: ['chir_periapicale'], biopsie_mou: ['biopsie'], biopsie_os: ['biopsie'], abces: ['incision'], abces_paro: ['incision'],
+  endo_temp: ['pulpo_temp'], chir_periapicale: ['chir_periapicale'], biopsie_mou: ['biopsie'], biopsie_os: ['biopsie'], abces: ['incision'], abces_paro: ['incision'], cellulite: ['cellulite'], pericoronarite: ['pericoronarite'],
   alveolite_seche: ['alveolite', { champs: { type: 'seche' } }], alveolite_suppuree: ['alveolite', { champs: { type: 'suppuree' } }], pulpite: ['pulpo_urg'],
   trauma_luxation: ['trauma', { champs: { type: 'luxation' } }], trauma_expulsion: ['trauma', { champs: { type: 'expulsion' } }], trauma_fracture: ['trauma', { champs: { type: 'fracture' } }],
 };

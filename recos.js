@@ -947,20 +947,22 @@ R.decider = function(rep){
   if(at.has('mici')) ainsPrudence.push('MICI : risque de poussée');
   if(at.has('p_bari.sleeve')) ainsPrudence.push('sleeve gastrectomie : risque d’ulcère');
   inter('ibu').filter(x=>!x.hypo && x.niv==='PE').forEach(x=>ainsPrudence.push(x.txt.replace(/\.$/,'')));
-  const ainsUtile = !actCI && ['pulpite','abces','abces_paro','alveolite_seche','alveolite_suppuree','pericoronarite','avulsion','avulsion_incluse','autotransplantation','chir_preortho','chir_preprothetique','implant','greffe_osseuse','chir_paro','chir_periapicale','chir_periimplantaire','trauma_luxation','trauma_expulsion','endo','endo_vitale','herpes_primo','biopsie_os'].includes(m);
+  // Ibuprofène : utile surtout en post-opératoire, après un acte ; jamais pour une infection traitée sans acte (abcès, péricoronarite,
+  // cellulite…), et jamais coché d'office : le praticien le coche s'il le juge utile
+  const ainsUtile = !actCI && ['pulpite','alveolite_seche','avulsion','avulsion_incluse','autotransplantation','chir_preortho','chir_preprothetique','implant','greffe_osseuse','chir_paro','chir_periapicale','chir_periimplantaire','trauma_luxation','trauma_expulsion','endo','endo_vitale','biopsie_os'].includes(m);
   if(ainsUtile){
     if(!ainsNon.length){
       ligne('ibu','Anti-inflammatoire','Ibuprofène', enfant ? (kg?`${arr(kg*10)} mg 3 fois par jour au cours des repas (10 mg/kg, max 30 mg/kg/j, dès 3 mois)`:'10 mg/kg 3 fois par jour (renseigner le poids)') : '400 mg 3 fois par jour au cours des repas (max 1 200 mg/j)','3 jours');
       const li = O.lignes[O.lignes.length-1];
-      // proposé mais pas coché d'office : avulsion simple, ou terrain qui demande de la prudence
-      if(ainsPrudence.length){ li.decoche = true; alerte('moy','Ibuprofène proposé, non coché', ainsPrudence.join(' ; ')+'. À cocher seulement si le bénéfice l’emporte.', 'RCP ; '+TH); }
-      else if(m==='avulsion') li.decoche = true;
+      li.decoche = true;   // proposé, à cocher si besoin
+      if(ainsPrudence.length) alerte('moy','Ibuprofène : prudence', ainsPrudence.join(' ; ')+'. À cocher seulement si le bénéfice l’emporte.', 'RCP ; '+TH);
     } else alerte('info','Ibuprofène écarté', ainsNon.join(' ; ')+'.', enceinte?'ANSM':'RCP');
     if(O.atb && !ainsNon.length) why('L’anti-inflammatoire ne justifie pas à lui seul un antibiotique.','HAS 2026');
   }
-  if(!actCI && ['avulsion','avulsion_incluse','autotransplantation','implant','greffe_osseuse','chir_paro','chir_periimplantaire','chir_preprothetique','chir_preortho','mpn','alveolite_suppuree','biopsie_os','chir_periapicale'].includes(m)){
+  if(!actCI && ['avulsion','avulsion_incluse','autotransplantation','implant','greffe_osseuse','chir_paro','chir_periimplantaire','chir_preprothetique','chir_preortho','mpn','alveolite_suppuree','pericoronarite','cellulite','biopsie_os','chir_periapicale'].includes(m)){
     if(al.has('chx')) alerte('moy','Allergie à la chlorhexidine','Pas de bain de bouche à la chlorhexidine (risque d’anaphylaxie).','');
-    else if(!moins6) ligne('bdb','Antiseptique','Chlorhexidine 0,12 % bain de bouche (Paroex)','15 mL en bain de bouche d’1 min, 2 fois par jour après les repas, à commencer le lendemain, sans rincer après','7 jours');
+    // après une chirurgie, on attend le lendemain pour ne pas déloger le caillot ; pour une infection, dès aujourd'hui
+    else if(!moins6) ligne('bdb','Antiseptique','Chlorhexidine 0,12 % bain de bouche (Paroex)',`15 mL en bain de bouche d’1 min, 2 fois par jour après les repas, ${R.MOTIF[m]?.chir ? 'à commencer le lendemain' : 'dès aujourd’hui'}, sans rincer après`,'7 jours');
   }
 
   /* ---- 4. Terrain ---- */
@@ -1137,7 +1139,7 @@ R.MOTS_MOTIFS = [
   ['cellulite', /cellulite|dermohypodermite|joue gonflee|visage gonfle/],
   ['alveolite_suppuree', /alveolite suppur|alveolite.{0,20}pus|pus.{0,20}alveol/],
   ['alveolite_seche', /alveolite/],
-  ['pericoronarite', /pericoronar|capuchon/],
+  ['pericoronarite', /pericoron|capuchon|operculite/],
   ['sinusite', /sinusite/],
   ['onj', /osteonecrose|\bonm\b|\bonj\b|os expose/],
   ['osteite', /osteite|osteomyelite/],
@@ -1229,7 +1231,7 @@ R.analyserQuestion = function(texte){
   if(/cardiomyopathie/.test(t)) ajA('cmh');
   if(/valvulopathie|souffle|retrecissement aortique|insuffisance (mitrale|aortique)|bicuspid/.test(t)) ajA('valvulo');
   if(/\bhta\b|hypertension|hypertendu/.test(t)) ajA('hypertension','eq_hta', /desequilibr|mal equilibr|non.?equilibr|pas.?equilibr|non controle|pas controle|mal controle|sever/.test(t) ? 'non_eq' : /equilibr|controle/.test(t) ? 'eq' : 'nsp');
-  if(/angor|infarctus|coronar|stent|pontage/.test(t)){ ajA('coronarien'); const pc=[];
+  if(/angor|infarctus|stent|pontage/.test(t) || /coronar/.test(t.replace(/pericoron\w*/g,''))){ ajA('coronarien'); const pc=[];   // (« péricoronarite » n'est pas une maladie coronarienne)
     if(/stent/.test(t)){ if(/stent.{0,40}(moins d.un an|moins de (12|6) mois|recent|\b[1-9] mois|\b1[01] mois)/.test(t)) pc.push('stent_recent'); else { pc.push('stent_ancien'); hyp.push('stent posé il y a plus de 12 mois'); } }
     if(/pontage/.test(t)) pc.push('pontage'); if(/infarctus recent|angor instable/.test(t)) pc.push('idm_recent');
     if(pc.length) rep.p_coro = pc; }
@@ -1319,7 +1321,7 @@ R.resumer = function(rep, O){
   parts.push(O.atb ? 'Antibiotique : oui.' : 'Antibiotique : non.');
   if(O.pourquoi.length) parts.push(O.pourquoi.map(strip).join(' '));
   if(O.gestes.length) parts.push('Geste : '+O.gestes.map(strip).join(' '));
-  if(O.lignes.length) parts.push('Ordonnance proposée : '+O.lignes.map(l=>`${l.med}, ${l.pos}, ${l.qsp}`).join(' ; ')+'.');
+  if(O.lignes.length) parts.push('Ordonnance proposée : '+O.lignes.map(l=>`${l.med}${l.decoche?' (facultatif, non coché)':''}, ${l.pos}, ${l.qsp}`).join(' ; ')+'.');
   O.alertes.forEach(a=>parts.push(`${a.t} : ${strip(a.d)}`));
   return parts.join('\n');
 };
