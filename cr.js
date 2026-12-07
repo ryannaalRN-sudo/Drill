@@ -307,7 +307,8 @@ function crSaisieDents(zone, t, fini) {
 function crChampHTML(a, ch, k) {
   const s = crS(a); if (ch.si && !ch.si(s)) return '';
   const v = s.c(ch.id);
-  if (ch.type === 'un' || ch.type === 'multi') return `<div class="cr-champ"><p class="groupe">${esc(ch.t)}</p>${ch.aide ? `<p class="sous" style="font-size:.8rem;margin:-4px 0 6px">${esc(ch.aide)}</p>` : ''}<div class="mx-sugg">${ch.options.map(([o, t]) => `<button class="chip-pres" data-champ="${ch.id}" data-type="${ch.type}" data-v="${esc(o)}" data-a="${k}" aria-pressed="${ch.type === 'multi' ? (v || []).includes(o) : v === o}">${esc(t)}</button>`).join('')}</div></div>`;
+  const options = typeof ch.options === 'function' ? ch.options(s) : ch.options;   // choix qui dépendent d'une autre réponse
+  if (ch.type === 'un' || ch.type === 'multi') return `<div class="cr-champ"><p class="groupe">${esc(ch.t)}</p>${ch.aide ? `<p class="sous" style="font-size:.8rem;margin:-4px 0 6px">${esc(ch.aide)}</p>` : ''}<div class="mx-sugg">${options.map(([o, t]) => `<button class="chip-pres" data-champ="${ch.id}" data-type="${ch.type}" data-v="${esc(o)}" data-a="${k}" aria-pressed="${ch.type === 'multi' ? (v || []).includes(o) : v === o}">${esc(t)}</button>`).join('')}</div></div>`;
   if (ch.type === 'nombre') return `<div class="cr-champ cr-ligne"><span class="groupe" style="margin:0">${esc(ch.t)}</span><div class="stepper"><button data-nbch="${ch.id}" data-d="-1" data-a="${k}" aria-label="Moins">−</button><input class="nb" type="text" inputmode="numeric" data-champ="${ch.id}" data-type="nombre" data-a="${k}" value="${esc(v ?? '')}" placeholder="–" aria-label="${esc(ch.t)}"><button data-nbch="${ch.id}" data-d="1" data-a="${k}" aria-label="Plus">+</button></div></div>`;
   return `<div class="cr-champ champ" style="margin-top:12px"><label>${esc(ch.t)}</label><input type="text" class="cr-in" data-champ="${ch.id}" data-type="texte" data-a="${k}" value="${esc(v ?? '')}" placeholder="${esc(ch.ph || '')}" autocomplete="off"></div>`;
 }
@@ -556,7 +557,11 @@ function crBrancherCommun(zone, apresSaisie, redessiner) {
     }
     else if (d.profil) { CRS.patient = { ...(CRS.patient || {}), profil: d.profil }; crMajPropositions(); }
     else if (d.raccourci != null) { const a = acte(t), def = CRD.acte(a.id); const tous = def.raccourci[0]; a.dents = tous.every(x => a.dents.includes(x)) ? [] : [...tous]; }
-    else if (d.champ && d.v != null) { const a = acte(t), s = crS(a); if (d.type === 'multi') { const v = s.c(d.champ) || []; a.champs[d.champ] = v.includes(d.v) ? v.filter(x => x !== d.v) : [...v, d.v]; } else a.champs[d.champ] = d.v; }
+    else if (d.champ && d.v != null) {
+      const a = acte(t), s = crS(a); if (d.type === 'multi') { const v = s.c(d.champ) || []; a.champs[d.champ] = v.includes(d.v) ? v.filter(x => x !== d.v) : [...v, d.v]; } else a.champs[d.champ] = d.v;
+      // un choix qui n'est plus proposé (essayage du châssis d'une prothèse devenue complète) revient à la valeur par défaut
+      CRD.acte(a.id).champs.forEach(ch => { if (typeof ch.options === 'function' && a.champs[ch.id] != null && !ch.options(crS(a)).some(([o]) => o === a.champs[ch.id])) delete a.champs[ch.id]; });
+    }
     else if (d.nbch) { const a = acte(t), def = CRD.acte(a.id), ch = def.champs.find(c => c.id === d.nbch); const v = (Number(crS(a).c(d.nbch)) || 0) + Number(d.d); a.champs[d.nbch] = Math.max(ch.min || 0, Math.min(ch.max || 99, v)) || ''; }
     else if (d.od) { const a = acte(t), n = +d.v, cur = crS(a).od(d.od); a.optDents = { ...(a.optDents || {}), [d.od]: cur.includes(n) ? cur.filter(x => x !== n) : [...cur, n] }; }
     else if (d.opt) { const a = acte(t); a.opts[d.opt] = !crS(a).o(d.opt); }
