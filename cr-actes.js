@@ -662,7 +662,7 @@ window.CRD = (function () {
           s.o('antagoniste') && 'Coronoplastie de la dent antagoniste traumatisante.',
         ];
       } },
-    { id: 'alveolite', g: 'Chirurgie orale', t: 'Traitement d’une alvéolite', mots: 'alveolite seche suppuree douleur apres extraction', dents: 'plusieurs', anesth: 'facultative', coder: 'alveolite',
+    { id: 'alveolite', g: 'Chirurgie orale', t: 'Traitement d’une alvéolite', mots: 'alveolite seche suppuree douleur apres extraction', dents: 'plusieurs', anesth: true, coder: 'alveolite',
       motif: s => s.c('type') === 'suppuree' ? 'alveolite_suppuree' : 'alveolite_seche',
       titre: s => { const pl = s.n > 1, sup = s.c('type') === 'suppuree'; return `Traitement ${pl ? 'd’alvéolites' : 'd’une alvéolite'} ${sup ? 'suppurée' : 'sèche'}${pl ? 's' : ''}${s.n ? ` (${s.dt})` : ''}`; },
       champs: [{ id: 'type', t: 'Type', type: 'un', options: [['seche', 'Sèche'], ['suppuree', 'Suppurée']], defaut: 'seche' }],
@@ -838,21 +838,33 @@ window.CRD = (function () {
         'Contrôle final et réglage de l’occlusion.',
       ] },
     { id: 'amovible', g: 'Prothèse', t: 'Prothèse amovible', mots: 'prothese amovible dentier complete partielle stellite chassis empreinte rim', dents: 'aucune', anesth: false, motif: 'soins', coder: 'prothese',
-      titre: s => `Prothèse amovible ${s.c('type') === 'partielle' ? 'partielle' : 'complète'} ${({ max: 'maxillaire', mand: 'mandibulaire', bimax: 'bimaxillaire' })[s.c('arcade')] || ''} : ${({ primaire: 'empreintes primaires', secondaire: 'empreintes secondaires', rim: 'enregistrement du rapport intermaxillaire', essayage: 'essayage du montage', insertion: 'insertion', retouche: 'contrôle et retouches' })[s.c('etape')] || ''}`,
+      titre: s => `Prothèse amovible ${s.c('type') === 'partielle' ? 'partielle' : 'complète'} ${({ max: 'maxillaire', mand: 'mandibulaire', bimax: 'bimaxillaire' })[s.c('arcade')] || ''} : ${({ primaire: 'empreintes primaires', secondaire: 'empreintes secondaires', chassis: 'essayage du châssis', rim: 'enregistrement du rapport intermaxillaire', essayage: 'essayage esthétique', insertion: 'insertion', retouche: 'contrôle et retouches' })[s.c('etape')] || ''}`,
       champs: [
         { id: 'type', t: 'Prothèse', type: 'un', options: [['complete', 'Complète'], ['partielle', 'Partielle']], defaut: 'complete' },
         { id: 'arcade', t: 'Arcade', type: 'un', options: [['max', 'Maxillaire'], ['mand', 'Mandibulaire'], ['bimax', 'Les deux']], defaut: 'max' },
-        { id: 'etape', t: 'Étape', type: 'un', options: [['primaire', 'Empreintes primaires'], ['secondaire', 'Empreintes secondaires'], ['rim', 'Rapport intermaxillaire'], ['essayage', 'Essayage'], ['insertion', 'Insertion'], ['retouche', 'Retouches']], defaut: 'primaire' },
+        // l'essayage du châssis n'existe que pour une prothèse partielle
+        { id: 'etape', t: 'Étape', type: 'un', options: s => [['primaire', 'Empreintes primaires'], ['secondaire', 'Empreintes secondaires'], ...(s.c('type') === 'partielle' ? [['chassis', 'Essayage du châssis']] : []), ['rim', 'Rapport intermaxillaire'], ['essayage', 'Essayage esthétique'], ['insertion', 'Insertion'], ['retouche', 'Retouches']], defaut: 'primaire' },
+        { id: 'teinte_val', t: 'Teinte', type: 'texte', apres: 'teinte', si: s => s.o('teinte'), ph: 'ex. A3' },
       ],
-      options: [{ id: 'teinte', t: 'Choix de la teinte et des dents', defaut: s => s.c('etape') === 'rim' }],
-      etapes: s => ({
-        primaire: ['Choix et essayage des porte-empreintes du commerce.', 'Empreintes primaires à l’alginate.', 'Coulée et envoi au laboratoire.'],
-        secondaire: ['Essayage et retouche du porte-empreinte individuel.', 'Joints périphériques (marginage).', 'Empreinte secondaire.'],
-        rim: ['Réglage des bases d’occlusion (plan d’occlusion, dimension verticale).', 'Enregistrement de la relation centrée.', s.o('teinte') && 'Choix de la teinte et de la forme des dents.'],
-        essayage: ['Essayage du montage : esthétique, phonétique, occlusion et dimension verticale.', 'Validation par le patient.'],
-        insertion: ['Insertion de la prothèse.', 'Contrôle de la stabilité, de la rétention et des extensions.', 'Équilibration de l’occlusion.', 'Conseils d’utilisation et d’entretien.'],
-        retouche: ['Repérage des zones blessantes.', 'Retouches de l’intrados.', 'Contrôle de l’occlusion.'],
-      })[s.c('etape') || 'primaire'] },
+      options: [
+        { id: 'taquets', t: 'Préparation des logements de taquets occlusaux', defaut: true, si: s => s.c('type') === 'partielle' && s.c('etape') === 'secondaire' },
+        { id: 'teinte', t: 'Choix de la teinte et des dents', defaut: s => s.c('etape') === 'rim' },
+      ],
+      etapes: s => {
+        const teinte = sansPoint(s.c('teinte_val'));
+        return [
+          ...({
+            primaire: ['Choix et essayage des porte-empreintes du commerce.', 'Empreintes primaires à l’alginate.', 'Coulée et envoi au laboratoire.'],
+            secondaire: [s.o('taquets') && 'Préparation des logements de taquets occlusaux.', 'Essayage et retouche du porte-empreinte individuel.', 'Joints périphériques (marginage).', 'Empreinte secondaire.'],
+            chassis: ['Essayage du châssis métallique.', 'Contrôle de l’insertion, de l’adaptation des taquets, des crochets et des connexions, et de la stabilité.', 'Contrôle de l’occlusion.'],
+            rim: ['Réglage des bases d’occlusion (plan d’occlusion, dimension verticale).', 'Enregistrement de la relation centrée.'],
+            essayage: ['Essayage du montage sur cire : esthétique, phonétique, occlusion et dimension verticale.', 'Validation par le patient.'],
+            insertion: ['Insertion de la prothèse.', 'Contrôle de la stabilité, de la rétention et des extensions.', 'Équilibration de l’occlusion.', 'Conseils d’utilisation et d’entretien.'],
+            retouche: ['Repérage des zones blessantes.', 'Retouches de l’intrados.', 'Contrôle de l’occlusion.'],
+          })[s.c('etape') || 'primaire'] || [],
+          s.o('teinte') && (teinte ? `Choix de la teinte (${teinte}) et de la forme des dents.` : 'Choix de la teinte et de la forme des dents.'),
+        ];
+      } },
 
     /* ===== Imagerie ===== */
     { id: 'radio', g: 'Imagerie', t: 'Radiographies', mots: 'radio radiographie panoramique retro alveolaire bitewing cbct cone beam', dents: 'plusieurs', dentsOptionnelles: true, anesth: false, motif: 'soins', coder: 'radio',
