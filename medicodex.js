@@ -264,7 +264,7 @@ const RUBRIQUES_MX = [['indications', 'Indications'], ['posologie', 'Posologie e
 function vMedoc() {
   const calme = !!app.querySelector('.vue.v-medoc');
   const m = MX.cle && MXI ? MXI.mol.get(MX.cle) : null;
-  app.innerHTML = `<div class="vue v-medoc${calme ? ' calme' : ''}">
+  app.innerHTML = `<div class="vue v-medoc${m ? ' v-mx-fiche' : ''}${calme ? ' calme' : ''}">
     <header class="top">${m || MX.depuisScan ? `<button class="retour" id="mxRet">${ICO.retour}${MX.depuisScan ? 'Ordonnance scannée' : 'Recherche'}</button>` : `<div class="logo">${logo}Médicodex</div>`}</header>
     ${m ? ficheMX(m) : `<section class="accroche" style="padding:14px 0 10px"><h2>Une fiche par molécule</h2>
       <p class="sous" style="margin-top:6px">Toutes les spécialités, formes et posologies réunies. Données officielles de l’ANSM.</p></section>
@@ -434,7 +434,7 @@ function ficheMX(m) {
       ${vidalHTML(m, e)}
       <p class="sous mx-compte">${marques.length ? `${marques.length} marque${marques.length > 1 ? 's' : ''}` : ''}${marques.length && generiques.length ? ' · ' : ''}${generiques.length ? `${generiques.length} générique${generiques.length > 1 ? 's' : ''}` : ''} · ${e.formes.length} forme${e.formes.length > 1 ? 's' : ''} et dosage${e.formes.length > 1 ? 's' : ''}</p>
     </section>
-    ${calcHTML(e)}
+    ${GRAND() ? '<div class="cols2 mx-cols"><div class="col">' : ''}${calcHTML(e)}${GRAND() ? '</div><div class="col">' : ''}
     <p class="groupe">Formes et dosages</p>
     ${formesHTML(e)}
     <p class="sous" style="font-size:.8rem;margin-top:6px">Touche une forme : le RCP ci-dessous est celui de la forme choisie.</p>
@@ -442,7 +442,7 @@ function ficheMX(m) {
     <p class="groupe">Spécialités</p>
     ${marques.length ? `<details class="pr"${marques.length <= 6 ? ' open' : ''}><summary><span>Marques (${marques.length})</span></summary><ul>${marques.map(s => `<li>${esc(MEDS.titre(s.nom))}${s.pres.length ? `<small class="sous" style="display:block">${esc(s.pres.join(' · '))}</small>` : ''}</li>`).join('')}</ul></details>` : ''}
     ${generiques.length ? `<details class="pr" style="margin-top:8px"><summary><span>Génériques (${generiques.length})</span></summary><ul>${generiques.map(s => `<li>${esc(MEDS.titre(s.nom))}${s.pres.length ? `<small class="sous" style="display:block">${esc(s.pres.join(' · '))}</small>` : ''}</li>`).join('')}</ul></details>` : ''}
-    <button class="btn sec" id="mxPrescri" style="width:100%;margin-top:16px">Ajouter à une ordonnance Prescri’Dent</button>
+    <button class="btn sec" id="mxPrescri" style="width:100%;margin-top:16px">Ajouter à une ordonnance Prescri’Dent</button>${GRAND() ? '</div></div>' : ''}
     <p class="demo">Sources : base de données publique des médicaments et RCP (ANSM), HAS 2026 (antibiotiques en pratique bucco-dentaire). Vérifie toujours la dose avant de prescrire.</p>
     <button class="lien-scan" data-has="${e.schemas.some(s => /prophylax/i.test(s.t)) ? 'prophylaxie' : 'curatif'}" style="margin-top:4px">Consulter les recommandations HAS</button>`;
 }
