@@ -81,7 +81,8 @@ h3{font-size:1.1rem;font-weight:700}
 .tuile p{font-size:.82rem;color:var(--encre-2);line-height:1.35;margin-top:3px}
 .tuile .compte{position:absolute;top:14px;right:14px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:grid;place-items:center;background:var(--ambre-pale);color:#7A4A05;font-weight:800;font-size:.8rem}
 .accueil-sec{margin:24px 0 10px;font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--encre-2)}
-.accueil-sec:first-of-type{margin-top:4px}
+.v-accueil > .accueil-sec:first-of-type{margin-top:4px}
+.acc-tete,.acc-groupes,.acc-groupe{display:contents}
 
 .bientot{opacity:.55}
 .pastille{font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--trait);color:var(--encre-2)}
@@ -221,7 +222,7 @@ h3{font-size:1.1rem;font-weight:700}
 .redir .btn.sec{width:100%}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .paysage{display:none}
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
   .paysage{display:flex;position:fixed;inset:0;z-index:50;background:var(--email);flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font-family:var(--display);font-weight:700;font-size:1.2rem}
   .paysage svg{width:48px;height:48px;color:var(--lagon)}
 }
@@ -829,6 +830,121 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
 .m-bravo path{fill:none;stroke:var(--lagon);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .m-confetti{position:absolute;left:50%;top:50%;width:0;height:0}
 .m-confetti i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:3px;opacity:0}
+
+/* =====================================================================
+   Ordinateur et tablette (iPad) : barre latérale à gauche, contenu élargi
+   768 px et plus : barre latérale étroite (icône au-dessus du libellé), contenu jusqu'à 720 px
+   1000 px et plus : mises en page sur deux colonnes (aperçu du compte rendu, sélection du codage…)
+   1280 px et plus : barre latérale complète, avec le logo et les libellés à côté des icônes
+   ===================================================================== */
+.nav-logo,.nav-ia{display:none}
+@media (min-width:768px){
+  :root{--nav-w:100px;--vue-w:720px;--gout:32px}
+  .app{max-width:none;margin:0 0 0 var(--nav-w);padding:0 var(--gout) calc(40px + env(safe-area-inset-bottom))}
+  .app > .vue,.app > .vue-q{max-width:var(--vue-w);margin:0 auto}
+  /* barre latérale */
+  .onglets{top:0;right:auto;bottom:0;width:var(--nav-w);border-top:0;border-right:1px solid var(--trait);padding:calc(16px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));overflow-y:auto}
+  .onglets .in{max-width:none;height:100%;display:flex;flex-direction:column;gap:4px}
+  .indic{display:none}
+  .onglet{padding:10px 2px 9px;border-radius:16px;font-size:.74rem;white-space:normal;text-align:center;line-height:1.15;transition:background .15s,color .15s}
+  .onglet svg{width:25px;height:25px}
+  .onglet[aria-current="page"]{background:var(--lagon-pale)}
+  body[data-vue="cr"] .onglet[aria-current="page"]{color:var(--cr);background:var(--cr-pale)}
+  .nav-logo{display:grid;justify-items:center;gap:4px;margin:0 0 14px;padding:4px 0;font-family:var(--display);font-weight:800;font-size:.95rem;color:var(--encre)}
+  .nav-logo img{width:40px;height:40px;border-radius:11px;box-shadow:0 4px 12px rgba(14,147,132,.25)}
+  .nav-ia{display:grid;margin-top:auto;color:var(--ia)}
+  .nav-ia-ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--ia);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(91,79,217,.28)}
+  .nav-ia-ico svg{width:21px;height:21px}
+  .nav-ia-ico.partie{opacity:0}
+  .onglet.nav-ia[aria-current="page"]{background:var(--ia-pale)}
+  .bulle-ia{display:none!important}
+  /* barres fixes du bas : alignées sur le contenu, sans barre d'onglets en dessous */
+  .barre-action,.panier,.saisie{left:var(--nav-w);bottom:calc(env(safe-area-inset-bottom) - var(--derive));padding-left:var(--gout);padding-right:var(--gout)}
+  .barre-action{padding-bottom:18px}
+  .saisie{padding-bottom:18px}
+  .panier{padding-bottom:14px}
+  .barre-action .in,.saisie form,.panier .in{max-width:var(--vue-w)}
+  .toast{left:calc(50% + var(--nav-w) / 2)}
+  .top{padding-top:28px}
+  .v-accueil > .top{display:none}
+  .v-accueil .accroche{padding-top:40px}
+  /* le guide garde tout l'écran, la barre latérale reste derrière */
+  .paysage{display:none!important}
+}
+@media (min-width:1000px){
+  /* Accueil : bienvenue et guide côte à côte, outils sur trois colonnes */
+  .v-accueil{--vue-w:1120px}
+  .acc-tete{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:32px;align-items:center;margin:44px 0 12px}
+  .acc-tete .accroche{padding:0}
+  .acc-tete .accroche h1{max-width:16ch}
+  .acc-tete .guide-carte{margin:0}
+  .v-accueil > .outils{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .v-accueil > .outils .outil{grid-template-columns:52px 1fr auto;align-content:start;padding:18px 16px}
+  .acc-groupes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .acc-groupe{display:block}
+  .acc-groupe .tuiles{grid-template-columns:1fr;gap:12px}
+  .acc-groupe .tuile{flex-direction:row;align-items:center;gap:14px;padding:16px}
+  .acc-groupe .tuile .ico{flex:none}
+  .acc-groupe .tuile .compte{top:50%;transform:translateY(-50%);right:16px}
+  .acc-groupe .tuile:has(.compte) > span:last-child{padding-right:30px}
+  .bientots{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .v-accueil > .accueil-sec:first-of-type{margin-top:26px}
+  .v-accueil .demo{margin-top:22px}
+  /* deux colonnes : Prescri'Dent (conduite à tenir | ordonnance), Scanner, fiche du Médicodex */
+  body:has(.cols2),body:has(.cr-lat),body:has(.cr-res-cols){--vue-w:1120px}
+  .cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+  .cols2 > .col{min-width:0}
+  .cols2 > .col > .rubrique:first-child{margin-top:16px}
+  .question.fin > .cols2:first-child > .col > .rubrique:first-child{margin-top:4px}
+  .mx-cols{margin-top:4px}
+  .mx-cols > .col > :first-child{margin-top:16px}
+  body:has(.cols2) .barre-action .in{justify-content:flex-end}
+  body:has(.cols2) .barre-action .btn{flex:none;width:calc(50% - 12px)}
+  /* compte rendu : le texte s'écrit à droite pendant le questionnaire */
+  .cr-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+  .cr-lat{position:sticky;top:20px;margin-top:18px;max-height:calc(100dvh - 130px);display:flex;flex-direction:column;min-height:0}
+  .cr-lat-t{flex:none;margin:0 0 8px;font-family:var(--display);font-weight:700;font-size:.95rem;color:var(--encre-2)}
+  .cr-lat .cr-texte{margin:0;overflow:auto;min-height:0;font-size:.86rem;padding:16px 14px}
+  .cr-lat-vide{color:var(--encre-2);margin:0}
+  body:has(.cr-lat) .barre-action .btn{flex:none;width:calc(100% - 368px)}
+  /* compte rendu terminé : texte à droite (toujours visible), modifications à gauche */
+  .cr-res-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start;padding-bottom:40px}
+  .cr-res-d{grid-column:2;grid-row:1;position:sticky;top:20px;display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 40px);min-height:0}
+  .cr-res-d .cr-texte{margin:0;overflow:auto;min-height:0}
+  .cr-res-d .cr-copier-g{flex:none;width:100%}
+  .cr-res-g{grid-column:1;grid-row:1;min-width:0}
+  .cr-res-g > .rubrique:first-child{margin-top:0}
+  /* codage : la sélection reste ouverte à droite */
+  body[data-vue="code"] .app{display:grid;grid-template-columns:minmax(0,720px) 360px;justify-content:center;column-gap:28px;align-items:start}
+  body[data-vue="code"] .app > .vue{grid-column:1;grid-row:1;max-width:none;margin:0;min-width:0}
+  body[data-vue="code"] .app > .panier{grid-column:2;grid-row:1;position:sticky;top:20px;left:auto;right:auto;bottom:auto;margin-top:28px;padding:0;z-index:2}
+  body[data-vue="code"] .panier .in{max-width:none}
+  body[data-vue="code"] .panier-tete:disabled{cursor:default;opacity:1}
+  body[data-vue="code"] .panier-corps{max-height:calc(100dvh - 260px)}
+  .panier.vide .in{box-shadow:none}
+  .panier-aide{margin-top:10px;font-size:.88rem;line-height:1.45;color:#B9CDD3}
+}
+@media (min-width:1280px){
+  :root{--nav-w:236px}
+  .onglets{padding-left:calc(16px + env(safe-area-inset-left));padding-right:16px}
+  .onglets .in{gap:2px}
+  .onglet{grid-template-columns:26px 1fr;justify-items:start;align-items:center;gap:14px;padding:11px 14px;font-size:.98rem;text-align:left}
+  .onglet svg{width:24px;height:24px}
+  .nav-logo{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:12px;margin:0 0 22px;padding:4px 6px;font-size:1.45rem}
+  .nav-logo img{width:42px;height:42px}
+  .nav-ia{grid-template-columns:40px 1fr;gap:12px;padding:10px 12px}
+  .nav-ia-ico{width:36px;height:36px}
+}
+/* souris : survols */
+@media (hover:hover) and (pointer:fine){
+  .onglet:hover:not([aria-current="page"]),.nav-logo:hover{background:rgba(15,42,51,.05)}
+  .outil,.tuile,.guide-carte,.mx-carte,.opt,.ligne,.chip-pres,.cat,.acte,.retour,.btn{transition:border-color .15s,background-color .15s,box-shadow .15s,transform .15s}
+  .outil:hover,.tuile:hover,.mx-carte:hover{border-color:#BFD3D6;box-shadow:0 6px 18px rgba(15,42,51,.07)}
+  .opt:hover:not([aria-pressed="true"]),.ligne:hover{border-color:#BFD3D6}
+  .chip-pres:hover:not([aria-pressed="true"]),.retour:hover,.cat:hover:not([aria-pressed="true"]){border-color:#BFD3D6;background:#FBFDFD}
+  .btn:not(:disabled):hover{filter:brightness(1.06)}
+  .btn.sec:not(:disabled):hover{border-color:#BFD3D6;filter:none;background:#FBFDFD}
+}
 </style>
 </head>
 <body>
@@ -836,12 +952,15 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
 <div class="app" id="app"></div>
 
 <nav class="onglets" aria-label="Navigation principale"><div class="in">
+  <button class="nav-logo" data-vue="accueil" aria-label="Drill, accueil"><img src="icons/icon.svg" alt=""><span>Drill</span></button>
   <span class="indic" aria-hidden="true"><i></i></span>
   <button class="onglet" data-vue="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
   <button class="onglet" data-vue="prescri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h3.5a2 2 0 0 1 0 4H9V7m3.5 5 3 4m0-4-3 4"/></svg>Prescrire</button>
   <button class="onglet" data-vue="cr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h5"/></svg>Compte rendu</button>
   <button class="onglet" data-vue="medoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="m8.9 8.9 6.2 6.2"/></svg>Médicodex</button>
   <button class="onglet" data-vue="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg>Coder</button>
+
+  <button class="onglet ia nav-ia" data-vue="ia"><span class="nav-ia-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2"/><circle cx="12" cy="12" r="3"/></svg></span>Assistant</button>
 </div></nav>
 <button class="bulle-ia" id="bulleIA" aria-label="Ouvrir l’assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2"/><circle cx="12" cy="12" r="3"/></svg></button>
 
@@ -876,6 +995,9 @@ const logo = `<svg viewBox="0 0 24 26" aria-hidden="true"><g transform="translat
 
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('vu');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('vu'),1800)}
 /* Rubriques encadrées, alertes regroupées par couleur (rouge, puis orange, puis vert) */
+// Ordinateur ou iPad en paysage : certains écrans passent sur deux colonnes
+const GRAND_MQ = matchMedia('(min-width:1000px)');
+const GRAND = () => GRAND_MQ.matches;
 const cadreHTML = (titre, corps, sur='') => `<section class="rubrique"><header class="rubrique-t">${sur?`<p class="sous">${sur}</p>`:''}<h2>${titre}</h2></header>${corps}</section>`;
 function alertesGroupees(items, titres={}){
   return [['forte','À ne pas manquer'],['moy','Précautions'],['info','Bon à savoir']].map(([n,t])=>{
@@ -940,12 +1062,28 @@ function aller(v){
   ({accueil:vAccueil, prescri:vPrescri, medoc:()=>vMedoc(), scan:vScan, code:vCode, ia:vIA, has:()=>vHas(), cr:()=>vCR()})[v]();
   window.scrollTo(0,0);
 }
-document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{ try{ MX.depuisScan=false; }catch(e){} aller(b.dataset.vue); });
+document.querySelectorAll('.onglet, .nav-logo').forEach(b=>b.onclick=()=>{ try{ MX.depuisScan=false; }catch(e){} aller(b.dataset.vue); });
+// fenêtre agrandie ou iPad tourné : les écrans sur deux colonnes se redessinent, au même endroit
+GRAND_MQ.addEventListener('change', ()=>{
+  const y=window.scrollY;
+  try{
+    const ici = sel => app.querySelector(sel);   // seulement l'écran affiché (pas les listes de modèles, le guide…)
+    if(vue==='cr' && ici('.v-cr-res')){ CRS._calme=true; vCR(); }
+    else if(vue==='cr' && ici('.v-cr')) crQuestion(true);
+    else if(vue==='code' && ici('.v-code')) vCode();
+    else if(vue==='medoc' && ici('.v-mx-fiche')) vMedoc();
+    else if(vue==='prescri' && ici('.v-ordo')) vOrdo();
+    else if(vue==='scan' && ici('.v-scan-res')) vScanResultat();
+    else return;
+  }catch(e){ console.warn(e); return; }
+  window.scrollTo(0,y);
+});
 function placerIndic(i, ia, sec){
   const el=$('.indic'); if(!el) return;
   placerIndic.i = i;
-  el.style.opacity = i<0 ? '0' : '';   // assistant : aucun onglet actif
-  if(i<0) return;
+  const o0 = i>=0 ? document.querySelectorAll('.onglet')[i] : null;
+  el.style.opacity = o0 && o0.offsetWidth ? '' : '0';   // assistant (bulle) : aucun onglet actif
+  if(!o0 || !o0.offsetWidth) return;
   el.classList.toggle('ia', ia);
   // les onglets n'ont pas tous la même largeur : la pastille se centre sous l'icône de l'onglet
   const o=document.querySelectorAll('.onglet')[i]; if(!o || !o.offsetWidth) return;
@@ -969,13 +1107,13 @@ function vAccueil(){
   const ICO_HAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7.5h7M9 11h5"/></svg>';
   const ICO_MEDOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="m8.9 8.9 6.2 6.2"/></svg>';
   const etoile = ICO_ETOILE.replace('width="18" height="18"','');
-  app.innerHTML = `<div class="vue">
+  app.innerHTML = `<div class="vue v-accueil">
     <header class="top"><div class="logo">${logo}Drill</div></header>
-    <section class="accroche">
+    <div class="acc-tete"><section class="accroche">
       <h1>${salut}. On prépare quel patient ?</h1>
       <p class="sous" style="margin-top:8px">Ordonnance, compte rendu et codes CCAM, en quelques touches.</p>
     </section>
-    <button class="guide-carte" id="goGuide"><span class="ico">${ICO_GUIDE}</span><span><h3>Découvre Drill${guideVu()?'':'<span class="nouveau">Nouveau</span>'}</h3><p>Tous les outils expliqués en 1 minute</p></span><span class="fl">${ICO.fleche}</span></button>
+    <button class="guide-carte" id="goGuide"><span class="ico">${ICO_GUIDE}</span><span><h3>Découvre Drill${guideVu()?'':'<span class="nouveau">Nouveau</span>'}</h3><p>Tous les outils expliqués en 1 minute</p></span><span class="fl">${ICO.fleche}</span></button></div>
     <p class="accueil-sec">Au fauteuil</p>
     <div class="outils">
       <button class="outil" data-go="prescri">
@@ -991,23 +1129,23 @@ function vAccueil(){
         <span><h3>Codage express</h3><p>Codes CCAM, modificateurs et total de la séance</p></span><span class="fl">${ICO.fleche}</span>
       </button>
     </div>
-    <p class="accueil-sec">Mes modèles</p>
+    <div class="acc-groupes"><div class="acc-groupe"><p class="accueil-sec">Mes modèles</p>
     <div class="tuiles">
       ${tuile('id="goFav"', ['a', etoile], 'Ordonnances types', 'Tes ordonnances habituelles, prêtes à copier', nOrdo)}
       ${tuile('id="goCRTypes"', ['a', etoile], 'Comptes rendus types', 'Change la dent, copie : c’est prêt', nCR)}
-    </div>
-    <p class="accueil-sec">Médicaments</p>
+    </div></div>
+    <div class="acc-groupe"><p class="accueil-sec">Médicaments</p>
     <div class="tuiles">
       ${tuile('data-go="medoc"', ['l', ICO_MEDOC], 'Médicodex', 'Posologies au poids, formes, contre-indications')}
       ${tuile('data-go="scan"', ['l', ICO_SCAN], 'Scanner', 'Le traitement du patient, décrypté')}
-    </div>
-    <p class="accueil-sec">Aide</p>
+    </div></div>
+    <div class="acc-groupe"><p class="accueil-sec">Aide</p>
     <div class="tuiles">
       ${tuile('data-go="ia"', ['i', G_ICO.ia], 'Assistant', 'Ta question avec tes mots')}
       ${tuile('data-has', ['l', ICO_HAS], 'Recommandations HAS', 'Antibiotiques en pratique bucco-dentaire')}
-    </div>
+    </div></div></div>
     <p class="accueil-sec">Bientôt</p>
-    <div class="outils">
+    <div class="outils bientots">
       <div class="outil bientot"><span class="ico a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><span><h3>Logbook de clinique</h3><p>Tes actes validés, ton niveau, tes séries</p></span><span class="pastille">V2</span></div>
       <div class="outil bientot"><span class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><h3>Mode urgence</h3><p>De la douleur au diagnostic et à la conduite à tenir</p></span><span class="pastille">V2</span></div>
     </div>
@@ -1290,19 +1428,20 @@ function vOrdo(){
             <span class="pos" style="display:block">${l.pos} · ${l.qsp}</span>
             <a class="vidal" href="#" data-mx="${esc(l.med)}">Fiche Médicodex</a></span>
         </button>`;
-  app.innerHTML = `<div class="vue">
+  const G = GRAND(), [colG, colD, colF] = G ? ['<div class="cols2"><div class="col">', '</div><div class="col">', '</div></div>'] : ['', '', ''];
+  app.innerHTML = `<div class="vue v-ordo">
     <header class="top"><button class="retour" id="prec">${ICO.retour}Retour</button><button class="retour" id="raz" style="padding-left:12px">Nouveau patient</button></header>
     ${progressionHTML(etapes().length, etapes().length)}
     <section class="question fin" style="padding-bottom:120px">
       ${P.retourCR?`<div class="cr-retour"><span>${ICO_CR}<b>Ordonnance pour ton compte rendu</b>Vérifie-la, puis ajoute-la au compte rendu en cours.</span><button class="btn" id="versCR2">Ajouter au compte rendu</button></div>`:''}
-      ${cadreHTML('Conduite à tenir', `
+      ${colG}${cadreHTML('Conduite à tenir', `
         <div class="verdict ${O.atb?'oui':'non'}"><b>${O.atb?'Antibiotique : oui':'Antibiotique : non'}</b>${O.pourquoi.map(x=>`<p>${x}</p>`).join('')}</div>
         ${alertesGroupees([
           ...(O.hospit?[{n:'forte', html:'<b>Prise en charge hospitalière</b>Adresser le patient aux urgences ou en chirurgie maxillo-faciale.'}]:[]),
           ...O.alertes.filter(x=>x.n!=='info').map(x=>({n:x.n, html:`<b>${x.t}</b>${x.d}`})),
           ...O.gestes.map(g=>({n:'info', geste:true, html:g})),
           ...O.alertes.filter(x=>x.n==='info').map(x=>({n:'info', html:`<b>${x.t}</b>${x.d}`})),
-        ], {info: O.gestes.length?'Au fauteuil et bon à savoir':'Bon à savoir'})}`, esc(M.t||''))}
+        ], {info: O.gestes.length?'Au fauteuil et bon à savoir':'Bon à savoir'})}`, esc(M.t||''))}${colD}
       ${cadreHTML('Ordonnance proposée', `
         <p class="sous">${toutes.length?'Touche une ligne pour la retirer ou la remettre.':'Aucun médicament recommandé pour cette situation.'}</p>
         <div class="lignes">${toutes.map(carteLigne).join('')}</div>
@@ -1319,7 +1458,7 @@ function vOrdo(){
           <button class="btn sec cr-depuis" id="versCR">${ICO_CR}${P.retourCR?'Ajouter l’ordonnance au compte rendu':'Rédiger le compte rendu de l’acte'}</button>
           ${toutes.length?`<button class="btn sec" id="favSave">${ICO_ETOILE} Enregistrer comme ordonnance type</button>`:''}
           ${lireFavoris().length?`<button class="btn sec" id="favIns">Insérer une ordonnance type</button><div id="favInsListe" class="sugg-liste"></div>`:`${toutes.length?'':'<p class="sous">Aucune ordonnance type enregistrée.</p>'}`}
-        </div>`)}
+        </div>`)}${colF}
       <p class="demo">Sources : HAS 2026 (antibiotiques en pratique bucco-dentaire), HAS 2024 (endocardite), SFCO 2015 (antithrombotiques), ANSM, RCP. Interactions avec le traitement du patient et médicaments ajoutés : thésaurus ANSM des interactions, base publique des médicaments (ANSM) et RCP. Outil d'aide à la décision : il ne remplace pas ton jugement clinique ni l'avis de ton senior.</p>
       <button class="lien-scan" data-has style="margin-top:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7.5h7M9 11h5"/></svg>Consulter les recommandations HAS</button>
     </section>
@@ -1925,12 +2064,13 @@ function basculer(c){
   vCode();
 }
 function panierHTML(){
-  if(!C.panier.length) return '';
+  const G = GRAND(), ouvert = C.ouvert || G;
+  if(!C.panier.length) return G ? `<div class="panier vide"><div class="in"><div class="panier-haut"><span class="panier-tete"><b>Sélection</b><span class="total-tete">${euro(0)}</span></span></div><p class="panier-aide">Touche un acte de la liste pour l’ajouter. Le total de la séance et les modificateurs s’affichent ici.</p></div></div>` : '';
   const dispo = ['N','9','E','F','U'].filter(m=>C.panier.some(p=>(LIB[p.c].m||'').includes(m)));
   const {lignes,total} = calcul();
   return `<div class="panier"><div class="in">
-    <div class="panier-haut"><button class="panier-tete" id="pt" aria-expanded="${C.ouvert}"><b>Sélection<span class="badge">${nbActes()}</span></b><span class="total-tete">${euro(total)}</span></button>${C.ouvert?`<button class="fermer-p" id="ptX" aria-label="Fermer la sélection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:''}</div>
-    ${C.ouvert?`<div class="panier-corps">
+    <div class="panier-haut"><button class="panier-tete" id="pt" aria-expanded="${ouvert}"${G?' disabled':''}><b>Sélection<span class="badge">${nbActes()}</span></b><span class="total-tete">${euro(total)}</span></button>${C.ouvert && !G?`<button class="fermer-p" id="ptX" aria-label="Fermer la sélection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:''}</div>
+    ${ouvert?`<div class="panier-corps">
       <div class="ddn-c"><label for="ddnC">Date de naissance du patient</label><input id="ddnC" class="date-saisie" inputmode="numeric" placeholder="JJ/MM/AAAA" maxlength="10" value="${C.ddnTxt||''}" autocomplete="off"><small>${C.ddn?ageTexte():'Les modificateurs liés à l’âge (N, E, 9) s’appliquent tout seuls. Rien n’est enregistré.'}</small></div>
       ${lignes.map(x=>`<div class="p-acte"><span><span class="code">${x.c}</span>${x.n>1?`<span class="fois">×${x.n}</span>`:''}${x.mods.map(m=>` <span class="mcode">${m}</span>`).join('')}<br><span style="color:#B9CDD3">${x.l}</span>${sansQte(x.c)?'':`<span style="display:flex;margin-top:8px">${qteHTML(x.c)}</span>`}</span><span class="p-droite"><b>${euro(x.montant)}</b>${x.montant!==x.base?`<small>base ${euro(x.base)}</small>`:''}<button data-retire="${x.c}" aria-label="Retirer ${x.c}">×</button></span></div>`).join('')}
       ${lignes.some(x=>PRIX[x.c]==null)?'<p class="mod-titre">Les actes non remboursables comptent pour 0 € dans le total.</p>':''}
@@ -1966,7 +2106,7 @@ function brancherPanier(){
     const a=anime(b, {height:[avant+'px', b.offsetHeight+'px']}, RESSORT);
     if(a){ b.style.overflow='hidden'; a.finished.then(()=>{ b.style.height=''; b.style.overflow=''; }, ()=>{}); }
   };
-  $('#pt').onclick=basculerPanier;
+  if(!GRAND()) $('#pt').onclick=basculerPanier;
   if($('#ptX')) $('#ptX').onclick=basculerPanier;
   app.querySelectorAll('[data-retire]').forEach(b=>b.onclick=()=>basculer(b.dataset.retire));
   app.querySelectorAll('.switch').forEach(s=>s.onclick=()=>{
@@ -2728,18 +2868,19 @@ function vScanResultat(){
   }).join('');
   const bouche = R.bouche.map(b=>`<li><b>${esc(b.t)}</b>${esc(b.d)}</li>`).join('');
   const pfP = RECO.depuisScanner(SC.meds), prefN = pfP.ttt.length + pfP.atcd.length;
-  app.innerHTML = `<div class="vue">
-    <header class="top"><button class="retour" id="ret">${ICO.retour}Modifier la liste</button><button class="retour" id="raz" style="padding-left:12px">Nouveau scan</button></header>
-    <h2 style="margin-top:6px">Ce que ce traitement change pour toi</h2>
-    ${cadreHTML('Ses médicaments', `
+  const secMeds = cadreHTML('Ses médicaments', `
       <p class="sous" style="font-size:.88rem">Classe, indications et contre-indications tirées du RCP officiel. Touche un médicament.</p>
       <div id="mesMeds" class="presc" style="margin-top:8px">${htmlMesMeds()}</div>
-      ${R.aDemander.length?`<div class="alerte info">${ICO.info}<div><b>À demander au patient</b>${esc(R.aDemander.join(' · '))}</div></div>`:''}`)}
-    ${cadreHTML('Avant un geste', terrain || `<p class="sous" style="margin-top:10px">Rien de particulier repéré dans ce traitement.</p>`)}
-    ${cadreHTML('Si tu prescris', `<p class="sous" style="font-size:.88rem">Touche une ligne pour voir pourquoi.</p>${presc}`)}
-    ${bouche?cadreHTML('En bouche', `<ul class="gestes bouche">${bouche}</ul>`):''}
-    <section class="rubrique"><header class="rubrique-t"><h2>Assistant</h2></header>
-    <div id="iaZone" style="margin-top:12px">${SC.ia?`<div class="bulle ia-bulle">${SC.ia}</div>`:`<button class="btn ia" id="demIA" style="width:100%">${SC.iaAttente?'<span class="roue"></span>L’assistant réfléchit…':'Demander une synthèse à l’assistant'}</button>`}</div></section>
+      ${R.aDemander.length?`<div class="alerte info">${ICO.info}<div><b>À demander au patient</b>${esc(R.aDemander.join(' · '))}</div></div>`:''}`);
+  const secGeste = cadreHTML('Avant un geste', terrain || `<p class="sous" style="margin-top:10px">Rien de particulier repéré dans ce traitement.</p>`);
+  const secPresc = cadreHTML('Si tu prescris', `<p class="sous" style="font-size:.88rem">Touche une ligne pour voir pourquoi.</p>${presc}`);
+  const secBouche = bouche?cadreHTML('En bouche', `<ul class="gestes bouche">${bouche}</ul>`):'';
+  const secIA = `<section class="rubrique"><header class="rubrique-t"><h2>Assistant</h2></header>
+    <div id="iaZone" style="margin-top:12px">${SC.ia?`<div class="bulle ia-bulle">${SC.ia}</div>`:`<button class="btn ia" id="demIA" style="width:100%">${SC.iaAttente?'<span class="roue"></span>L’assistant réfléchit…':'Demander une synthèse à l’assistant'}</button>`}</div></section>`;
+  app.innerHTML = `<div class="vue v-scan-res">
+    <header class="top"><button class="retour" id="ret">${ICO.retour}Modifier la liste</button><button class="retour" id="raz" style="padding-left:12px">Nouveau scan</button></header>
+    <h2 style="margin-top:6px">Ce que ce traitement change pour toi</h2>
+    ${GRAND() ? `<div class="cols2"><div class="col">${secMeds}${secBouche}</div><div class="col">${secGeste}${secPresc}${secIA}</div></div>` : secMeds + secGeste + secPresc + secBouche + secIA}
     <p class="demo">Médicaments : base de données publique des médicaments (ANSM, ${MEDS.dateBDPM()||'2026'}) et RCP officiels. Interactions : thésaurus ANSM (15/09/2023, dernière version publiée) et RCP. Terrain : HAS 2026, SFCO 2015. Ne remplace ni le Vidal ni l’avis du prescripteur.</p>
     <div style="height:90px"></div>
   </div>
@@ -3046,20 +3187,20 @@ aller('accueil');
   // Ouverture de l'assistant, comme le lancement de Drill : le violet part de la bulle et envahit l'écran,
   // la bulle vient grandir au centre (comme le logo), puis l'écran se referme sur elle et dévoile l'assistant
   let enCours = false;
-  bulle.onclick = () => {
+  const ouvrirIA = src => {
     if(enCours) return;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches || !MOTION){ aller('ia'); return; }
     enCours = true;
     const A = MOTION.animate, EASE = [.65,0,.35,1];
-    const r = bulle.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+    const r = src.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
     const W = window.innerWidth, H = window.innerHeight, mx = W/2, my = H*.46;
     const couvre = (x,y) => Math.ceil(Math.hypot(Math.max(x, W-x), Math.max(y, H-y))) + 4;
     const voile = document.createElement('div');
     voile.className = 'voile-ia';
-    voile.innerHTML = `<span class="vi-logo" style="left:${cx - r.width/2}px;top:${cy - r.height/2}px"><span class="vi-halo"></span><span class="vi-halo"></span>${bulle.querySelector('svg').outerHTML}</span>`;
+    voile.innerHTML = `<span class="vi-logo" style="left:${cx - 26}px;top:${cy - 26}px"><span class="vi-halo"></span><span class="vi-halo"></span>${bulle.querySelector('svg').outerHTML}</span>`;
     voile.style.clipPath = `circle(${r.width/2}px at ${cx}px ${cy}px)`;
     document.body.appendChild(voile);
-    bulle.classList.add('partie');
+    src.classList.add('partie');
     const logo = voile.querySelector('.vi-logo');
     // la barre d'état (tout en haut) passe au violet quand le voile l'atteint, et redevient claire quand il se retire
     const barre = document.getElementById('couleurBarre');
@@ -3072,7 +3213,7 @@ aller('accueil');
     setTimeout(() => teinte('#7A6FF0'), 220);
     const tour = (bulle._tour = (bulle._tour||0) + 1);   // chaque ouverture a ses propres minuteurs
     let fini = false;
-    const fin = () => { if(fini) return; fini = true; voile.remove(); teinte('#F5F8F8'); setTimeout(() => { if(bulle._tour === tour) teinte('#F5F8F8'); }, 350); bulle.classList.remove('partie'); enCours = false; };
+    const fin = () => { if(fini) return; fini = true; voile.remove(); teinte('#F5F8F8'); setTimeout(() => { if(bulle._tour === tour) teinte('#F5F8F8'); }, 350); src.classList.remove('partie'); enCours = false; };
     // 1. le violet envahit l'écran, la bulle file au centre en grandissant
     A(voile, {clipPath:[`circle(${r.width/2}px at ${cx}px ${cy}px)`, `circle(${couvre(cx,cy)}px at ${cx}px ${cy}px)`]}, {duration:.55, ease:EASE});
     A(logo, {x:[0, mx-cx], y:[0, my-cy]}, {duration:.6, ease:EASE});
@@ -3092,6 +3233,9 @@ aller('accueil');
     }, 820);
     setTimeout(() => { if(!fini && bulle._tour === tour){ if(vue !== 'ia') aller('ia'); fin(); } }, 3000);   // filet de sécurité
   };
+  bulle.onclick = () => ouvrirIA(bulle);
+  // ordinateur et tablette : l'assistant est dans la barre latérale
+  document.querySelectorAll('.nav-ia').forEach(b => b.onclick = () => { if(vue === 'ia') return; ouvrirIA(b.querySelector('.nav-ia-ico') || b); });
   const racine = document.documentElement;
   let prevu = 0;
   const placer = () => {

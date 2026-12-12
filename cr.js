@@ -454,8 +454,25 @@ function vCR() {
   if (CRS.i >= L.length) { CRS.fini = true; CRS.ajout = false; return crResultat(); }
   crQuestion(false);
 }
+/* Grand écran : le compte rendu s'écrit à droite pendant le questionnaire */
+function crLatHTML() {
+  let h = '';
+  // un acte sans dent laisserait des trous dans le texte (« avulsion de la ») : il attend qu'une dent soit choisie
+  const pret = a => { const d = a && a.id && CRD.acte(a.id); return !!d && (d.dents === 'aucune' || d.dents === 'zone' || (a.dents || []).length > 0); };
+  const tous = CRS.actes, prets = tous.filter(pret);
+  if (prets.length) { CRS.actes = prets; try { h = crHTML(); } catch (e) { h = ''; } finally { CRS.actes = tous; } }
+  if (h) return h;
+  return `<p class="cr-lat-vide">${tous.some(a => a && a.id) ? 'Choisis la dent : le' : 'Le'} compte rendu s’écrira ici au fil de tes réponses.</p>`;
+}
+function crMajLat() {
+  const z = document.getElementById('crLat'); if (!z) return;
+  const avant = new Set([...z.querySelectorAll('[data-l]')].map(x => x.dataset.l));
+  z.innerHTML = crLatHTML();
+  if (avant.size) z.querySelectorAll('[data-l]').forEach(x => { if (!avant.has(x.dataset.l)) anime(x, { backgroundColor: ['rgba(28,111,216,.2)', 'rgba(28,111,216,0)'] }, { duration: 1.1, ease: 'easeOut' }); });
+}
 function crQuestion(calme) {
   crSortie = null;
+  const latAvant = new Set([...app.querySelectorAll('#crLat [data-l]')].map(x => x.dataset.l));
   const L = crEtapes(), e = L[CRS.i], a = CRS.actes[CRS.courant], def = a && CRD.acte(a.id);
   const [titre, aide] = CR_TITRES[e];
   let corps = '';
@@ -480,16 +497,17 @@ function crQuestion(calme) {
     </header>
     ${progressionHTML(L.length, CRS.i)}
     <p class="etape-n">${CRS.ajout ? 'Acte supplémentaire · ' : ''}Étape ${CRS.i + 1} sur ${L.length}</p>
-    <section class="question">
+    <div class="cr-cols"><section class="question">
       <h2>${e === 'details' ? esc(def.dents === 'une' ? 'Dent et détails' : def.dents === 'plusieurs' ? 'Dents et détails' : 'Détails') : titre}</h2>${aide ? `<p class="sous">${aide}</p>` : ''}
       ${corps}
-    </section>
+    </section>${GRAND() ? `<aside class="cr-lat" aria-label="Aperçu du compte rendu"><p class="cr-lat-t">Aperçu du compte rendu</p><div class="cr-texte" id="crLat">${crLatHTML()}</div></aside>` : ''}</div>
   </div>
   <div class="barre-action"><div class="in"><button class="btn" id="crSuiv">${dernier ? (CRS.ajout ? 'Ajouter au compte rendu' : 'Voir le compte rendu') : 'Continuer'}</button></div></div>`;
   $('#crSuiv').disabled = !crValide(e);
   animerProgression(L.length, CRS.i);
   if (calme) window.scrollTo(0, y);
   else anime($('.question', app), { opacity: [0, 1], x: [CRS.sens > 0 ? 28 : -28, 0] }, RESSORT);
+  if (latAvant.size) app.querySelectorAll('#crLat [data-l]').forEach(x => { if (!latAvant.has(x.dataset.l)) anime(x, { backgroundColor: ['rgba(28,111,216,.2)', 'rgba(28,111,216,0)'] }, { duration: 1.1, ease: 'easeOut' }); });
   crBrancherQuestion(e);
 }
 function crRafraichir(e, el) {   // redessin sur place, sans animation d'entrée
@@ -523,7 +541,7 @@ function crBrancherQuestion(e) {
     CRS = nouveauCR(); vCR();
   };
   const qi = $('#crQ'); if (qi) qi.oninput = () => { CRS.q = qi.value; const p = qi.selectionStart; crQuestion(true); const n = $('#crQ'); n.focus(); n.setSelectionRange(p, p); };
-  crBrancherCommun(zone, () => { $('#crSuiv').disabled = !crValide(e); }, (el) => crRafraichir(e, el));
+  crBrancherCommun(zone, () => { $('#crSuiv').disabled = !crValide(e); crMajLat(); }, (el) => crRafraichir(e, el));
   zone.querySelectorAll('[data-crtype]').forEach(b => b.onclick = () => crOuvrirType(b.dataset.crtype));
   zone.querySelectorAll('[data-crtypes-tout]').forEach(b => b.onclick = () => vCRTypes('cr'));
   zone.querySelectorAll('[data-acte-id]').forEach(b => b.onclick = () => {
@@ -534,6 +552,7 @@ function crBrancherQuestion(e) {
     const defA = CRD.acte(id);
     if (!CRS.ajout && !CRS.anesth.tech.length) CRS.anesth.aucune = defA.anesth === 'facultative';
     zone.querySelectorAll('[data-acte-id]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    crMajLat();
     anime(b, { scale: [.97, 1] }, { type: 'spring', bounce: .4, visualDuration: .25 });
     $('#crSuiv').disabled = false;
     clearTimeout(crBrancherQuestion.t); crBrancherQuestion.t = setTimeout(crSuivant, 420);
@@ -625,14 +644,15 @@ function crResultat() {
       ${CRS.actes.length > 1 ? `<button class="vidal retirer" data-retirer-acte="${k}" style="margin-top:12px">Retirer cet acte du compte rendu</button>` : ''}
     </div></details>`;
   }).join('');
+  const G = GRAND();
   app.innerHTML = `<div class="vue v-cr-res${CRS._calme ? ' calme' : ''}">
     <header class="top"><button class="retour" id="crPrec">${ICO.retour}Retour</button><button class="retour" id="crRaz" style="padding-left:12px">Nouveau compte rendu</button></header>
     <section class="accroche" style="padding:4px 0 8px">
       <p class="has-sur">${type ? `${ICO_ETOILE} Compte rendu type · ${esc(type.nom)}` : 'Compte rendu'}</p>
       <h2 style="margin-top:4px">${CRS.actes.length > 1 ? `${CRS.actes.length} actes` : esc(crMaj((CRD.acte(CRS.actes[0].id) || {}).t || ''))}</h2>
     </section>
-    <div class="cr-texte" id="crApercu">${crHTML()}</div>
-    ${cadreHTML('Modifier rapidement', `<p class="sous" style="font-size:.86rem;margin-top:10px">Chaque changement met à jour le compte rendu ci-dessus.</p>
+    ${G ? '<div class="cr-res-cols"><div class="cr-res-d">' : ''}<div class="cr-texte" id="crApercu">${crHTML()}</div>${G ? '<button class="btn cr-copier-g" id="crCopier">Copier le compte rendu</button></div><div class="cr-res-g">' : ''}
+    ${cadreHTML('Modifier rapidement', `<p class="sous" style="font-size:.86rem;margin-top:10px">Chaque changement met à jour le compte rendu ${G ? 'à droite' : 'ci-dessus'}.</p>
       ${blocs}
       ${crAvecAnesth() ? `<details class="pr cr-rapide" data-ouv="anesth"${ouvert('anesth')}><summary><span>Anesthésie</span></summary><div class="cr-rapide-in">${crAnesthHTML(true)}</div></details>` : ''}
       <details class="pr cr-rapide" data-ouv="presc"${ouvert('presc')}><summary><span>Prescription</span></summary><div class="cr-rapide-in">
@@ -650,9 +670,9 @@ function crResultat() {
       ${type ? '<button class="vidal retirer" id="crTypeSuppr">Supprimer ce compte rendu type</button>' : ''}
     </div>
     <p class="demo">Relis toujours le compte rendu avant de l’enregistrer dans le dossier du patient. Il reste sur ton téléphone ou ton ordinateur : n’y écris pas le nom du patient.</p>
-    <div style="height:110px"></div>
+    ${G ? '</div></div>' : '<div style="height:110px"></div>'}
   </div>
-  <div class="barre-action"><div class="in"><button class="btn" id="crCopier">Copier le compte rendu</button></div></div>`;
+  ${G ? '' : '<div class="barre-action"><div class="in"><button class="btn" id="crCopier">Copier le compte rendu</button></div></div>'}`;
   if (!CRS._calme) {
     const items = [...app.querySelectorAll('#crApercu > *, #crApercu li')].slice(0, 18);
     anime(items, { opacity: [0, 1], y: [8, 0] }, { duration: .4, delay: MOTION ? MOTION.stagger(.025) : 0, ease: [.22, 1, .36, 1] });
