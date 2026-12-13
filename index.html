@@ -772,6 +772,8 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
 .guide-points button{flex:0 1 20px;min-width:12px;height:44px;display:grid;place-items:center}
 .guide-points button i{width:8px;height:8px;border-radius:999px;background:var(--trait);transition:width .25s ease,background .25s ease}
 .guide-points button[aria-current="true"] i{width:18px;background:var(--lagon)}
+.decor-sc,.diapo-txt{display:contents}
+.diapo-num,.guide-clavier{display:none}
 .guide-suiv{height:50px;padding:0 20px;white-space:nowrap;border-radius:999px;background:var(--lagon);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 
 /* mini-démos animées */
@@ -945,13 +947,214 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
   .btn:not(:disabled):hover{filter:brightness(1.06)}
   .btn.sec:not(:disabled):hover{border-color:#BFD3D6;filter:none;background:#FBFDFD}
 }
+
+/* ---------- Guide sur grand écran : illustration et texte côte à côte ---------- */
+@media (min-width:768px){
+  .guide{background:radial-gradient(1100px 650px at 92% -12%,rgba(43,208,176,.16),transparent 62%),radial-gradient(900px 600px at -8% 112%,rgba(28,111,216,.10),transparent 60%),var(--email)}
+  .guide-haut,.guide-bas{max-width:760px;padding-left:40px;padding-right:40px}
+  .guide-haut{padding-top:calc(24px + env(safe-area-inset-top))}
+  .guide-bas{padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+  .diapo .in{max-width:760px;padding:10px 40px 24px}
+  .decor{height:min(40vh,400px);border-radius:32px;box-shadow:0 16px 32px -8px rgba(15,42,51,.2)}
+  .decor-sc{display:grid;place-items:center;position:absolute;left:50%;top:50%;width:calc(100% / 1.25);height:calc(100% / 1.25);translate:-50% -50%;scale:1.25}
+  .decor-sc .m-orbite{width:190px;height:190px}
+  .decor-sc .m-logo{width:96px;height:96px}
+  .m-main{display:none}
+  .diapo h2{font-size:2rem}
+  .diapo .chapo{font-size:1.08rem}
+  .guide-suiv{height:54px;padding:0 26px;font-size:1rem}
+  .guide-prec{width:54px;height:54px}
+  .guide-bas{grid-template-columns:54px minmax(0,1fr) auto}
+}
+@media (min-width:1000px){
+  .guide-haut,.guide-bas{max-width:1240px;padding-left:56px;padding-right:56px}
+  .guide-bas{grid-template-columns:54px minmax(0,1fr) auto auto;gap:20px}
+  .guide-points{justify-content:flex-start;padding-left:8px}
+  .guide-clavier{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--encre-2);white-space:nowrap}
+  .guide-clavier kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;background:var(--carte);border:1px solid var(--trait);border-bottom-width:2px;font:700 .78rem var(--texte);color:var(--encre)}
+  .diapo .in{max-width:1240px;min-height:100%;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:72px;align-items:center;padding:8px 56px 20px}
+  .decor{height:min(64vh,600px);border-radius:40px;box-shadow:0 18px 36px -8px rgba(15,42,51,.24)}
+  .decor::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.16) 1px,transparent 1.5px) 0 0/22px 22px;-webkit-mask-image:linear-gradient(160deg,#000 10%,transparent 70%);mask-image:linear-gradient(160deg,#000 10%,transparent 70%);pointer-events:none}
+  .decor-sc{width:calc(100% / 1.55);height:calc(100% / 1.55);scale:1.55}
+  .diapo-txt{display:block;max-width:540px}
+  .diapo-num{display:inline-block;margin-bottom:14px;padding:5px 12px;border-radius:999px;background:var(--lagon-pale);color:#065E54;font-family:var(--display);font-weight:800;font-size:.82rem;letter-spacing:.04em}
+  .diapo.ia .diapo-num{background:var(--ia-pale);color:var(--ia)}
+  .diapo.ambre .diapo-num{background:var(--ambre-pale);color:#7A4A05}
+  .diapo.cr .diapo-num{background:var(--cr-pale);color:var(--cr-fonce)}
+  .diapo h2{margin-top:0;font-size:clamp(2.2rem,3.2vw,3rem);line-height:1.08;letter-spacing:-.02em}
+  .diapo .chapo{margin-top:14px;font-size:1.2rem;line-height:1.5}
+  .etapes{margin-top:30px;gap:18px}
+  .etapes li{grid-template-columns:40px 1fr;gap:16px;font-size:1.06rem;line-height:1.5}
+  .etapes li>b{width:40px;height:40px;font-size:1.05rem}
+  .guide-note{margin-top:26px;padding:14px 16px;font-size:.95rem}
+  .essayer{margin-top:28px;padding:15px 24px;font-size:1.02rem}
+}
+@media (min-width:1000px) and (max-height:860px){
+  .decor{height:min(62vh,520px)}
+  .diapo h2{font-size:clamp(2rem,2.8vw,2.5rem)}
+  .diapo .chapo{font-size:1.1rem;margin-top:10px}
+  .etapes{margin-top:20px;gap:12px}
+  .etapes li{font-size:1rem;line-height:1.45}
+  .etapes li>b{width:34px;height:34px}
+  .guide-note{margin-top:16px;padding:11px 14px;font-size:.9rem}
+  .essayer{margin-top:18px;padding:12px 20px}
+  .diapo-num{margin-bottom:10px}
+  .guide-haut{padding-top:16px}
+  .guide-bas{padding-bottom:18px}
+}
+@media (hover:hover) and (pointer:fine){
+  .guide-prec:not([disabled]):hover{border-color:#BFD3D6;background:#FBFDFD}
+  .guide-suiv:hover,.essayer:hover{filter:brightness(1.06)}
+  .guide-points button:hover i{background:#BFD3D6}
+}
+
+/* ---------- Mes modèles, pastille de navigation, décor (ordinateur et iPad) ---------- */
+.nav-mod,.nav-pill,.fond-deco,.acc-date{display:none}
+@property --fond-a{syntax:'<color>';inherits:true;initial-value:rgba(43,208,176,.18)}
+@property --fond-b{syntax:'<color>';inherits:true;initial-value:rgba(28,111,216,.08)}
+@media (min-width:768px){
+  html{background:var(--email)}
+  body{background:transparent;--fond-a:rgba(43,208,176,.18);--fond-b:rgba(28,111,216,.08);transition:--fond-a .9s ease,--fond-b .9s ease}
+  body[data-vue="cr"]{--fond-a:rgba(28,111,216,.17);--fond-b:rgba(43,208,176,.09)}
+  body[data-vue="ia"]{--fond-a:rgba(91,79,217,.16);--fond-b:rgba(43,208,176,.07)}
+  body[data-vue="modeles"]{--fond-a:rgba(232,160,40,.17);--fond-b:rgba(43,208,176,.08)}
+  body[data-vue="medoc"],body[data-vue="scan"]{--fond-a:rgba(43,208,176,.16);--fond-b:rgba(91,79,217,.06)}
+  .fond-deco{display:block;position:fixed;top:0;bottom:0;left:var(--nav-w);right:0;z-index:-1;overflow:hidden;pointer-events:none}
+  .fond-deco::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(15,42,51,.075) 1px,transparent 1.6px) 0 0/26px 26px;-webkit-mask-image:radial-gradient(70% 60% at 100% 0%,#000 0%,transparent 75%);mask-image:radial-gradient(70% 60% at 100% 0%,#000 0%,transparent 75%)}
+  .fond-deco i{position:absolute;border-radius:50%}
+  .fond-deco .b1{right:-14vw;top:-26vh;width:62vw;height:72vh;background:radial-gradient(closest-side,var(--fond-a),transparent);animation:flotte1 26s ease-in-out infinite alternate}
+  .fond-deco .b2{left:-16vw;bottom:-34vh;width:56vw;height:68vh;background:radial-gradient(closest-side,var(--fond-b),transparent);animation:flotte2 32s ease-in-out infinite alternate}
+  .fond-deco .b3{right:8vw;bottom:-20vh;width:30vw;height:40vh;background:radial-gradient(closest-side,rgba(255,255,255,.7),transparent)}
+  .fond-deco .dent-fond{position:absolute;right:-60px;bottom:-90px;width:440px;height:auto;color:rgba(14,147,132,.07);transform:rotate(-14deg)}
+  body[data-vue="cr"] .fond-deco .dent-fond{color:rgba(28,111,216,.07)}
+  body[data-vue="ia"] .fond-deco .dent-fond{color:rgba(91,79,217,.07)}
+  @keyframes flotte1{to{transform:translate(-5vw,6vh) scale(1.06)}}
+  @keyframes flotte2{to{transform:translate(6vw,-5vh) scale(1.08)}}
+  /* barre latérale */
+  .onglets{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(250,252,252,.94))}
+  .nav-mod{display:grid}
+  .nav-pill{display:block;position:absolute;left:0;top:0;width:0;height:0;border-radius:16px;background:var(--lagon-pale);z-index:0;pointer-events:none;transition:background-color .3s}
+  body[data-vue="cr"] .nav-pill{background:var(--cr-pale)}
+  body[data-vue="ia"] .nav-pill{background:var(--ia-pale)}
+  body[data-vue="modeles"] .nav-pill{background:var(--ambre-pale)}
+  body .onglets .onglet[aria-current="page"]{background:transparent}
+  .onglet.nav-mod[aria-current="page"]{color:#9A5B06}
+  .nav-logo img{transition:transform .3s cubic-bezier(.3,1.4,.5,1),box-shadow .3s}
+  /* accueil : la date au-dessus du bonjour */
+  .acc-date{display:block;margin-bottom:6px;font-family:var(--display);font-weight:700;font-size:.92rem;color:var(--lagon)}
+  /* Mes modèles */
+  .v-modeles{--vue-w:1120px}
+  .mod-tete{padding-bottom:14px}
+  .mod-tete h1{max-width:none}
+  .mod-seg{max-width:560px}
+  .mod-seg button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .mod-n{min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;background:var(--email);color:var(--encre-2);font-size:.75rem;font-weight:800}
+  .mod-seg button[aria-pressed="true"] .mod-n{background:var(--ambre-pale);color:#7A4A05}
+  .mod-grille{display:grid;gap:18px;margin-top:18px;align-items:start}
+  .mod-liste{display:grid;gap:10px;align-content:start}
+  .mod-item{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 16px;text-align:left;border-radius:var(--r-l);background:var(--carte);border:1.5px solid var(--trait);transition:border-color .15s,box-shadow .2s,background-color .15s}
+  .mod-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--lagon-pale);color:var(--lagon)}
+  .mod-cr .mod-ico{background:var(--cr-pale);color:var(--cr)}
+  .mod-ico svg{width:22px;height:22px}
+  .mod-txt{min-width:0}
+  .mod-txt b{display:block;font-family:var(--display);font-size:1.02rem}
+  .mod-txt small{display:block;margin-top:2px;color:var(--encre-2);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mod-item .fl{color:var(--encre-2)}
+  .mod-item[aria-pressed="true"]{border-color:var(--lagon);box-shadow:0 0 0 4px var(--lagon-pale)}
+  .mod-cr .mod-item[aria-pressed="true"]{border-color:var(--cr);box-shadow:0 0 0 4px var(--cr-pale)}
+  .mod-nouveau{padding:14px;border-radius:var(--r-l);border:1.5px dashed #BFD3D6;color:var(--encre-2);font-weight:700;background:rgba(255,255,255,.5)}
+  .mod-det{padding:22px 22px 18px;border-radius:var(--r-l);background:var(--carte);border:1.5px solid var(--trait);box-shadow:0 10px 30px rgba(15,42,51,.06)}
+  .mod-det .has-sur{display:flex;align-items:center;gap:6px;color:#9A5B06}
+  .mod-det .has-sur svg{width:15px;height:15px;color:var(--ambre)}
+  .mod-det h2{margin-top:4px}
+  .mod-det .ordo-texte,.mod-det .cr-texte{margin-top:14px;max-height:52vh;overflow:auto}
+  .mod-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+  .mod-actions .btn{flex:none;padding:14px 22px}
+  .mod-actions .retirer{margin-left:auto}
+  .mod-cr .mod-actions .btn:not(.sec){background:var(--cr)}
+  .mod-det .alerte{margin-top:14px}
+  .mod-det-vide{display:grid;justify-items:center;text-align:center;gap:4px;padding:48px 24px}
+  .mod-det-ico{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--ambre-pale);color:var(--ambre);margin-bottom:8px}
+  .mod-det-ico svg{width:30px;height:30px}
+}
+@media (min-width:1000px){
+  .mod-grille{grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px}
+  .mod-det{position:sticky;top:20px}
+  .mod-det .ordo-texte,.mod-det .cr-texte{max-height:calc(100dvh - 330px)}
+}
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+  .outil,.tuile,.mx-carte,.mod-item,.fav-carte,.rubrique .ligne{transition:border-color .15s,box-shadow .2s,background-color .15s,translate .2s cubic-bezier(.3,1.3,.5,1)}
+  .outil:hover,.tuile:hover,.mx-carte:hover,.mod-item:hover,.fav-carte:hover{translate:0 -2px;box-shadow:0 10px 24px rgba(15,42,51,.08)}
+  .outil .ico,.tuile .ico,.mod-ico{transition:scale .25s cubic-bezier(.3,1.6,.5,1),rotate .25s}
+  .outil:hover .ico,.tuile:hover .ico,.mod-item:hover .mod-ico{scale:1.08;rotate:-4deg}
+  .outil .fl,.mod-item .fl,.guide-carte .fl{transition:translate .2s}
+  .outil:hover .fl,.mod-item:hover .fl,.guide-carte:hover .fl{translate:3px 0}
+  .guide-carte{transition:box-shadow .25s,translate .2s cubic-bezier(.3,1.3,.5,1)}
+  .guide-carte:hover{translate:0 -2px;box-shadow:0 16px 34px rgba(14,147,132,.34)}
+  .guide-carte::after{transition:scale .6s cubic-bezier(.3,1.2,.5,1)}
+  .guide-carte:hover::after{scale:1.25}
+  .nav-logo:hover img{transform:rotate(-8deg) scale(1.06);box-shadow:0 8px 18px rgba(14,147,132,.35)}
+  .mod-nouveau:hover{border-color:var(--lagon);color:var(--lagon)}
+  .onglet{transition:background-color .15s,color .15s}
+}
+@media (prefers-reduced-motion:reduce){
+  .fond-deco i{animation:none!important}
+}
+
+/* ---------- Prescri'Dent et Médicodex sur grand écran ---------- */
+.q-lat{display:none}
+@media (min-width:1000px){
+  body:has(.q-lat){--vue-w:1120px}
+  .q-cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+  .q-lat{display:block;position:sticky;top:20px;margin-top:18px;max-height:calc(100dvh - 130px);overflow:auto;padding:18px 16px;border-radius:var(--r-l);background:rgba(255,255,255,.85);border:1.5px solid var(--trait);box-shadow:0 8px 24px rgba(15,42,51,.05)}
+  .q-lat-t{font-family:var(--display);font-weight:800;font-size:1.05rem;margin:0 0 10px}
+  .recap{display:grid;gap:2px}
+  .recap-l{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;width:100%;padding:9px 8px;border-radius:12px;text-align:left;transition:background-color .15s}
+  .recap-l:disabled{opacity:.45;cursor:default}
+  .recap-l b{display:block;font-size:.84rem;color:var(--encre-2);font-weight:700}
+  .recap-v{display:block;font-size:.9rem;color:var(--encre);line-height:1.35;overflow-wrap:anywhere}
+  .recap-v small{color:var(--encre-2)}
+  .recap-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--email);border:1.5px solid var(--trait);font-family:var(--display);font-weight:800;font-size:.78rem;color:var(--encre-2)}
+  .recap-n svg{width:13px;height:13px}
+  .recap-l.fait .recap-n{background:var(--lagon);border-color:var(--lagon);color:#fff}
+  .recap-l.ici{background:var(--lagon-pale)}
+  .recap-l.ici .recap-n{background:#fff;border-color:var(--lagon);color:var(--lagon)}
+  .recap-l:not(.fait):not(.ici) .recap-v{color:var(--encre-2);font-style:italic}
+  .q-lat-pied{margin:12px 4px 0;font-size:.8rem;color:var(--encre-2)}
+  body:has(.q-lat) .barre-action .btn{flex:none;width:calc(100% - 348px)}
+  /* ordonnance : conduite à tenir et texte à gauche, lignes à droite ; le bouton Copier sous le texte */
+  body:has(.v-ordo .cols2) .barre-action .in{justify-content:flex-start}
+  /* Médicodex, accueil : recherche et résultats à gauche, scan à droite */
+  .v-mx-home{--vue-w:1120px;display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:28px;align-items:start}
+  .v-mx-home > *{grid-column:1;min-width:0}
+  .v-mx-home > .top,.v-mx-home > .accroche{grid-column:1 / -1}
+  .v-mx-home > #mxScanZone{grid-column:2;grid-row:3 / span 3;position:sticky;top:20px;margin-top:0}
+  .v-mx-home:has(#mxScanZone[hidden]) > .recherche,.v-mx-home:has(#mxScanZone[hidden]) > .mx-res{grid-column:1 / -1}
+  .v-mx-home .mx-res:has(> .mx-carte){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .v-mx-home:has(#mxScanZone[hidden]) .mx-res:has(> .mx-carte){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .v-mx-home .mx-res .mx-carte{margin:0;height:100%}
+  .v-mx-home #mxScanZone .outil{grid-template-columns:52px 1fr auto}
+  .mx-sugg-cartes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .mx-sugg-c{justify-content:flex-start;gap:12px;padding:12px 14px}
+  .mx-sugg-c b{font-size:.98rem}
+  .mx-pastille{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--lagon-pale);color:var(--lagon)}
+  .mx-carte .mx-pastille svg{width:19px;height:19px;color:var(--lagon)}
+  .mx-astuce{margin-top:14px;padding:16px 18px;border-radius:var(--r-l);background:rgba(255,255,255,.8);border:1.5px solid var(--trait)}
+  .mx-astuce-t{font-family:var(--display);font-weight:800;margin:0 0 6px}
+  .mx-astuce ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.88rem;color:var(--encre-2)}
+  .mx-astuce-src{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--trait);font-size:.76rem;color:var(--encre-2)}
+  /* fiche : les posologies restent visibles pendant la lecture du RCP */
+  .mx-cols > .col:first-child{position:sticky;top:20px;max-height:calc(100dvh - 40px);overflow:auto;padding:0 6px 8px 0;margin-right:-6px;scrollbar-width:thin}
+  .v-mx-fiche .mx-tete{padding-bottom:6px}
+}
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="logo-l"><span class="halo"></span><span class="halo"></span><img src="icons/icon-512.png" alt=""></div><div class="mot"><i>D</i><i>r</i><i>i</i><i>l</i><i>l</i></div></div>
 <div class="app" id="app"></div>
 
-<nav class="onglets" aria-label="Navigation principale"><div class="in">
+<div class="fond-deco" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><svg class="dent-fond" viewBox="0 0 24 26"><g transform="translate(2.5 1.5)" fill="none" stroke="currentColor" stroke-width=".35"><path d="M7 2.5c-2.6 0-4.3 2-4.3 4.8 0 2.4 1 3.8 1.6 6 .6 2.3.8 7.8 2.6 7.8 1.6 0 1.6-5.2 3.1-5.2s1.5 5.2 3.1 5.2c1.8 0 2-5.5 2.6-7.8.6-2.2 1.6-3.6 1.6-6 0-2.8-1.7-4.8-4.3-4.8-1.4 0-2 .8-3 .8s-1.6-.8-3-.8z"/></g></svg></div>
+<nav class="onglets" aria-label="Navigation principale"><div class="in"><span class="nav-pill" aria-hidden="true"></span>
   <button class="nav-logo" data-vue="accueil" aria-label="Drill, accueil"><img src="icons/icon.svg" alt=""><span>Drill</span></button>
   <span class="indic" aria-hidden="true"><i></i></span>
   <button class="onglet" data-vue="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
@@ -959,7 +1162,7 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
   <button class="onglet" data-vue="cr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h5"/></svg>Compte rendu</button>
   <button class="onglet" data-vue="medoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="m8.9 8.9 6.2 6.2"/></svg>Médicodex</button>
   <button class="onglet" data-vue="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg>Coder</button>
-
+  <button class="onglet nav-mod" data-vue="modeles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Mes modèles</button>
   <button class="onglet ia nav-ia" data-vue="ia"><span class="nav-ia-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2"/><circle cx="12" cy="12" r="3"/></svg></span>Assistant</button>
 </div></nav>
 <button class="bulle-ia" id="bulleIA" aria-label="Ouvrir l’assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -1059,8 +1262,10 @@ function aller(v){
   vPrescri.vu = null; animerProgression.prec = null;
   // iOS : fermer le clavier avant de changer d'écran, sinon les barres fixes peuvent rester décalées
   if(document.activeElement && document.activeElement!==document.body) document.activeElement.blur();
-  ({accueil:vAccueil, prescri:vPrescri, medoc:()=>vMedoc(), scan:vScan, code:vCode, ia:vIA, has:()=>vHas(), cr:()=>vCR()})[v]();
+  placerPill(true);
+  ({accueil:vAccueil, prescri:vPrescri, medoc:()=>vMedoc(), scan:vScan, code:vCode, ia:vIA, has:()=>vHas(), cr:()=>vCR(), modeles:()=>vModeles()})[v]();
   window.scrollTo(0,0);
+  entreeCartes(CARTES_ENTREE);
 }
 document.querySelectorAll('.onglet, .nav-logo').forEach(b=>b.onclick=()=>{ try{ MX.depuisScan=false; }catch(e){} aller(b.dataset.vue); });
 // fenêtre agrandie ou iPad tourné : les écrans sur deux colonnes se redessinent, au même endroit
@@ -1071,13 +1276,37 @@ GRAND_MQ.addEventListener('change', ()=>{
     if(vue==='cr' && ici('.v-cr-res')){ CRS._calme=true; vCR(); }
     else if(vue==='cr' && ici('.v-cr')) crQuestion(true);
     else if(vue==='code' && ici('.v-code')) vCode();
-    else if(vue==='medoc' && ici('.v-mx-fiche')) vMedoc();
+    else if(vue==='medoc' && ici('.v-medoc')) vMedoc();
     else if(vue==='prescri' && ici('.v-ordo')) vOrdo();
     else if(vue==='scan' && ici('.v-scan-res')) vScanResultat();
     else return;
   }catch(e){ console.warn(e); return; }
   window.scrollTo(0,y);
 });
+/* Grand écran : une pastille glisse d'un onglet à l'autre dans la barre latérale */
+function placerPill(doux){
+  const pill=document.querySelector('.nav-pill'); if(!pill) return;
+  const o=[...document.querySelectorAll('.onglets .onglet')].find(b=>b.getAttribute('aria-current')==='page');
+  if(!o || !o.offsetWidth || getComputedStyle(pill).display==='none'){ pill.style.opacity='0'; placerPill.fait=false; return; }
+  const cible={x:o.offsetLeft, y:o.offsetTop, width:o.offsetWidth+'px', height:o.offsetHeight+'px'};
+  const vite = !doux || !placerPill.fait || !MOTION || sansMouvement.matches;
+  pill.style.opacity='1';
+  if(!MOTION){ pill.style.transform=`translate(${cible.x}px,${cible.y}px)`; pill.style.width=cible.width; pill.style.height=cible.height; return; }
+  MOTION.animate(pill, cible, vite ? {duration:0} : {type:'spring', visualDuration:.42, bounce:.2});
+  placerPill.fait=true;
+}
+/* Grand écran : les cartes d'un nouvel écran arrivent en cascade (seulement celles qu'on voit) */
+const CARTES_ENTREE = '.acc-tete > *, .outil, .tuile, .rubrique, .mx-carte, .mx-tete, .mx-schema, .compteur, .mod-item, .mod-det, .mod-nouveau, .fav-carte, .cr-lat, .acte';
+function entreeCartes(sel){
+  if(!MOTION || sansMouvement.matches || !matchMedia('(min-width:768px)').matches) return;
+  const H=window.innerHeight;
+  const els=[...app.querySelectorAll(sel)].filter(e=>{ const r=e.getBoundingClientRect(); return r.height && r.top<H && r.bottom>0; }).slice(0,16);
+  if(!els.length) return;
+  const a=MOTION.animate(els, {opacity:[0,1], y:[16,0]}, {duration:.5, delay:MOTION.stagger(.035, {startDelay:.05}), ease:[.22,1,.36,1]});
+  // les styles posés par l'animation sont retirés à la fin : la feuille de style reprend la main (cartes « Bientôt » estompées, survols)
+  const net=()=>setTimeout(()=>els.forEach(e=>{ e.style.removeProperty('transform'); e.style.removeProperty('opacity'); }), 40);
+  a && a.finished ? a.finished.then(net, net) : net();
+}
 function placerIndic(i, ia, sec){
   const el=$('.indic'); if(!el) return;
   placerIndic.i = i;
@@ -1093,7 +1322,8 @@ function placerIndic(i, ia, sec){
   placerIndic.fait = true;
 }
 // largeur de l'écran qui change, barre affichée après coup : la pastille se replace sans animation
-if(window.ResizeObserver) new ResizeObserver(()=>{ if(placerIndic.i>=0) placerIndic(placerIndic.i, vue==='ia', true); }).observe(document.querySelector('.onglets .in'));
+if(window.ResizeObserver) new ResizeObserver(()=>{ if(placerIndic.i>=0) placerIndic(placerIndic.i, vue==='ia', true); placerPill(false); }).observe(document.querySelector('.onglets .in'));
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>placerPill(false));
 
 /* ---------------------------------------------------------
    Accueil
@@ -1110,6 +1340,7 @@ function vAccueil(){
   app.innerHTML = `<div class="vue v-accueil">
     <header class="top"><div class="logo">${logo}Drill</div></header>
     <div class="acc-tete"><section class="accroche">
+      <p class="acc-date">${new Date().toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'}).replace(/^./, c=>c.toUpperCase())}</p>
       <h1>${salut}. On prépare quel patient ?</h1>
       <p class="sous" style="margin-top:8px">Ordonnance, compte rendu et codes CCAM, en quelques touches.</p>
     </section>
@@ -1152,8 +1383,9 @@ function vAccueil(){
     <p class="demo">Outil d'aide à la décision fondé sur la HAS, la SFCO, l'ANSM et la CCAM officielle. Il ne remplace pas ton jugement clinique ni l'avis de ton senior.</p>
   </div>`;
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>aller(b.dataset.go));
-  $('#goFav').onclick=()=>{ aller('prescri'); vFavoris(); };
-  $('#goCRTypes').onclick=()=>ouvrirCRTypes();
+  const LARGE = () => matchMedia('(min-width:768px)').matches;
+  $('#goFav').onclick=()=>{ if(LARGE()){ MOD.onglet='ordo'; aller('modeles'); } else { aller('prescri'); vFavoris(); } };
+  $('#goCRTypes').onclick=()=>{ if(LARGE()){ MOD.onglet='cr'; aller('modeles'); } else ouvrirCRTypes(); };
   $('#goGuide').onclick=()=>ouvrirGuide();
 }
 
@@ -1249,7 +1481,32 @@ function majBlocs(){
   });
 }
 /* Bouton Continuer : désactivé, ou orange s'il ne manque que des précisions */
+/* Grand écran : ce qui est déjà répondu, à droite du questionnaire ; un clic y ramène */
+const RECAP_T = {motif:'Acte ou affection', extension:'Signes d’extension', gravite:'Signes de gravité', implant:'Pose complexe', profil:'Patient', allergies:'Allergies', atcd:'Antécédents', ttt:'Traitements'};
+function recapHTML(){
+  const L = etapes(), r = P.rep;
+  // on peut revenir en arrière, ou avancer tant que les questions sautées sont déjà répondues
+  let max = P.i; while(max < L.length-1 && etapeValide(L[max])) max++;
+  const lib = (e, v) => { const tous = e.groupes ? e.groupes.flatMap(g=>g.items) : (e.options||[]); const o = tous.find(x=>x.v===v); return o ? o.t : v; };
+  const lignes = L.map((e,k)=>{
+    let v = r[e.id]; const vals = (Array.isArray(v) ? v : v!=null && v!=='' ? [v] : []);
+    let txt = vals.map(x=>esc(lib(e,x))).join(', ');
+    if(e.id==='profil' && v==='enfant' && (r.age || r.poids)) txt += ` <small>${[r.age?esc(r.age)+' ans':'', r.poids?esc(r.poids)+' kg':''].filter(Boolean).join(', ')}</small>`;
+    if(e.id==='profil' && v==='enceinte' && r.terme) txt += ` <small>${r.terme==='apres'?'6e mois ou plus':'avant le 6e mois'}</small>`;
+    const ici = k===P.i, fait = !!vals.length;
+    return `<button class="recap-l${ici?' ici':''}${fait?' fait':''}" data-recap="${k}" ${k>max ? 'disabled' : ''}><span class="recap-n">${fait && !ici ? ICO_COCHE : k+1}</span><span><b>${RECAP_T[e.id]||esc(e.titre)}</b><span class="recap-v">${txt || (ici ? 'En cours…' : 'À venir')}</span></span></button>`;
+  }).join('');
+  return `<p class="q-lat-t">Ton patient</p><div class="recap">${lignes}</div><p class="q-lat-pied">La conduite à tenir et l’ordonnance s’affichent à la fin.</p>`;
+}
+function majRecap(){
+  const z = app.querySelector('.q-lat'); if(!z) return;
+  z.innerHTML = recapHTML(); brancherRecap();
+}
+function brancherRecap(){
+  app.querySelectorAll('[data-recap]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.recap; if(k===P.i) return; clearTimeout(vPrescri.t); P.sens = k<P.i ? -1 : 1; P.i=k; vPrescri(); window.scrollTo(0,0); });
+}
 function majSuiv(e){
+  majRecap();
   const b = $('#suiv'); if(!b) return;
   const ok = etapeValide(e);
   const manque = !ok && (e.id==='atcd' || e.id==='ttt') && (P.rep[e.id]||[]).length>0;
@@ -1308,14 +1565,14 @@ function vPrescri(){
     </header>
     ${progression}
     <p class="etape-n">Question ${P.i+1} sur ${L.length}</p>
-    <section class="question">
+    <div class="q-cols"><section class="question">
       ${P.i===0?bandeauFavoris():''}
       <h2>${e.titre}</h2><p class="sous">${e.aide}</p>
       ${e.id==='ttt'?`<button class="lien-scan" id="versScan">${ICO_SCAN}Scanner l’ordonnance du patient</button>`:''}
       ${avecRecherche?`<div class="recherche q-rech">${ICO.loupe}<input id="filtreQ" type="search" placeholder="${e.id==='motif'?'Rechercher un acte ou une affection':e.id==='allergies'?'Rechercher une allergie':e.id==='atcd'?'Pathologie, chirurgie (ex. Crohn, stent)':'Médicament ou classe (ex. Eliquis, metformine)'}" value="${esc(P.filtre[e.id]||'')}" autocomplete="off"></div>`:''}
       <div class="choix">${corps}</div>
       <div class="choix" style="margin-top:6px">${extra}</div>
-    </section>
+    </section>${GRAND() ? `<aside class="q-lat" aria-label="Récapitulatif du patient">${recapHTML()}</aside>` : ''}</div>
   </div>
   <div class="barre-action"><div class="in"><button class="btn" id="suiv" data-label="${P.i===L.length-1?'Voir la conduite à tenir':'Continuer'}">${P.i===L.length-1?'Voir la conduite à tenir':'Continuer'}</button></div></div>`;
   majSuiv(e);
@@ -1428,21 +1685,16 @@ function vOrdo(){
             <span class="pos" style="display:block">${l.pos} · ${l.qsp}</span>
             <a class="vidal" href="#" data-mx="${esc(l.med)}">Fiche Médicodex</a></span>
         </button>`;
-  const G = GRAND(), [colG, colD, colF] = G ? ['<div class="cols2"><div class="col">', '</div><div class="col">', '</div></div>'] : ['', '', ''];
-  app.innerHTML = `<div class="vue v-ordo">
-    <header class="top"><button class="retour" id="prec">${ICO.retour}Retour</button><button class="retour" id="raz" style="padding-left:12px">Nouveau patient</button></header>
-    ${progressionHTML(etapes().length, etapes().length)}
-    <section class="question fin" style="padding-bottom:120px">
-      ${P.retourCR?`<div class="cr-retour"><span>${ICO_CR}<b>Ordonnance pour ton compte rendu</b>Vérifie-la, puis ajoute-la au compte rendu en cours.</span><button class="btn" id="versCR2">Ajouter au compte rendu</button></div>`:''}
-      ${colG}${cadreHTML('Conduite à tenir', `
+  const G = GRAND();
+  const secConduite = cadreHTML('Conduite à tenir', `
         <div class="verdict ${O.atb?'oui':'non'}"><b>${O.atb?'Antibiotique : oui':'Antibiotique : non'}</b>${O.pourquoi.map(x=>`<p>${x}</p>`).join('')}</div>
         ${alertesGroupees([
           ...(O.hospit?[{n:'forte', html:'<b>Prise en charge hospitalière</b>Adresser le patient aux urgences ou en chirurgie maxillo-faciale.'}]:[]),
           ...O.alertes.filter(x=>x.n!=='info').map(x=>({n:x.n, html:`<b>${x.t}</b>${x.d}`})),
           ...O.gestes.map(g=>({n:'info', geste:true, html:g})),
           ...O.alertes.filter(x=>x.n==='info').map(x=>({n:'info', html:`<b>${x.t}</b>${x.d}`})),
-        ], {info: O.gestes.length?'Au fauteuil et bon à savoir':'Bon à savoir'})}`, esc(M.t||''))}${colD}
-      ${cadreHTML('Ordonnance proposée', `
+        ], {info: O.gestes.length?'Au fauteuil et bon à savoir':'Bon à savoir'})}`, esc(M.t||''));
+  const secOrdo = cadreHTML('Ordonnance proposée', `
         <p class="sous">${toutes.length?'Touche une ligne pour la retirer ou la remettre.':'Aucun médicament recommandé pour cette situation.'}</p>
         <div class="lignes">${toutes.map(carteLigne).join('')}</div>
         <div class="ajout-med-zone">
@@ -1450,15 +1702,21 @@ function vOrdo(){
           <div class="recherche" style="margin:0">${ICO.loupe}<input id="ajoutRech" type="search" placeholder="Ex. néfopam, Acupan…" autocomplete="off" autocorrect="off" spellcheck="false"></div>
           <div id="sugg" class="sugg-liste" role="listbox"></div>
           <div id="ajoutForm"></div>
-        </div>`)}
-      ${cadreHTML(toutes.length?'À recopier sur l’ordonnance':'Ordonnances types', `
+        </div>`);
+  const secRecopier = cadreHTML(toutes.length?'À recopier sur l’ordonnance':'Ordonnances types', `
         ${toutes.length?`<p class="sous">Dans l’ordre : traitement de la cause, puis douleur, puis soins locaux.</p>
         <div class="ordo-texte" id="ordoTexte"></div>`:''}
         <div class="fav-actions">
           <button class="btn sec cr-depuis" id="versCR">${ICO_CR}${P.retourCR?'Ajouter l’ordonnance au compte rendu':'Rédiger le compte rendu de l’acte'}</button>
           ${toutes.length?`<button class="btn sec" id="favSave">${ICO_ETOILE} Enregistrer comme ordonnance type</button>`:''}
           ${lireFavoris().length?`<button class="btn sec" id="favIns">Insérer une ordonnance type</button><div id="favInsListe" class="sugg-liste"></div>`:`${toutes.length?'':'<p class="sous">Aucune ordonnance type enregistrée.</p>'}`}
-        </div>`)}${colF}
+        </div>`);
+  app.innerHTML = `<div class="vue v-ordo">
+    <header class="top"><button class="retour" id="prec">${ICO.retour}Retour</button><button class="retour" id="raz" style="padding-left:12px">Nouveau patient</button></header>
+    ${progressionHTML(etapes().length, etapes().length)}
+    <section class="question fin" style="padding-bottom:120px">
+      ${P.retourCR?`<div class="cr-retour"><span>${ICO_CR}<b>Ordonnance pour ton compte rendu</b>Vérifie-la, puis ajoute-la au compte rendu en cours.</span><button class="btn" id="versCR2">Ajouter au compte rendu</button></div>`:''}
+      ${G ? `<div class="cols2"><div class="col">${secConduite}${secRecopier}</div><div class="col">${secOrdo}</div></div>` : secConduite + secOrdo + secRecopier}
       <p class="demo">Sources : HAS 2026 (antibiotiques en pratique bucco-dentaire), HAS 2024 (endocardite), SFCO 2015 (antithrombotiques), ANSM, RCP. Interactions avec le traitement du patient et médicaments ajoutés : thésaurus ANSM des interactions, base publique des médicaments (ANSM) et RCP. Outil d'aide à la décision : il ne remplace pas ton jugement clinique ni l'avis de ton senior.</p>
       <button class="lien-scan" data-has style="margin-top:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7.5h7M9 11h5"/></svg>Consulter les recommandations HAS</button>
     </section>
@@ -1579,6 +1837,74 @@ function vFavDetail(id){
   window.scrollTo(0,0);
 }
 
+/* ---------------------------------------------------------
+   Mes modèles (onglet étoile, ordinateur et iPad) :
+   ordonnances types et comptes rendus types, avec aperçu et copie
+--------------------------------------------------------- */
+const MOD = {onglet:'ordo', sel:{ordo:null, cr:null}};
+function avecCRType(f, fn){   // texte d'un compte rendu type, sans toucher au compte rendu en cours
+  const garde = CRS;
+  try{ CRS = {...nouveauCR(), ...JSON.parse(JSON.stringify(f.data)), favId:f.id, fini:true}; CRS.i = crEtapes().length; return fn(); }
+  catch(e){ return ''; }
+  finally{ CRS = garde; }
+}
+function vModeles(){
+  const ordo = MOD.onglet==='ordo', favs = lireFavoris(), crs = lireCRTypes(), L = ordo ? favs : crs;
+  if(!L.some(x=>x.id===MOD.sel[MOD.onglet])) MOD.sel[MOD.onglet] = L[0] ? L[0].id : null;
+  const f = L.find(x=>x.id===MOD.sel[MOD.onglet]);
+  const etoile = ICO_ETOILE.replace('width="18" height="18"','');
+  const item = x => `<button class="mod-item" data-mod="${x.id}" aria-pressed="${!!f && x.id===f.id}"><span class="mod-ico">${ordo ? G_ICO.prescri : ICO_CR}</span><span class="mod-txt"><b>${esc(x.nom)}</b><small>${ordo ? `${x.lignes.length} médicament${x.lignes.length>1?'s':''} · ${esc(x.lignes.map(l=>l.titre.split(/[ ,]/)[0]).join(', '))}` : esc(crResumeType(x))}</small></span><span class="fl">${ICO.fleche}</span></button>`;
+  const vide = ordo
+    ? `<div class="vide"><p><b>Aucune ordonnance type.</b></p><p class="sous">Crée-la ici, ou enregistre une ordonnance proposée par Prescri’Dent avec le bouton ${ICO_ETOILE}.</p></div>`
+    : `<div class="vide"><p><b>Aucun compte rendu type.</b></p><p class="sous">Termine un compte rendu, puis touche « ${ICO_ETOILE} Enregistrer comme compte rendu type ».</p></div>`;
+  const detail = !f ? `<div class="mod-det mod-det-vide"><span class="mod-det-ico">${etoile}</span><p><b>${ordo?'Tes ordonnances habituelles':'Tes comptes rendus habituels'}</b></p><p class="sous">${ordo?'Enregistre-les une fois, copie-les en un clic.':'Enregistre-les une fois : la prochaine fois, change juste la dent.'}</p></div>`
+    : ordo ? `<div class="mod-det">
+        <p class="has-sur">${etoile} Ordonnance type</p><h2>${esc(f.nom)}</h2>
+        <p class="sous" style="margin-top:2px">${f.intitule?'Le nom apparaît en intitulé de l’ordonnance.':'Sans intitulé.'}</p>
+        <div class="ordo-texte" id="modTexte">${htmlFavori(f)}</div>
+        <div class="mod-actions"><button class="btn" id="modCopier">Copier l’ordonnance</button><button class="btn sec" id="modModif">Modifier</button><button class="vidal retirer" id="modSuppr">Supprimer</button></div>
+        <div class="alerte moy">${ICO.info}<span><b>Aucune vérification automatique ici</b>Pense aux allergies, aux traitements et au terrain du patient. Pour qu’ils soient vérifiés, insère-la à la fin du questionnaire Prescri’Dent.</span></div>
+      </div>`
+    : `<div class="mod-det">
+        <p class="has-sur">${etoile} Compte rendu type</p><h2>${esc(f.nom)}</h2>
+        <p class="sous" style="margin-top:2px">${esc(crResumeType(f))}</p>
+        <div class="cr-texte" id="modTexte">${avecCRType(f, crHTML)}</div>
+        <div class="mod-actions"><button class="btn" id="modCopier">Copier le compte rendu</button><button class="btn sec" id="modAdapter">Adapter (dent, anesthésie…)</button><button class="vidal retirer" id="modSuppr">Supprimer</button></div>
+      </div>`;
+  app.innerHTML = `<div class="vue v-modeles">
+    <header class="top"><div class="logo">${logo}Mes modèles</div></header>
+    <section class="accroche mod-tete"><h1>Prêts à copier.</h1><p class="sous" style="margin-top:6px">Tes ordonnances et comptes rendus habituels. Ils restent sur cet appareil.</p></section>
+    <div class="seg mod-seg" role="tablist">
+      <button data-onglet="ordo" aria-pressed="${ordo}">Ordonnances types<span class="mod-n">${favs.length}</span></button>
+      <button data-onglet="cr" aria-pressed="${!ordo}">Comptes rendus types<span class="mod-n">${crs.length}</span></button>
+    </div>
+    <div class="mod-grille ${ordo?'':'mod-cr'}">
+      <div class="mod-liste">${L.map(item).join('') || vide}
+        <button class="mod-nouveau" id="modNouveau">＋ ${ordo?'Nouvelle ordonnance type':'Nouveau compte rendu'}</button></div>
+      ${detail}
+    </div>
+    <div style="height:40px"></div>
+  </div>`;
+  app.querySelectorAll('[data-onglet]').forEach(b=>b.onclick=()=>{ if(MOD.onglet===b.dataset.onglet) return; MOD.onglet=b.dataset.onglet; vModeles(); entreeCartes('.mod-item, .mod-det, .mod-nouveau'); });
+  app.querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>{
+    MOD.sel[MOD.onglet]=b.dataset.mod; vModeles();
+    const d=app.querySelector('.mod-det'); if(d) anime(d, {opacity:[.4,1], x:[10,0]}, {duration:.28, ease:[.22,1,.36,1]});
+  });
+  $('#modNouveau').onclick=()=>{ if(ordo) vFavEdit(null); else { CRS=nouveauCR(); aller('cr'); } };
+  const cp=$('#modCopier'); if(cp) cp.onclick=()=>{
+    const t = ordo ? texteFavori(f) : avecCRType(f, crTexte);
+    copierTexte(t).then(ok=>{ toast(ok ? (ordo?'Ordonnance copiée':'Compte rendu copié') : 'Sélectionne le texte et copie-le'); if(ok){ cp.textContent='Copié ✓'; anime(cp, {scale:[.95,1.03,1]}, {duration:.35}); setTimeout(()=>{ if(cp.isConnected) cp.textContent = ordo?'Copier l’ordonnance':'Copier le compte rendu'; }, 1800); } });
+  };
+  const md=$('#modModif'); if(md) md.onclick=()=>vFavEdit(f.id);
+  const ad=$('#modAdapter'); if(ad) ad.onclick=()=>{ aller('cr'); crOuvrirType(f.id); };
+  const su=$('#modSuppr'); if(su) su.onclick=()=>{
+    if(!su.dataset.ok){ su.dataset.ok='1'; su.textContent='Cliquer encore pour supprimer'; setTimeout(()=>{ if(su.isConnected){ delete su.dataset.ok; su.textContent='Supprimer'; } },3500); return; }
+    if(ordo) ecrireFavoris(lireFavoris().filter(x=>x.id!==f.id));
+    else { ecrireCRTypes(lireCRTypes().filter(x=>x.id!==f.id)); if(CRS.favId===f.id) CRS.favId=null; }
+    toast(`« ${f.nom} » supprimé`); MOD.sel[MOD.onglet]=null; vModeles();
+  };
+}
+
 /* Éditeur */
 let FE=null;
 function vFavEdit(id, prerempli){
@@ -1623,7 +1949,7 @@ function rendreFavEdit(){
   <div class="barre-action"><div class="in"><button class="btn" id="feOk">Enregistrer</button></div></div>`;
   const apercu=()=>{ $('#feApercu').innerHTML=htmlFavori(FE); $('#feOk').disabled=!(FE.nom.trim() && FE.lignes.some(l=>l.titre.trim())); };
   apercu();
-  $('#ret').onclick=()=>{ FE=null; vFavoris(); };
+  $('#ret').onclick=()=>{ FE=null; vue==='modeles' ? vModeles() : vFavoris(); };
   $('#feNom').oninput=e=>{ FE.nom=e.target.value; apercu(); };
   $('#feInt').onchange=e=>{ FE.intitule=e.target.checked; apercu(); };
   app.querySelectorAll('.fe-titre').forEach(x=>x.oninput=()=>{ FE.lignes[+x.dataset.i].titre=x.value; apercu(); });
@@ -1656,7 +1982,7 @@ function rendreFavEdit(){
     const L=lireFavoris();
     if(propre.id){ const i=L.findIndex(x=>x.id===propre.id); if(i>=0) L[i]=propre; else L.push(propre); }
     else { propre.id='f'+Date.now(); L.push(propre); }
-    if(ecrireFavoris(L)){ toast('Ordonnance type enregistrée'); FE=null; vFavDetail(propre.id); }
+    if(ecrireFavoris(L)){ toast('Ordonnance type enregistrée'); FE=null; if(vue==='modeles'){ MOD.onglet='ordo'; MOD.sel.ordo=propre.id; vModeles(); } else vFavDetail(propre.id); }
   };
 }
 
@@ -3003,7 +3329,7 @@ const DIAPOS = [
 ];
 const DENT_D = (ICO.dent.match(/d="([^"]+)"/)||[])[1] || '';
 
-const TEXTE_DIAPO = '.in > h2, .in > .chapo, .etapes li, .guide-note, .essayer';
+const TEXTE_DIAPO = '.diapo-txt > .diapo-num, .diapo-txt > h2, .diapo-txt > .chapo, .etapes li, .guide-note, .essayer';
 let guide = null;
 function ouvrirGuide(){
   if(guide) return;
@@ -3013,14 +3339,15 @@ function ouvrirGuide(){
   g.setAttribute('role','dialog'); g.setAttribute('aria-modal','true'); g.setAttribute('aria-label','Guide de Drill');
   g.innerHTML = `<div class="guide-haut"><div class="guide-prog" aria-hidden="true">${DIAPOS.map(()=>'<i><b></b></i>').join('')}</div><button class="guide-passer" id="gPasser">Passer</button></div>
     <div class="guide-piste" id="gPiste">${DIAPOS.map((d,i)=>`<section class="diapo ${d.classe||''}" aria-label="${i+1} sur ${DIAPOS.length} : ${d.court}"><div class="in">
-      <div class="decor ${d.decor}" aria-hidden="true">${d.scene()}</div>
-      <h2>${d.titre}</h2><p class="chapo">${d.chapo}</p>
+      <div class="decor ${d.decor}" aria-hidden="true"><div class="decor-sc">${d.scene()}</div></div>
+      <div class="diapo-txt"><p class="diapo-num">${i+1} / ${DIAPOS.length}</p><h2>${d.titre}</h2><p class="chapo">${d.chapo}</p>
       ${d.etapes?`<ol class="etapes">${d.etapes.map((e,k)=>`<li><b>${k+1}</b><span>${e}</span></li>`).join('')}</ol>`:''}
       ${d.note?`<p class="guide-note">${ICO_BOUCLIER}<span>${d.note}</span></p>`:''}
       ${d.cta?`<button class="essayer" data-essai="${i}">${d.cta}${ICO.fleche}</button>`:''}
-    </div></section>`).join('')}</div>
+    </div></div></section>`).join('')}</div>
     <div class="guide-bas"><button class="guide-prec" id="gPrec" aria-label="Écran précédent">${ICO.retour}</button>
       <div class="guide-points">${DIAPOS.map((d,i)=>`<button data-pt="${i}" aria-label="Aller à l’écran ${i+1} : ${d.court}"><i></i></button>`).join('')}</div>
+      <span class="guide-clavier" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> pour naviguer · <kbd>Échap</kbd> pour fermer</span>
       <button class="guide-suiv" id="gSuiv">Suivant${ICO.fleche}</button></div>
     <p id="gAnnonce" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>`;
   document.body.appendChild(g);
