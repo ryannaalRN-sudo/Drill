@@ -1,0 +1,68 @@
+name: Mise à jour des tarifs CCAM
+
+# Le site ameli refuse les téléchargements automatiques : on dépose le fichier officiel
+# de la CCAM (Excel, CSV ou .zip tel que téléchargé) dans donnees/ccam/ depuis GitHub.
+# Ce workflow met alors à jour les tarifs, lance les tests, publie et range le fichier.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'donnees/ccam/**'
+      - '!donnees/ccam/LISEZMOI.md'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version CCAM (ex. V85), sinon lue dans le nom du fichier'
+        required: false
+      date:
+        description: "Date d'application (ex. 01/01/2027), sinon aujourd'hui"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: maj-donnees
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl xlrd
+      - name: Mettre à jour les tarifs
+        id: maj
+        env:
+          VERSION: ${{ inputs.version }}
+          DATE_APPLI: ${{ inputs.date }}
+        run: |
+          f=$(ls -t donnees/ccam/* | grep -v LISEZMOI.md | head -1)
+          if [ -z "$f" ]; then echo "Aucun fichier dans donnees/ccam/"; exit 1; fi
+          echo "fichier=$f" >> "$GITHUB_OUTPUT"
+          python3 outils/maj_ccam.py "$f" ${VERSION:+--version "$VERSION"} ${DATE_APPLI:+--date "$DATE_APPLI"} | tee bilan.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+      - name: Publier
+        env:
+          FICHIER: ${{ steps.maj.outputs.fichier }}
+        run: |
+          git config user.name "drill-maj-auto"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find donnees/ccam -type f ! -name LISEZMOI.md -exec git rm -q -- {} +
+          git add ccam-dentaire.json index.html
+          git commit -m "Codage express : tarifs CCAM mis à jour ($(grep -o "CCAM_VERSION = '[^']*'" index.html | cut -d\' -f2))" -m "$(head -c 3000 bilan.txt)"
+          git push origin HEAD:main

@@ -622,6 +622,18 @@ body[data-vue="cr"] .chip-pres[aria-pressed="true"],body[data-vue="cr"] .lien-sc
 .mx-carte small{display:block;color:var(--encre-2);font-size:.84rem;margin-top:2px}
 .mx-carte svg{flex:none;width:18px;height:18px;color:var(--encre-2)}
 .mx-sugg{display:flex;flex-wrap:wrap;gap:8px}
+.mx-sugg-cartes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mx-sugg-c{justify-content:flex-start;align-items:center;gap:10px;padding:11px 11px;margin:0;height:100%}
+.mx-sugg-c > span:last-child{min-width:0}
+.mx-sugg-c b{font-size:.9rem;line-height:1.2}
+.mx-sugg-c small{font-size:.72rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mx-pastille{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--lagon-pale);color:var(--lagon)}
+.mx-carte .mx-pastille svg{width:17px;height:17px;color:var(--lagon)}
+.mx-astuce{margin-top:14px;padding:14px 16px;border-radius:var(--r-l);background:rgba(255,255,255,.8);border:1.5px solid var(--trait)}
+.mx-astuce-t{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;margin:0 0 6px}
+.mx-astuce-i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--lagon-pale);color:var(--lagon);font:800 .72rem/1 var(--display);font-style:italic}
+.mx-astuce ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.86rem;color:var(--encre-2)}
+.mx-astuce-src{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--trait);font-size:.74rem;color:var(--encre-2)}
 .mx-tete{padding:8px 0 4px}
 .mx-tete h2{font-size:1.7rem}
 .mx-compte{font-size:.86rem;margin-top:2px}
@@ -1008,28 +1020,40 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
   .guide-points button:hover i{background:#BFD3D6}
 }
 
-/* ---------- Mes modèles, pastille de navigation, décor (ordinateur et iPad) ---------- */
-.nav-mod,.nav-pill,.fond-deco,.acc-date{display:none}
+/* ---------- Décor de fond (toutes tailles), Mes modèles et pastille de navigation (ordinateur et iPad) ---------- */
+.nav-mod,.nav-pill{display:none}
 @property --fond-a{syntax:'<color>';inherits:true;initial-value:rgba(43,208,176,.18)}
 @property --fond-b{syntax:'<color>';inherits:true;initial-value:rgba(28,111,216,.08)}
+html{background:var(--email)}
+body{background:transparent;--fond-a:rgba(43,208,176,.2);--fond-b:rgba(28,111,216,.09);transition:--fond-a .9s ease,--fond-b .9s ease}
+body[data-vue="cr"]{--fond-a:rgba(28,111,216,.18);--fond-b:rgba(43,208,176,.1)}
+body[data-vue="ia"]{--fond-a:rgba(91,79,217,.17);--fond-b:rgba(43,208,176,.08)}
+body[data-vue="modeles"]{--fond-a:rgba(232,160,40,.18);--fond-b:rgba(43,208,176,.08)}
+body[data-vue="medoc"],body[data-vue="scan"]{--fond-a:rgba(43,208,176,.17);--fond-b:rgba(91,79,217,.07)}
+body[data-vue="code"]{--fond-a:rgba(43,208,176,.15);--fond-b:rgba(232,160,40,.07)}
+.fond-deco{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.fond-deco::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(15,42,51,.07) 1px,transparent 1.6px) 0 0/22px 22px;-webkit-mask-image:radial-gradient(85% 40% at 100% 0%,#000 0%,transparent 75%);mask-image:radial-gradient(85% 40% at 100% 0%,#000 0%,transparent 75%)}
+.fond-deco i{position:absolute;border-radius:50%}
+.fond-deco .b1{right:-48vw;top:-18vh;width:125vw;height:58vh;background:radial-gradient(closest-side,var(--fond-a),transparent);animation:flotte1 26s ease-in-out infinite alternate}
+.fond-deco .b2{left:-55vw;bottom:-6vh;width:115vw;height:50vh;background:radial-gradient(closest-side,var(--fond-b),transparent);animation:flotte2 32s ease-in-out infinite alternate}
+.fond-deco .b3{display:none}
+.fond-deco .dent-fond{position:absolute;right:-78px;bottom:96px;width:290px;height:auto;color:rgba(14,147,132,.065);transform:rotate(-14deg)}
+body[data-vue="cr"] .fond-deco .dent-fond{color:rgba(28,111,216,.065)}
+body[data-vue="ia"] .fond-deco .dent-fond{color:rgba(91,79,217,.065)}
+@keyframes flotte1{to{transform:translate(-5vw,6vh) scale(1.06)}}
+@keyframes flotte2{to{transform:translate(6vw,-5vh) scale(1.08)}}
+/* accueil : la date au-dessus du bonjour */
+.acc-date{margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:.86rem;color:var(--lagon)}
 @media (min-width:768px){
-  html{background:var(--email)}
-  body{background:transparent;--fond-a:rgba(43,208,176,.18);--fond-b:rgba(28,111,216,.08);transition:--fond-a .9s ease,--fond-b .9s ease}
-  body[data-vue="cr"]{--fond-a:rgba(28,111,216,.17);--fond-b:rgba(43,208,176,.09)}
-  body[data-vue="ia"]{--fond-a:rgba(91,79,217,.16);--fond-b:rgba(43,208,176,.07)}
-  body[data-vue="modeles"]{--fond-a:rgba(232,160,40,.17);--fond-b:rgba(43,208,176,.08)}
-  body[data-vue="medoc"],body[data-vue="scan"]{--fond-a:rgba(43,208,176,.16);--fond-b:rgba(91,79,217,.06)}
-  .fond-deco{display:block;position:fixed;top:0;bottom:0;left:var(--nav-w);right:0;z-index:-1;overflow:hidden;pointer-events:none}
-  .fond-deco::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(15,42,51,.075) 1px,transparent 1.6px) 0 0/26px 26px;-webkit-mask-image:radial-gradient(70% 60% at 100% 0%,#000 0%,transparent 75%);mask-image:radial-gradient(70% 60% at 100% 0%,#000 0%,transparent 75%)}
-  .fond-deco i{position:absolute;border-radius:50%}
-  .fond-deco .b1{right:-14vw;top:-26vh;width:62vw;height:72vh;background:radial-gradient(closest-side,var(--fond-a),transparent);animation:flotte1 26s ease-in-out infinite alternate}
-  .fond-deco .b2{left:-16vw;bottom:-34vh;width:56vw;height:68vh;background:radial-gradient(closest-side,var(--fond-b),transparent);animation:flotte2 32s ease-in-out infinite alternate}
-  .fond-deco .b3{right:8vw;bottom:-20vh;width:30vw;height:40vh;background:radial-gradient(closest-side,rgba(255,255,255,.7),transparent)}
-  .fond-deco .dent-fond{position:absolute;right:-60px;bottom:-90px;width:440px;height:auto;color:rgba(14,147,132,.07);transform:rotate(-14deg)}
+  .fond-deco{left:var(--nav-w)}
+  .fond-deco::before{background-size:26px 26px;-webkit-mask-image:radial-gradient(70% 60% at 100% 0%,#000 0%,transparent 75%);mask-image:radial-gradient(70% 60% at 100% 0%,#000 0%,transparent 75%)}
+  .fond-deco .b1{right:-14vw;top:-26vh;width:62vw;height:72vh}
+  .fond-deco .b2{left:-16vw;bottom:-34vh;width:56vw;height:68vh}
+  .fond-deco .b3{display:block;right:8vw;bottom:-20vh;width:30vw;height:40vh;background:radial-gradient(closest-side,rgba(255,255,255,.7),transparent)}
+  .fond-deco .dent-fond{right:-60px;bottom:-90px;width:440px;color:rgba(14,147,132,.07)}
   body[data-vue="cr"] .fond-deco .dent-fond{color:rgba(28,111,216,.07)}
   body[data-vue="ia"] .fond-deco .dent-fond{color:rgba(91,79,217,.07)}
-  @keyframes flotte1{to{transform:translate(-5vw,6vh) scale(1.06)}}
-  @keyframes flotte2{to{transform:translate(6vw,-5vh) scale(1.08)}}
+  .acc-date{margin-bottom:6px;font-size:.92rem}
   /* barre latérale */
   .onglets{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(250,252,252,.94))}
   .nav-mod{display:grid}
@@ -1040,8 +1064,6 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
   body .onglets .onglet[aria-current="page"]{background:transparent}
   .onglet.nav-mod[aria-current="page"]{color:#9A5B06}
   .nav-logo img{transition:transform .3s cubic-bezier(.3,1.4,.5,1),box-shadow .3s}
-  /* accueil : la date au-dessus du bonjour */
-  .acc-date{display:block;margin-bottom:6px;font-family:var(--display);font-weight:700;font-size:.92rem;color:var(--lagon)}
   /* Mes modèles */
   .v-modeles{--vue-w:1120px}
   .mod-tete{padding-bottom:14px}
@@ -1134,19 +1156,72 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
   .v-mx-home:has(#mxScanZone[hidden]) .mx-res:has(> .mx-carte){grid-template-columns:repeat(3,minmax(0,1fr))}
   .v-mx-home .mx-res .mx-carte{margin:0;height:100%}
   .v-mx-home #mxScanZone .outil{grid-template-columns:52px 1fr auto}
-  .mx-sugg-cartes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .mx-sugg-c{justify-content:flex-start;gap:12px;padding:12px 14px}
+  .mx-sugg-cartes{gap:10px}
+  .mx-sugg-c{gap:12px;padding:12px 14px}
   .mx-sugg-c b{font-size:.98rem}
-  .mx-pastille{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--lagon-pale);color:var(--lagon)}
-  .mx-carte .mx-pastille svg{width:19px;height:19px;color:var(--lagon)}
-  .mx-astuce{margin-top:14px;padding:16px 18px;border-radius:var(--r-l);background:rgba(255,255,255,.8);border:1.5px solid var(--trait)}
-  .mx-astuce-t{font-family:var(--display);font-weight:800;margin:0 0 6px}
-  .mx-astuce ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.88rem;color:var(--encre-2)}
-  .mx-astuce-src{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--trait);font-size:.76rem;color:var(--encre-2)}
+  .mx-sugg-c small{font-size:.84rem}
+  .mx-pastille{width:38px;height:38px;border-radius:12px}
+  .mx-carte .mx-pastille svg{width:19px;height:19px}
+  .mx-astuce{padding:16px 18px}
   /* fiche : les posologies restent visibles pendant la lecture du RCP */
   .mx-cols > .col:first-child{position:sticky;top:20px;max-height:calc(100dvh - 40px);overflow:auto;padding:0 6px 8px 0;margin-right:-6px;scrollbar-width:thin}
   .v-mx-fiche .mx-tete{padding-bottom:6px}
 }
+/* Téléphone : retour au toucher sur les cartes */
+@media (hover:none){
+  .mx-carte,.fav-carte,.mod-item,.rubrique .ligne,.mx-astuce{transition:transform .15s cubic-bezier(.3,1.3,.5,1),background-color .15s,border-color .15s}
+  .mx-carte:active,.fav-carte:active,.mod-item:active{transform:scale(.97);border-color:#BFD3D6}
+  .outil .ico,.tuile .ico,.mx-pastille{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+  .outil:active .ico,.tuile:active .ico,.mx-carte:active .mx-pastille{transform:scale(.9) rotate(-4deg)}
+}
+/* Dictée du compte rendu */
+.dic-entree{margin:14px 0 4px;background:linear-gradient(135deg,#fff 30%,var(--cr-pale));border-color:#CFE0F7}
+.dic-entree .ico{background:var(--cr);color:#fff;box-shadow:0 8px 18px -8px rgba(28,111,216,.7)}
+.dic-entree h3{color:var(--cr)}
+body.dic-ouverte{overflow:hidden}
+.dictee{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.dic-voile{position:absolute;inset:0;background:rgba(15,42,51,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.dic-feuille{position:relative;width:100%;max-width:640px;max-height:94dvh;overflow:auto;background:var(--carte);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(15,42,51,.2)}
+.dic-tete{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dic-titre{display:flex;align-items:center;gap:8px;margin:0;font-family:var(--display);font-weight:800;font-size:1.18rem;color:var(--cr)}
+.dic-titre svg{width:22px;height:22px}
+.dic-x{flex:none;width:36px;height:36px;border-radius:50%;background:var(--email);color:var(--encre-2);font-size:1.5rem;line-height:1}
+.dic-aide{margin:6px 0 0;font-size:.9rem;color:var(--encre-2)}
+.dic-micro-zone{display:grid;justify-items:center;gap:10px;margin:20px 0 6px}
+.dic-micro{position:relative;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:var(--cr);color:#fff;box-shadow:0 12px 26px -8px rgba(28,111,216,.6);transition:transform .2s cubic-bezier(.3,1.5,.5,1),background-color .25s,box-shadow .25s}
+.dic-micro svg{position:relative;z-index:1;width:36px;height:36px}
+.dic-micro:active{transform:scale(.93)}
+.dic-onde{position:absolute;inset:0;border-radius:50%;border:2px solid #E5484D;opacity:0;pointer-events:none}
+.dictee.ecoute .dic-micro{background:#E5484D;box-shadow:0 12px 26px -8px rgba(229,72,77,.6)}
+.dictee.ecoute .dic-onde{animation:dicOnde 1.8s ease-out infinite}
+.dictee.ecoute .dic-onde:nth-child(2){animation-delay:.6s}
+.dictee.ecoute .dic-onde:nth-child(3){animation-delay:1.2s}
+@keyframes dicOnde{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.95);opacity:0}}
+.dic-etat{margin:0;font-size:.86rem;font-weight:700;color:var(--encre-2);text-align:center}
+.dictee.ecoute .dic-etat{color:#C3343A}
+.dic-sans{margin:14px 0 4px;padding:10px 12px;border-radius:12px;background:var(--cr-pale);color:var(--cr);font-weight:600;text-align:left}
+.dic-texte{display:block;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--trait);background:#FBFDFD;color:var(--encre);font:inherit;font-size:1rem;line-height:1.45;resize:vertical;min-height:100px}
+.dic-texte:focus{outline:none;border-color:var(--cr);box-shadow:0 0 0 4px var(--cr-pale)}
+.dic-compris{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dic-compris-t{width:100%;margin:0 0 2px;font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--encre-2)}
+.dic-p{padding:5px 11px;border-radius:999px;font-size:.8rem;font-weight:700;background:var(--email);color:var(--encre)}
+.dic-acte{background:var(--cr-pale);color:var(--cr)}
+.dic-geste{background:var(--lagon-pale);color:var(--lagon)}
+.dic-anesth{background:var(--ia-pale);color:#4B43B8}
+.dic-presc{background:var(--ambre-pale);color:#7A4A05}
+.dic-pied{display:grid;gap:8px;margin-top:16px}
+.dic-pied .btn{width:100%;background:var(--cr)}
+.dic-pied .btn:disabled{opacity:.55}
+.dic-note{margin:0;text-align:center;font-size:.78rem;color:var(--encre-2)}
+@media (min-width:768px){
+  .dictee{align-items:center;padding:24px}
+  .dic-feuille{border-radius:26px;padding:24px 28px;box-shadow:0 30px 80px -20px rgba(15,42,51,.4)}
+}
+@media (prefers-reduced-motion:reduce){.dictee.ecoute .dic-onde{animation:none;opacity:.4;transform:scale(1.3)}}
+/* Hors connexion */
+.reseau{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:calc(12px + env(safe-area-inset-right));z-index:19;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(255,248,235,.92);color:#8A4B00;border:1px solid #F3D9A8;font-weight:700;font-size:.78rem;box-shadow:0 6px 18px -8px rgba(138,75,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none}
+.reseau[hidden]{display:none}
+.reseau svg{width:15px;height:15px}
 </style>
 </head>
 <body>
@@ -1295,14 +1370,14 @@ function placerPill(doux){
   MOTION.animate(pill, cible, vite ? {duration:0} : {type:'spring', visualDuration:.42, bounce:.2});
   placerPill.fait=true;
 }
-/* Grand écran : les cartes d'un nouvel écran arrivent en cascade (seulement celles qu'on voit) */
-const CARTES_ENTREE = '.acc-tete > *, .outil, .tuile, .rubrique, .mx-carte, .mx-tete, .mx-schema, .compteur, .mod-item, .mod-det, .mod-nouveau, .fav-carte, .cr-lat, .acte';
+/* Les cartes d'un nouvel écran arrivent en cascade (seulement celles qu'on voit) */
+const CARTES_ENTREE = '.acc-tete > *, .outil, .tuile, .rubrique, .mx-carte, .mx-tete, .mx-schema, .mx-astuce, .compteur, .mod-item, .mod-det, .mod-nouveau, .fav-carte, .cr-lat, .acte, .accroche, .recherche';
 function entreeCartes(sel){
-  if(!MOTION || sansMouvement.matches || !matchMedia('(min-width:768px)').matches) return;
-  const H=window.innerHeight;
-  const els=[...app.querySelectorAll(sel)].filter(e=>{ const r=e.getBoundingClientRect(); return r.height && r.top<H && r.bottom>0; }).slice(0,16);
+  if(!MOTION || sansMouvement.matches) return;
+  const H=window.innerHeight, petit=!matchMedia('(min-width:768px)').matches;
+  const els=[...app.querySelectorAll(sel)].filter(e=>{ const r=e.getBoundingClientRect(); return r.height && r.top<H && r.bottom>0; }).slice(0, petit ? 12 : 16);
   if(!els.length) return;
-  const a=MOTION.animate(els, {opacity:[0,1], y:[16,0]}, {duration:.5, delay:MOTION.stagger(.035, {startDelay:.05}), ease:[.22,1,.36,1]});
+  const a=MOTION.animate(els, {opacity:[0,1], y:[petit ? 12 : 16,0]}, {duration:petit ? .42 : .5, delay:MOTION.stagger(petit ? .03 : .035, {startDelay:.04}), ease:[.22,1,.36,1]});
   // les styles posés par l'animation sont retirés à la fin : la feuille de style reprend la main (cartes « Bientôt » estompées, survols)
   const net=()=>setTimeout(()=>els.forEach(e=>{ e.style.removeProperty('transform'); e.style.removeProperty('opacity'); }), 40);
   a && a.finished ? a.finished.then(net, net) : net();
@@ -2163,9 +2238,11 @@ function dateISO(jjmmaaaa){
 
 /* ---------------------------------------------------------
    Codage express
-   Tarifs : base de remboursement CCAM V84 (applicable au 31/07/2026),
-   tarifs opposables métropole. À mettre à jour à chaque version CCAM.
+   Tarifs : base de remboursement CCAM (ccam-dentaire.json), tarifs
+   opposables métropole. Mise à jour : outils/maj_ccam.py, lancé par
+   GitHub Actions quand le fichier officiel est déposé dans donnees/ccam/.
 --------------------------------------------------------- */
+const CCAM_VERSION = 'V84', CCAM_DATE = '31/07/2026';
 const MODS = {
   N:{t:'Enfant de moins de 13 ans', d:'Restauration ou endodontie sur dent permanente · +15,7 %', pct:0.157},
   E:{t:'Enfant de moins de 5 ans', d:'Radiographie · +49 %', pct:0.49},
@@ -2223,13 +2300,13 @@ Object.entries(ENDO).forEach(([d,o])=>Object.entries(o).forEach(([v,c])=>{ if(c)
 const MOD9 = new Set('HBFD006 HBFD001 HBFD003 HBFD024 HBFD297 HBFD008 HBFD021 HBFD033 HBFD035 HBFD015 HBFD017 HBFD019 HBFD474 HBFD326 HBBD001 HBBD002 HBBD003 HBBD234 HBFD150 HBFD395 HBFD458 HBFD010 HBMD042 HBMD038 HBMD044 HBMD047 HBMD049 HBMD050 HBMD053 HBMD054 HBMD058'.split(' '));
 Object.values(LIB).forEach(a=>{ if(MOD9.has(a.c) && !a.m.includes('9')) a.m+='9'; });
 
-// Base complète des actes bucco-dentaires (CCAM V84, fichier officiel CNAM)
+// Base complète des actes bucco-dentaires (fichier officiel CNAM) : ses tarifs priment
 let NB_ACTES = Object.keys(LIB).length;
 fetch('ccam-dentaire.json').then(r=>r.json()).then(liste=>{
   liste.forEach(x=>{
     if(!LIB[x.c]) LIB[x.c]={c:x.c, l:x.l, cat:'Base', f:x.f, m:MOD9.has(x.c)?'9':''};
     else LIB[x.c].f = x.f;
-    if(!(x.c in PRIX)) PRIX[x.c]=x.p;
+    if(x.p!=null || !(x.c in PRIX)) PRIX[x.c]=x.p;
   });
   NB_ACTES = liste.length;
   AV_IDX = null;
@@ -2288,7 +2365,7 @@ function vCode(){
     ${q?'':`<div class="cats" role="tablist">${CATS.map(c=>`<button class="cat" aria-pressed="${c===C.cat}" data-c="${c}">${c}</button>`).join('')}</div>`}
     ${q?'':outilsCategorie()}
     <div id="liste">${liste.map(carteActe).join('') || `<p class="sous" style="margin-top:20px">Aucun acte trouvé. Décris-le à l'assistant, il cherchera pour toi.</p><button class="btn ia" style="margin-top:12px;width:100%" id="versIA">Demander à l'assistant</button>`}</div>
-    <p class="sous" style="font-size:.8rem;margin-top:16px">Recherche dans ${NB_ACTES} actes bucco-dentaires. Tarifs : base de remboursement CCAM V84 (31/07/2026), fichier officiel CNAM, métropole.</p>
+    <p class="sous" style="font-size:.8rem;margin-top:16px">Recherche dans ${NB_ACTES} actes bucco-dentaires. Tarifs : base de remboursement CCAM ${CCAM_VERSION} (${CCAM_DATE}), fichier officiel CNAM, métropole.</p>
     <div style="height:${C.panier.length?150:20}px"></div>
   </div>${panierHTML()}`;
   const qi=$('#q'); qi.oninput=()=>{C.q=qi.value; const p=qi.selectionStart; vCode(); const n=$('#q'); n.focus(); n.setSelectionRange(p,p);};
@@ -2346,7 +2423,7 @@ function outilsCategorie(){
   }
   return '';
 }
-// Bornes des compteurs : codes existant dans la CCAM V84
+// Bornes des compteurs : codes existant dans la CCAM
 const MAX_COMPTEUR = { nAv:()=>C.avQual==='separation' ? 4 : 32, nRx:()=>14 };
 const UNITE_COMPTEUR = { nAv:'dents', nRx:'secteurs' };
 function codeAvulsion(n, qual){
@@ -2453,7 +2530,7 @@ function brancherPanier(){
 /* ---------------------------------------------------------
    Assistant de cotation
    1. Un moteur local qui comprend la demande (acte, nombre, dent,
-      contexte) et raisonne sur la base CCAM V84 complète.
+      contexte) et raisonne sur la base CCAM complète.
    2. Si le relais IA est configuré (IA_URL), l'IA rédige la réponse
       à partir des codes trouvés par le moteur local.
    Aucune donnée patient n'est envoyée.
@@ -2871,7 +2948,7 @@ async function envoyer(t){
   IA.fil.push({moi:true, html:esc(t), brut:t, brutComplet: suiteDe ? suiteDe+'. '+t : t});
   const hist = IA.fil.slice(-6).map(m=>({role:m.moi?'user':'model', texte:m.brut||''}));
   const m = repondreLocal(suiteDe ? suiteDe+'. '+t : t);
-  m.affine = !!(IA_URL && m.requete);
+  m.affine = !!(IA_URL && m.requete && navigator.onLine);
   IA.fil.push(m);
   const k = IA.fil.length - 1;
   vIA();
@@ -3095,7 +3172,7 @@ async function lirePhoto(){
     SC.image=null; SC.lecture=false; SC.etape='liste'; vScan();
     toast('Vérifie la liste avant d’analyser');
   }catch(e){
-    SC.lecture=false; SC.erreur='L’IA n’a pas pu lire la photo ('+(e.name==='AbortError'?'pas de réponse au bout d’une minute':e.message)+'). Réessaie, ou saisis les médicaments à la main.'; vScanCadrage();
+    SC.lecture=false; SC.erreur=!navigator.onLine ? 'Hors connexion : la lecture de la photo a besoin d’internet. Saisis les médicaments à la main, l’analyse fonctionne sans réseau.' : 'L’IA n’a pas pu lire la photo ('+(e.name==='AbortError'?'pas de réponse au bout d’une minute':e.message)+'). Réessaie, ou saisis les médicaments à la main.'; vScanCadrage();
   }
 }
 
@@ -3304,7 +3381,7 @@ const DIAPOS = [
       <div class="m-acte"><span><b>HBGD004 · 96,14 €</b>3<sup>e</sup> molaire mandibulaire</span><span class="m-plus">+<i>✓</i></span></div>
       <div class="m-panier"><span>Sélection · 2 actes</span><b>135,14 €</b></div></div>`,
     etapes:['Choisis une catégorie, ou cherche un acte par mot ou par code.','Touche + pour l’ajouter à ta sélection.','Saisis la date de naissance : les modificateurs d’âge s’appliquent seuls.'],
-    note:'Tarifs : base CCAM V84 de l’Assurance Maladie.',
+    note:`Tarifs : base CCAM ${CCAM_VERSION} de l’Assurance Maladie.`,
     cta:'Ouvrir le codage', go:()=>aller('code') },
   { court:'Médicodex', anim:'medoc', decor:'d-lagon', titre:'Médicodex',
     chapo:'Une seule fiche par molécule, toutes les posologies.',
@@ -3505,6 +3582,7 @@ aller('accueil');
 <script src="has.js"></script>
 <script src="cr-actes.js"></script>
 <script src="cr.js"></script>
+<script src="dictee.js"></script>
 <script src="lecteur-pdf.js"></script>
 <script>
 /* Bulle de l'assistant : au-dessus des onglets et des barres d'action de l'écran (bouton, sélection, saisie) */
@@ -3623,6 +3701,35 @@ aller('accueil');
   document.addEventListener('touchend', () => { doigt = false; bouge = Date.now(); setTimeout(planifier, 60); }, {passive:true});
   document.addEventListener('touchcancel', () => { doigt = false; }, {passive:true});
   planifier();
+})();
+</script>
+<script>
+/* Mode hors-ligne : service worker (sw.js) et pastille « Hors connexion » */
+(function(){
+  if('serviceWorker' in navigator && location.protocol !== 'file:' && !/[?&]sans-sw\b/.test(location.search)){
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+  const p = document.createElement('div');
+  p.className = 'reseau'; p.setAttribute('role','status'); p.hidden = true;
+  p.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.6a10 10 0 0 1 5.2-2.7M15.6 10.4A10 10 0 0 1 19 12.6M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg><span>Hors connexion</span>';
+  document.body.appendChild(p);
+  let premier = true;
+  const majReseau = () => {
+    const hors = !navigator.onLine;
+    if(hors === !p.hidden){ premier = false; return; }
+    if(hors){
+      p.hidden = false;
+      if(typeof anime === 'function') anime(p, {opacity:[0,1], y:[-14,0], scale:[.92,1]}, {type:'spring', visualDuration:.4, bounce:.25});
+      if(!premier && typeof toast === 'function') toast('Hors connexion : tout marche, sauf l’Assistant IA, le scanner et la dictée');
+    } else {
+      const fin = () => { p.hidden = true; p.style.opacity = ''; p.style.transform = ''; };
+      if(typeof anime === 'function' && MOTION && !matchMedia('(prefers-reduced-motion: reduce)').matches){ const a = MOTION.animate(p, {opacity:0, y:-10}, {duration:.22}); a.finished.then(fin); } else fin();
+      if(!premier && typeof toast === 'function') toast('De nouveau en ligne');
+    }
+    premier = false;
+  };
+  addEventListener('online', majReseau); addEventListener('offline', majReseau);
+  majReseau();
 })();
 </script>
 </body>

@@ -1,0 +1,12 @@
+{
+  "name": "drill",
+  "private": true,
+  "description": "Outil clinique pour étudiants en chirurgie dentaire (application web statique)",
+  "scripts": {
+    "test": "playwright test",
+    "serve": "python3 -m http.server 4173 --bind 127.0.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

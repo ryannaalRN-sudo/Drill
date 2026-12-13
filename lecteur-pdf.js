@@ -47,7 +47,7 @@ async function ouvrirPDF(url, titre, page) {
   corps.addEventListener('touchend', ev => { const t = Date.now(); if (t - dernier < 300) { ev.preventDefault(); zoomerPDF(LPDF.zoom > 1 ? -9 : 1); dernier = 0; } else dernier = t; });
   try {
     const lib = await chargerPDFjs();
-    const doc = await lib.getDocument(url).promise;
+    const doc = await lib.getDocument({ url, disableRange: true, disableStream: true }).promise;
     if (jeton !== LPDF.jeton) { doc.destroy(); return; }
     LPDF.doc = doc;
     const p1 = await doc.getPage(1), v = p1.getViewport({ scale: 1 });

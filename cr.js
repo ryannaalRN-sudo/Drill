@@ -479,7 +479,7 @@ function crQuestion(calme) {
   if (e === 'acte') {
     const q = normQ(CRS.q || ''), mots = q.split(/\s+/).filter(Boolean);
     const ok = d => !mots.length || mots.every(w => normQ(d.t + ' ' + d.g + ' ' + (d.mots || '')).includes(w));
-    corps = `${CRS.ajout ? '' : crBandeauTypes()}
+    corps = `${CRS.ajout || typeof dicteeOuvrir !== 'function' ? '' : `<button class="outil dic-entree" id="crDicter"><span class="ico">${ICO_MICRO}</span><span><h3>Dicter le compte rendu</h3><p>Dis l’acte, les dents, l’anesthésie : le reste se remplit</p></span><span class="fl">${ICO.fleche}</span></button>`}${CRS.ajout ? '' : crBandeauTypes()}
       <div class="recherche q-rech">${ICO.loupe}<input id="crQ" type="search" placeholder="Rechercher un acte (ex. endo, avulsion, composite)" value="${esc(CRS.q || '')}" autocomplete="off"></div>
       <div class="choix">${CRD.GROUPES.map(g => { const it = CRD.ACTES.filter(d => d.g === g && ok(d)); return it.length ? `<div class="grp"><p class="groupe">${g}</p>${it.map(d => `<button class="opt" data-acte-id="${d.id}" aria-pressed="${!!a && a.id === d.id}"><span class="coche"></span><span><b>${esc(d.t)}</b></span></button>`).join('')}</div>` : ''; }).join('') || '<p class="sous" style="margin-top:12px">Aucun acte trouvé. Essaie un autre mot.</p>'}</div>`;
   } else if (e === 'details') {

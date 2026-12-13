@@ -259,8 +259,9 @@ document.addEventListener('click', ev => {
 }, true);
 
 /* ---------- Écran ---------- */
-/* Grand écran : les molécules du cabinet en cartes, avec leur classe */
+/* Les molécules du cabinet en cartes, avec leur classe */
 const SUGG_CLASSE_MX = { 'Amoxicilline': 'Antibiotique · pénicilline A', 'Amoxicilline acide clavulanique': 'Antibiotique · pénicilline + inhibiteur', 'Paracétamol': 'Antalgique de palier 1', 'Ibuprofène': 'Anti-inflammatoire non stéroïdien', 'Métronidazole': 'Antibiotique · nitro-imidazolé', 'Clarithromycine': 'Antibiotique · macrolide', 'Azithromycine': 'Antibiotique · macrolide', 'Aciclovir': 'Antiviral · herpès', 'Miconazole': 'Antifongique · candidose', 'Chlorhexidine': 'Antiseptique buccal' };
+const ASTUCE_MX = `<div class="mx-astuce"><p class="mx-astuce-t"><span class="mx-astuce-i" aria-hidden="true">i</span>Bon à savoir</p><ul><li>Tape la molécule ou le nom commercial : <i>Clamoxyl</i> ouvre l’amoxicilline.</li><li>Dans la fiche, saisis le poids de l’enfant : doses et volumes se calculent seuls.</li><li>Le RCP affiché est celui de la forme choisie.</li></ul><p class="mx-astuce-src">Base de données publique des médicaments (ANSM) · RCP · HAS 2026</p></div>`;
 const SUGG_MX = ['Amoxicilline', 'Amoxicilline acide clavulanique', 'Paracétamol', 'Ibuprofène', 'Métronidazole', 'Clarithromycine', 'Azithromycine', 'Aciclovir', 'Miconazole', 'Chlorhexidine'];
 const RUBRIQUES_MX = [['indications', 'Indications'], ['posologie', 'Posologie et mode d’administration'], ['contreIndications', 'Contre-indications'], ['precautions', 'Mises en garde et précautions'], ['interactions', 'Interactions'], ['grossesse', 'Grossesse et allaitement'], ['effets', 'Effets indésirables']];
 function vMedoc() {
@@ -273,7 +274,7 @@ function vMedoc() {
       <label class="recherche">${ICO.loupe}<input id="mxQ" type="search" placeholder="Molécule, princeps ou générique" value="${esc(MX.q)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Rechercher un médicament"></label>
       <div id="mxScanZone">
         <button class="outil mx-scan" id="mxScan"><span class="ico l">${ICO_SCAN}</span><span><h3>Scanner une ordonnance</h3><p>La fiche de chaque médicament détecté</p></span><span class="fl">${ICO.fleche}</span></button>
-        ${GRAND() ? `<div class="mx-astuce"><p class="mx-astuce-t">Bon à savoir</p><ul><li>Tape la molécule ou le nom commercial : <i>Clamoxyl</i> ouvre l’amoxicilline.</li><li>Dans la fiche, saisis le poids de l’enfant : doses et volumes se calculent seuls.</li><li>Le RCP affiché est celui de la forme choisie.</li></ul><p class="mx-astuce-src">Base de données publique des médicaments (ANSM) · RCP · HAS 2026</p></div>` : ''}
+        ${GRAND() ? ASTUCE_MX : ''}
         ${SC.depuisMx && SC.lignes.length ? `<button class="lien-scan" id="mxScanRep">${SC.lignes.length > 1 ? `Revoir les ${SC.lignes.length} médicaments scannés` : 'Revoir le médicament scanné'}</button>` : ''}
       </div>
       <div id="mxRes" class="mx-res"></div>`}
@@ -291,9 +292,7 @@ function vMedoc() {
       $('#mxScanZone').hidden = MX.q.trim().length >= 2;
       const res = chercherMX(MX.q);
       zone.innerHTML = MX.q.trim().length < 2
-        ? (GRAND()
-          ? `<p class="groupe">Au cabinet dentaire</p><div class="mx-sugg-cartes">${SUGG_MX.map(s => `<button class="mx-carte mx-sugg-c" data-mxq="${esc(s)}"><span class="mx-pastille">${ICO_PILULE_MX}</span><span><b>${esc(s)}</b><small>${esc(SUGG_CLASSE_MX[s] || '')}</small></span></button>`).join('')}</div>`
-          : `<p class="groupe">Au cabinet dentaire</p><div class="mx-sugg">${SUGG_MX.map(s => `<button class="chip-pres" data-mxq="${esc(s)}">${esc(s)}</button>`).join('')}</div>`)
+        ? `<p class="groupe">Au cabinet dentaire</p><div class="mx-sugg-cartes">${SUGG_MX.map(s => `<button class="mx-carte mx-sugg-c" data-mxq="${esc(s)}"><span class="mx-pastille">${ICO_PILULE_MX}</span><span><b>${esc(s)}</b><small>${esc(SUGG_CLASSE_MX[s] || '')}</small></span></button>`).join('')}</div>${GRAND() ? '' : ASTUCE_MX}`
         : res.length ? res.map(x => {
             const marques = x.specs.filter(s => !estGeneriqueMX(x, s)).map(s => MEDS.titre(s.nom));
             const nbG = x.specs.length - marques.length;
@@ -405,7 +404,7 @@ function rubHTML(e) {
   const { mono, etat, cis } = e;
   return `<div class="mx-rubriques" id="mxRub">
       ${etat === 'charge' ? '<p class="sous" style="margin-top:10px"><span class="roue sombre"></span>Lecture du RCP officiel…</p>' : ''}
-      ${etat === 'erreur' ? '<p class="sous" style="margin-top:10px">RCP indisponible pour le moment.</p>' : ''}
+      ${etat === 'erreur' ? `<p class="sous" style="margin-top:10px">${navigator.onLine ? 'RCP indisponible pour le moment.' : 'Hors connexion : le RCP s’affichera dès le retour du réseau. Ceux déjà consultés restent lisibles sans réseau.'}</p>` : ''}
       ${mono ? RUBRIQUES_MX.filter(([k]) => mono.blocs?.[k] || mono[k]).map(([k, t]) => `<details class="pr mx-rub"${k === 'posologie' ? ' open' : ''}><summary><span>${t}</span></summary><div class="mx-rcp">${rcpHTML(k, mono.blocs?.[k] || blocsDepuisTexteMX(mono[k]))}${k === 'grossesse' ? `<p><a class="vidal" href="https://www.lecrat.fr" target="_blank" rel="noopener">Vérifier sur lecrat.fr (CRAT) ↗</a></p>` : ''}</div></details>`).join('') : ''}
       ${cis ? `<a class="vidal" style="display:inline-block;margin-top:10px" href="https://base-donnees-publique.medicaments.gouv.fr/medicament/${cis}/extrait" target="_blank" rel="noopener">RCP complet (base publique ANSM) ↗</a>` : ''}
     </div>`;
@@ -527,14 +526,31 @@ function brancherAjoutsMX(m) {
     const lib = b.querySelector('span'); if (lib) { lib.textContent = 'Copié'; b.classList.add('ok'); setTimeout(() => { if (b.isConnected) { lib.textContent = 'Copier'; b.classList.remove('ok'); } }, 1600); }
   });
 }
+/* RCP déjà consultés : gardés sur l'appareil (30 au plus) pour le mode hors-ligne */
+const RCP_CLE_MX = 'drill.rcp';
+function rcpGardeMX(cis) { try { const L = JSON.parse(localStorage.getItem(RCP_CLE_MX)) || []; const x = L.find(e => e.cis === cis); return x ? x.j : null; } catch (e) { return null; } }
+function rcpGarderMX(cis, j) {
+  try {
+    const txt = JSON.stringify(j); if (txt.length > 80000) return;
+    const L = (JSON.parse(localStorage.getItem(RCP_CLE_MX)) || []).filter(e => e.cis !== cis);
+    L.unshift({ cis, j }); localStorage.setItem(RCP_CLE_MX, JSON.stringify(L.slice(0, 30)));
+  } catch (e) { try { localStorage.removeItem(RCP_CLE_MX); } catch (e2) {} }
+}
 /* RCP de la forme choisie : seule la zone du RCP est redessinée à l'arrivée */
 function chargerMonoMX(m) {
   const { cis } = etatFicheMX(m);
   if (!cis || MX.mono[cis] || MX.monoEtat[cis] === 'charge') return;
   MX.monoEtat[cis] = 'charge';
   const t = app.querySelector('#mxRub'); if (t && !t.querySelector('.roue')) t.insertAdjacentHTML('afterbegin', '<p class="sous" style="margin-top:10px"><span class="roue sombre"></span>Lecture du RCP officiel…</p>');
+  const garde = rcpGardeMX(cis);
+  if (garde) {   // déjà lu sur cet appareil : affiché tout de suite, même hors connexion
+    MX.mono[cis] = garde; MX.monoEtat[cis] = 'ok';
+    if (navigator.onLine) fetch(IA_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'monographie', cis }) })
+      .then(r => r.json()).then(j => { if (!j.erreur) rcpGarderMX(cis, j); }).catch(() => {});
+    return;
+  }
   fetch(IA_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'monographie', cis }) })
-    .then(r => r.json()).then(j => { if (j.erreur) throw new Error(j.erreur); MX.mono[cis] = j; MX.monoEtat[cis] = 'ok'; })
+    .then(r => r.json()).then(j => { if (j.erreur) throw new Error(j.erreur); MX.mono[cis] = j; MX.monoEtat[cis] = 'ok'; rcpGarderMX(cis, j); })
     .catch(() => { MX.monoEtat[cis] = 'erreur'; })
     .finally(() => {
       if (vue !== 'medoc' || MX.cle !== m.cle) return;
