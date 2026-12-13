@@ -5,6 +5,7 @@
  *  - mode "lecture" : photo recadrée d'une ordonnance → { medicaments: [{nom, dosage, posologie}] }
  *  - mode "ordo" : synthèse de l'analyse d'un traitement faite par Drill → { reponse }
  *  - mode "fiche" : classe, indications et contre-indications lues dans le RCP officiel
+ *  - mode "dictee" : dictée d'un compte rendu → actes, dents, gestes, anesthésie (catalogue envoyé par l'app)
  *    (base de données publique des médicaments, ANSM) → { fiches: [...] } — sans IA
  * Rien n'est stocké. La photo n'est transmise qu'à Gemini pour la lecture.
  * La clé Gemini reste secrète ici (variable GEMINI_API_KEY), jamais dans l'app.
@@ -51,6 +52,37 @@ const SCHEMA_LECTURE = {
       nom: { type: 'STRING' }, dosage: { type: 'STRING' }, posologie: { type: 'STRING' } }, required: ['nom'] } },
   },
   required: ['lisible', 'medicaments'],
+};
+
+/* ---------- Dictée d'un compte rendu : texte libre → champs du catalogue de Drill ---------- */
+const CONSIGNES_DICTEE = `Tu reçois la dictée d'un étudiant en chirurgie dentaire qui décrit un acte qu'il vient de réaliser, et le catalogue des comptes rendus de l'application Drill.
+Remplis le JSON demandé en n'utilisant QUE les identifiants du catalogue (actes, champs, réponses, gestes, techniques, produits). N'invente rien : ce qui n'est pas dit reste vide.
+- actes : un objet par acte réalisé pendant la séance (pas ceux prévus plus tard). dents en numérotation FDI (11 à 48, 51 à 85). « la trente-six » = 36, « 3 6 » = 36.
+- champs / parDent : valeur = l'identifiant de la réponse (ex. fil=resorbable, situation=semi). Pour un champ à plusieurs réponses (faces), mets les codes séparés par des virgules (ex. M,O,D). parDent : une entrée par dent et par champ quand la réponse diffère selon la dent.
+- gestes : coche=true pour un geste dit comme fait, coche=false pour un geste dit comme non fait (« pas de sutures »). Ne mets pas les gestes non mentionnés.
+- anesthesie : aucune=true si « sans anesthésie ». techniques et produit : identifiants du catalogue. articaïne sans précision = arti100.
+- prescription.faite : « oui », « non » ou « inconnu ». medicaments : noms en minuscules sans accents (ex. amoxicilline, paracetamol, chlorhexidine).
+- patient : profil « enfant » ou « adulte » seulement si c'est dit ou évident (dents temporaires), age et poids en chiffres.
+- suites : incident « oui », « non » ou « inconnu » ; rdv = la phrase du prochain rendez-vous telle que dite ; remarques = ce qui ne rentre nulle part ailleurs.
+- contexte : antécédents ou traitements du patient s'ils sont dits (ex. « sous AOD »).
+Ne recopie jamais un nom de personne : s'il en apparaît un, ignore-le.`;
+const PAIRE = { type: 'OBJECT', properties: { id: { type: 'STRING' }, valeur: { type: 'STRING' } }, required: ['id', 'valeur'] };
+const SCHEMA_DICTEE = {
+  type: 'OBJECT',
+  properties: {
+    actes: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+      id: { type: 'STRING' }, dents: { type: 'ARRAY', items: { type: 'INTEGER' } },
+      champs: { type: 'ARRAY', items: PAIRE },
+      parDent: { type: 'ARRAY', items: { type: 'OBJECT', properties: { dent: { type: 'INTEGER' }, id: { type: 'STRING' }, valeur: { type: 'STRING' } }, required: ['dent', 'id', 'valeur'] } },
+      gestes: { type: 'ARRAY', items: { type: 'OBJECT', properties: { id: { type: 'STRING' }, coche: { type: 'BOOLEAN' } }, required: ['id', 'coche'] } },
+    }, required: ['id'] } },
+    anesthesie: { type: 'OBJECT', properties: { aucune: { type: 'BOOLEAN' }, techniques: { type: 'ARRAY', items: { type: 'STRING' } }, produit: { type: 'STRING' }, carpules: { type: 'INTEGER' } } },
+    prescription: { type: 'OBJECT', properties: { faite: { type: 'STRING', enum: ['oui', 'non', 'inconnu'] }, medicaments: { type: 'ARRAY', items: { type: 'STRING' } } } },
+    patient: { type: 'OBJECT', properties: { profil: { type: 'STRING' }, age: { type: 'STRING' }, poids: { type: 'STRING' } } },
+    suites: { type: 'OBJECT', properties: { incident: { type: 'STRING', enum: ['oui', 'non', 'inconnu'] }, incidentTxt: { type: 'STRING' }, rdv: { type: 'STRING' }, remarques: { type: 'STRING' } } },
+    contexte: { type: 'STRING' },
+  },
+  required: ['actes'],
 };
 
 /* Appel d'un modèle, avec délai maximal et réflexion réduite au minimum (c'est elle qui coûtait
@@ -372,6 +404,21 @@ async function traiter(request, env) {
       const liste = (Array.isArray(corps.cis) ? corps.cis : []).map(String).filter(c => /^\d{8}$/.test(c)).slice(0, 15);
       const fiches = await Promise.all(liste.map(fiche));
       return json({ fiches }, 200, cors);
+    }
+
+    // --- Dictée d'un compte rendu ---
+    if (corps.mode === 'dictee') {
+      const texte = String(corps.texte || '').slice(0, 3000).trim();
+      const catalogue = String(corps.catalogue || '').slice(0, 30000);
+      if (!texte || !catalogue) return json({ erreur: 'Dictée vide' }, 400, cors);
+      const g = await gemini(env, {
+        systemInstruction: { parts: [{ text: CONSIGNES_DICTEE + '\n\nCATALOGUE\n' + catalogue }] },
+        contents: [{ role: 'user', parts: [{ text: 'Dictée : ' + texte }] }],
+        generationConfig: { temperature: 0, maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: SCHEMA_DICTEE },
+      }, { delai: 8000, relance: 2500, rapide: true });
+      if (g.erreur) return json({ erreur: 'IA indisponible', statut: g.erreur, detail: g.detail }, 502, cors);
+      let res; try { res = JSON.parse(g.texte); } catch { return json({ erreur: 'Réponse illisible' }, 502, cors); }
+      return json({ ...res, modele: g.modele, ms: g.ms }, 200, cors);
     }
 
     // --- Lecture d'une photo d'ordonnance ---
