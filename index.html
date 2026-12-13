@@ -1024,24 +1024,32 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
 .nav-mod,.nav-pill{display:none}
 @property --fond-a{syntax:'<color>';inherits:true;initial-value:rgba(43,208,176,.18)}
 @property --fond-b{syntax:'<color>';inherits:true;initial-value:rgba(28,111,216,.08)}
+@property --fond-c{syntax:'<color>';inherits:true;initial-value:rgba(91,79,217,.07)}
 html{background:var(--email)}
-body{background:transparent;--fond-a:rgba(43,208,176,.2);--fond-b:rgba(28,111,216,.09);transition:--fond-a .9s ease,--fond-b .9s ease}
-body[data-vue="cr"]{--fond-a:rgba(28,111,216,.18);--fond-b:rgba(43,208,176,.1)}
-body[data-vue="ia"]{--fond-a:rgba(91,79,217,.17);--fond-b:rgba(43,208,176,.08)}
-body[data-vue="modeles"]{--fond-a:rgba(232,160,40,.18);--fond-b:rgba(43,208,176,.08)}
-body[data-vue="medoc"],body[data-vue="scan"]{--fond-a:rgba(43,208,176,.17);--fond-b:rgba(91,79,217,.07)}
-body[data-vue="code"]{--fond-a:rgba(43,208,176,.15);--fond-b:rgba(232,160,40,.07)}
+body{background:transparent;--fond-a:rgba(43,208,176,.3);--fond-b:rgba(28,111,216,.15);--fond-c:rgba(91,79,217,.11);transition:--fond-a 1.2s ease,--fond-b 1.2s ease,--fond-c 1.2s ease}
+body[data-vue="cr"]{--fond-a:rgba(28,111,216,.22);--fond-b:rgba(43,208,176,.14);--fond-c:rgba(91,79,217,.09)}
+body[data-vue="ia"]{--fond-a:rgba(91,79,217,.22);--fond-b:rgba(43,208,176,.12);--fond-c:rgba(232,93,160,.08)}
+body[data-vue="modeles"]{--fond-a:rgba(232,160,40,.22);--fond-b:rgba(43,208,176,.12);--fond-c:rgba(232,93,117,.08)}
+body[data-vue="medoc"],body[data-vue="scan"]{--fond-a:rgba(43,208,176,.22);--fond-b:rgba(91,79,217,.12);--fond-c:rgba(28,111,216,.08)}
+body[data-vue="code"]{--fond-a:rgba(43,208,176,.2);--fond-b:rgba(232,160,40,.12);--fond-c:rgba(28,111,216,.08)}
+body[data-vue="prescri"]{--fond-a:rgba(43,208,176,.28);--fond-b:rgba(28,111,216,.13);--fond-c:rgba(232,160,40,.1)}
 .fond-deco{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .fond-deco::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(15,42,51,.07) 1px,transparent 1.6px) 0 0/22px 22px;-webkit-mask-image:radial-gradient(85% 40% at 100% 0%,#000 0%,transparent 75%);mask-image:radial-gradient(85% 40% at 100% 0%,#000 0%,transparent 75%)}
-.fond-deco i{position:absolute;border-radius:50%}
-.fond-deco .b1{right:-48vw;top:-18vh;width:125vw;height:58vh;background:radial-gradient(closest-side,var(--fond-a),transparent);animation:flotte1 26s ease-in-out infinite alternate}
-.fond-deco .b2{left:-55vw;bottom:-6vh;width:115vw;height:50vh;background:radial-gradient(closest-side,var(--fond-b),transparent);animation:flotte2 32s ease-in-out infinite alternate}
-.fond-deco .b3{display:none}
+.fond-deco i{position:absolute;border-radius:50%;will-change:transform;translate:calc(var(--px,0) * var(--prof,30px)) calc(var(--py,0) * var(--prof,30px));transition:translate 1.6s cubic-bezier(.16,1,.3,1)}
+.fond-deco .b1{right:-48vw;top:-18vh;width:125vw;height:58vh;background:radial-gradient(closest-side,var(--fond-a),transparent);animation:aurore1 17s ease-in-out infinite;--prof:-36px}
+.fond-deco .b2{left:-55vw;bottom:-6vh;width:115vw;height:50vh;background:radial-gradient(closest-side,var(--fond-b),transparent);animation:aurore2 21s ease-in-out infinite;--prof:44px}
+.fond-deco .b3{left:-40vw;top:22vh;width:95vw;height:44vh;background:radial-gradient(closest-side,var(--fond-c),transparent);animation:aurore3 25s ease-in-out infinite;--prof:-24px}
+.fond-deco .b4{right:-38vw;bottom:-14vh;width:90vw;height:42vh;background:radial-gradient(closest-side,var(--fond-a),transparent);opacity:.7;animation:aurore4 19s ease-in-out infinite;--prof:56px}
+.fond-deco::after{content:"";position:absolute;left:-60%;right:-60%;top:-10%;height:75%;background:linear-gradient(112deg,transparent 28%,var(--fond-a) 40%,var(--fond-c) 50%,var(--fond-b) 60%,transparent 72%);opacity:.6;-webkit-mask-image:linear-gradient(180deg,#000 10%,transparent 92%);mask-image:linear-gradient(180deg,#000 10%,transparent 92%);animation:ruban 22s ease-in-out infinite alternate;will-change:transform}
+@keyframes ruban{0%{transform:translateX(-24%) skewX(-6deg)}50%{transform:translateX(4%) skewX(4deg)}100%{transform:translateX(26%) skewX(-3deg)}}
+.fond-deco .grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .fond-deco .dent-fond{position:absolute;right:-78px;bottom:96px;width:290px;height:auto;color:rgba(14,147,132,.065);transform:rotate(-14deg)}
 body[data-vue="cr"] .fond-deco .dent-fond{color:rgba(28,111,216,.065)}
 body[data-vue="ia"] .fond-deco .dent-fond{color:rgba(91,79,217,.065)}
-@keyframes flotte1{to{transform:translate(-5vw,6vh) scale(1.06)}}
-@keyframes flotte2{to{transform:translate(6vw,-5vh) scale(1.08)}}
+@keyframes aurore1{0%,100%{transform:translate(0,0) rotate(0) scale(1)}33%{transform:translate(-16vw,9vh) rotate(18deg) scale(1.12)}66%{transform:translate(-5vw,20vh) rotate(-8deg) scale(.94)}}
+@keyframes aurore2{0%,100%{transform:translate(0,0) rotate(0) scale(1)}30%{transform:translate(18vw,-12vh) rotate(-14deg) scale(1.1)}70%{transform:translate(8vw,-26vh) rotate(10deg) scale(.95)}}
+@keyframes aurore3{0%,100%{transform:translate(0,0) rotate(0) scale(1)}40%{transform:translate(26vw,-8vh) rotate(22deg) scale(1.15)}75%{transform:translate(12vw,14vh) rotate(-12deg) scale(.9)}}
+@keyframes aurore4{0%,100%{transform:translate(0,0) rotate(0) scale(1)}35%{transform:translate(-22vw,-16vh) rotate(-20deg) scale(1.08)}65%{transform:translate(-30vw,4vh) rotate(12deg) scale(1.18)}}
 /* accueil : la date au-dessus du bonjour */
 .acc-date{margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:.86rem;color:var(--lagon)}
 @media (min-width:768px){
@@ -1049,7 +1057,8 @@ body[data-vue="ia"] .fond-deco .dent-fond{color:rgba(91,79,217,.065)}
   .fond-deco::before{background-size:26px 26px;-webkit-mask-image:radial-gradient(70% 60% at 100% 0%,#000 0%,transparent 75%);mask-image:radial-gradient(70% 60% at 100% 0%,#000 0%,transparent 75%)}
   .fond-deco .b1{right:-14vw;top:-26vh;width:62vw;height:72vh}
   .fond-deco .b2{left:-16vw;bottom:-34vh;width:56vw;height:68vh}
-  .fond-deco .b3{display:block;right:8vw;bottom:-20vh;width:30vw;height:40vh;background:radial-gradient(closest-side,rgba(255,255,255,.7),transparent)}
+  .fond-deco .b3{left:18vw;top:30vh;width:48vw;height:58vh}
+  .fond-deco .b4{right:6vw;bottom:-24vh;width:44vw;height:60vh}
   .fond-deco .dent-fond{right:-60px;bottom:-90px;width:440px;color:rgba(14,147,132,.07)}
   body[data-vue="cr"] .fond-deco .dent-fond{color:rgba(28,111,216,.07)}
   body[data-vue="ia"] .fond-deco .dent-fond{color:rgba(91,79,217,.07)}
@@ -1120,8 +1129,63 @@ body[data-vue="ia"] .fond-deco .dent-fond{color:rgba(91,79,217,.065)}
   .onglet{transition:background-color .15s,color .15s}
 }
 @media (prefers-reduced-motion:reduce){
-  .fond-deco i{animation:none!important}
+  .fond-deco i,.fond-deco::after{animation:none!important;translate:none!important}
 }
+
+/* ---------- Ordonnance : texte mis à jour en direct ; grand écran : conduite pleine largeur ---------- */
+.ordo-texte{position:relative}
+.ordo-texte .ol{border-radius:10px;transition:background-color .25s,box-shadow .25s}
+.ordo-texte .ol.vise{background:var(--lagon-pale);box-shadow:0 0 0 7px var(--lagon-pale)}
+.ordo-texte .ol.neuve{animation:olNeuve 1.3s ease-out}
+.ordo-texte .fantome{position:absolute;margin:0;pointer-events:none;z-index:1}
+@keyframes olNeuve{0%{background:rgba(43,208,176,.3);box-shadow:0 0 0 7px rgba(43,208,176,.3)}100%{background:rgba(43,208,176,0);box-shadow:0 0 0 7px rgba(43,208,176,0)}}
+.ordo-copier{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px}
+.ordo-copier svg{width:20px;height:20px;flex:none}
+@media (min-width:1000px){
+  body:has(.ordo-cols){--vue-w:1180px}
+  .ordo-conduite > .rubrique{margin-top:4px;padding:20px 22px 22px}
+  .ordo-conduite .rubrique-t{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .ordo-conduite .rubrique-t .sous{order:2;margin:0}
+  .ordo-conduite .verdict{display:flex;align-items:center;gap:18px;padding:16px 20px;margin-top:16px}
+  .ordo-conduite .verdict b{font-size:1.25rem}
+  .ordo-conduite .verdict p{margin-top:4px}
+  .verdict-ico{flex:none;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#C0435A,#8E1F31);box-shadow:0 8px 18px rgba(142,31,49,.25)}
+  .verdict.non .verdict-ico{background:linear-gradient(145deg,#2BD0B0,var(--lagon));box-shadow:0 8px 18px rgba(14,147,132,.25)}
+  .verdict-ico svg{width:26px;height:26px}
+  .ga-grille{display:grid;gap:16px;margin-top:16px;align-items:start}
+  .ga-grille.a-alertes.a-info{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  .ga-grille .ga{margin-top:0}
+  .ga-col{display:grid;gap:16px}
+  .ga-grille:not(.a-info) .ga-col{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+  .ga-grille .ga.info .ga-l{columns:2;column-gap:0;column-rule:1px solid rgba(15,42,51,.08)}
+  .ga-grille:not(.a-alertes) .ga.info .ga-l{columns:3}
+  .ga-grille .ga.info .ga-i{break-inside:avoid;border-top:0}
+  .ordo-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:22px}
+  .ordo-cols > .col{min-width:0}
+  .ordo-cols .rubrique,.ordo-cols .rubrique:first-child{margin-top:0}
+  .ordo-d{position:sticky;top:20px}
+  .ordo-d > .rubrique{max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;border-color:#B3E0D8;box-shadow:0 18px 40px rgba(14,147,132,.12),0 1px 3px rgba(15,42,51,.05)}
+  .ordo-d .ordo-texte{background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(-45deg,rgba(14,147,132,.04) 0 8px,transparent 8px 16px)}
+  .ordo-d .fav-actions{margin-top:14px}
+}
+
+/* ---------- Ordinateur : halo de lumière qui suit la souris sur les cartes ---------- */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :is(.rubrique,.ligne,.mx-carte,.fav-carte,.mod-item,.outil,.tuile):not(.dic-entree):hover{background-image:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(43,208,176,.09),transparent 55%)}
+  body[data-vue="cr"] :is(.rubrique,.outil,.mod-item):not(.dic-entree):hover{background-image:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(28,111,216,.08),transparent 55%)}
+  .fond-deco .dent-fond{animation:dentFlotte 14s ease-in-out infinite}
+}
+@keyframes dentFlotte{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(-10deg) translateY(-14px)}}
+
+/* ---------- Finitions : mot-clé de l'accueil en dégradé vivant, reflet sur les boutons principaux ---------- */
+.h1-vif{background:linear-gradient(100deg,#0E9384 0%,#2BD0B0 30%,#1C6FD8 60%,#0E9384 100%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:vif 9s ease-in-out infinite alternate}
+@keyframes vif{to{background-position:100% 0}}
+.btn:not(.sec){position:relative;overflow:hidden;isolation:isolate}
+.btn:not(.sec)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-110%);pointer-events:none}
+@media (hover:hover) and (pointer:fine){
+  .btn:not(.sec):not([disabled]):hover::after{transform:translateX(110%);transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+}
+@media (prefers-reduced-motion:reduce){ .h1-vif{animation:none} }
 
 /* ---------- Prescri'Dent et Médicodex sur grand écran ---------- */
 .q-lat{display:none}
@@ -1228,7 +1292,7 @@ body.dic-ouverte{overflow:hidden}
 <div id="splash" aria-hidden="true"><div class="logo-l"><span class="halo"></span><span class="halo"></span><img src="icons/icon-512.png" alt=""></div><div class="mot"><i>D</i><i>r</i><i>i</i><i>l</i><i>l</i></div></div>
 <div class="app" id="app"></div>
 
-<div class="fond-deco" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><svg class="dent-fond" viewBox="0 0 24 26"><g transform="translate(2.5 1.5)" fill="none" stroke="currentColor" stroke-width=".35"><path d="M7 2.5c-2.6 0-4.3 2-4.3 4.8 0 2.4 1 3.8 1.6 6 .6 2.3.8 7.8 2.6 7.8 1.6 0 1.6-5.2 3.1-5.2s1.5 5.2 3.1 5.2c1.8 0 2-5.5 2.6-7.8.6-2.2 1.6-3.6 1.6-6 0-2.8-1.7-4.8-4.3-4.8-1.4 0-2 .8-3 .8s-1.6-.8-3-.8z"/></g></svg></div>
+<div class="fond-deco" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><b class="grain"></b><svg class="dent-fond" viewBox="0 0 24 26"><g transform="translate(2.5 1.5)" fill="none" stroke="currentColor" stroke-width=".35"><path d="M7 2.5c-2.6 0-4.3 2-4.3 4.8 0 2.4 1 3.8 1.6 6 .6 2.3.8 7.8 2.6 7.8 1.6 0 1.6-5.2 3.1-5.2s1.5 5.2 3.1 5.2c1.8 0 2-5.5 2.6-7.8.6-2.2 1.6-3.6 1.6-6 0-2.8-1.7-4.8-4.3-4.8-1.4 0-2 .8-3 .8s-1.6-.8-3-.8z"/></g></svg></div>
 <nav class="onglets" aria-label="Navigation principale"><div class="in"><span class="nav-pill" aria-hidden="true"></span>
   <button class="nav-logo" data-vue="accueil" aria-label="Drill, accueil"><img src="icons/icon.svg" alt=""><span>Drill</span></button>
   <span class="indic" aria-hidden="true"><i></i></span>
@@ -1277,11 +1341,16 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('vu');c
 const GRAND_MQ = matchMedia('(min-width:1000px)');
 const GRAND = () => GRAND_MQ.matches;
 const cadreHTML = (titre, corps, sur='') => `<section class="rubrique"><header class="rubrique-t">${sur?`<p class="sous">${sur}</p>`:''}<h2>${titre}</h2></header>${corps}</section>`;
-function alertesGroupees(items, titres={}){
-  return [['forte','À ne pas manquer'],['moy','Précautions'],['info','Bon à savoir']].map(([n,t])=>{
+function alertesGroupees(items, titres={}, grille=false){
+  const groupe = ([n,t]) => {
     const l=items.filter(x=>x.n===n); if(!l.length) return '';
-    return `<div class="ga ${n}"><p class="ga-t">${n==='info'?ICO.info:ICO.alerte}<span>${titres[n]||t}</span><span class="ga-nb">${l.length}</span></p>${l.map(x=>x.geste?`<div class="ga-i geste">${ICO_COCHE}<span>${x.html}</span></div>`:`<div class="ga-i">${x.html}</div>`).join('')}</div>`;
-  }).join('');
+    return `<div class="ga ${n}"><p class="ga-t">${n==='info'?ICO.info:ICO.alerte}<span>${titres[n]||t}</span><span class="ga-nb">${l.length}</span></p><div class="ga-l">${l.map(x=>x.geste?`<div class="ga-i geste">${ICO_COCHE}<span>${x.html}</span></div>`:`<div class="ga-i">${x.html}</div>`).join('')}</div></div>`;
+  };
+  if(!grille) return [['forte','À ne pas manquer'],['moy','Précautions'],['info','Bon à savoir']].map(groupe).join('');
+  // grand écran : alertes (rouge, orange) dans une colonne, « bon à savoir » sur la largeur restante
+  const alertes = [['forte','À ne pas manquer'],['moy','Précautions']].map(groupe).join(''), info = groupe(['info','Bon à savoir']);
+  if(!alertes && !info) return '';
+  return `<div class="ga-grille${alertes?' a-alertes':''}${info?' a-info':''}">${alertes?`<div class="ga-col">${alertes}</div>`:''}${info}</div>`;
 }
 document.addEventListener('click', ev=>{
   const cro=ev.target.closest('[data-cr-ouvrir]');
@@ -1416,7 +1485,7 @@ function vAccueil(){
     <header class="top"><div class="logo">${logo}Drill</div></header>
     <div class="acc-tete"><section class="accroche">
       <p class="acc-date">${new Date().toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'}).replace(/^./, c=>c.toUpperCase())}</p>
-      <h1>${salut}. On prépare quel patient ?</h1>
+      <h1>${salut}. On prépare quel <span class="h1-vif">patient</span> ?</h1>
       <p class="sous" style="margin-top:8px">Ordonnance, compte rendu et codes CCAM, en quelques touches.</p>
     </section>
     <button class="guide-carte" id="goGuide"><span class="ico">${ICO_GUIDE}</span><span><h3>Découvre Drill${guideVu()?'':'<span class="nouveau">Nouveau</span>'}</h3><p>Tous les outils expliqués en 1 minute</p></span><span class="fl">${ICO.fleche}</span></button></div>
@@ -1597,6 +1666,8 @@ function optHTML(o, e, rep){
     + (on && e.type==='multi' && o.v!==e.aucun && (e.id==='atcd' || e.id==='ttt') ? panneauHTML(o, e) : '');
 }
 const ICO_COCHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>';
+const ICO_COPIER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-7A2.5 2.5 0 0 0 4 5.5v9A2.5 2.5 0 0 0 6.5 17H8"/></svg>';
+const ICO_GELULE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-40 12 12)"/><path d="m9.2 8.7 6.1 6.6"/></svg>';
 const fracProgression = (n, i) => n>1 ? Math.min(1, i/(n-1)) : 1;
 function progressionHTML(n, i){
   return `<div class="progression" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${Math.min(i,n)}" aria-label="Question ${Math.min(i+1,n)} sur ${n}">
@@ -1762,13 +1833,13 @@ function vOrdo(){
         </button>`;
   const G = GRAND();
   const secConduite = cadreHTML('Conduite à tenir', `
-        <div class="verdict ${O.atb?'oui':'non'}"><b>${O.atb?'Antibiotique : oui':'Antibiotique : non'}</b>${O.pourquoi.map(x=>`<p>${x}</p>`).join('')}</div>
+        <div class="verdict ${O.atb?'oui':'non'}">${G?`<span class="verdict-ico">${O.atb?ICO_GELULE:ICO_COCHE}</span>`:''}<div><b>${O.atb?'Antibiotique : oui':'Antibiotique : non'}</b>${O.pourquoi.map(x=>`<p>${x}</p>`).join('')}</div></div>
         ${alertesGroupees([
           ...(O.hospit?[{n:'forte', html:'<b>Prise en charge hospitalière</b>Adresser le patient aux urgences ou en chirurgie maxillo-faciale.'}]:[]),
           ...O.alertes.filter(x=>x.n!=='info').map(x=>({n:x.n, html:`<b>${x.t}</b>${x.d}`})),
           ...O.gestes.map(g=>({n:'info', geste:true, html:g})),
           ...O.alertes.filter(x=>x.n==='info').map(x=>({n:'info', html:`<b>${x.t}</b>${x.d}`})),
-        ], {info: O.gestes.length?'Au fauteuil et bon à savoir':'Bon à savoir'})}`, esc(M.t||''));
+        ], {info: O.gestes.length?'Au fauteuil et bon à savoir':'Bon à savoir'}, G)}`, esc(M.t||''));
   const secOrdo = cadreHTML('Ordonnance proposée', `
         <p class="sous">${toutes.length?'Touche une ligne pour la retirer ou la remettre.':'Aucun médicament recommandé pour cette situation.'}</p>
         <div class="lignes">${toutes.map(carteLigne).join('')}</div>
@@ -1779,8 +1850,9 @@ function vOrdo(){
           <div id="ajoutForm"></div>
         </div>`);
   const secRecopier = cadreHTML(toutes.length?'À recopier sur l’ordonnance':'Ordonnances types', `
-        ${toutes.length?`<p class="sous">Dans l’ordre : traitement de la cause, puis douleur, puis soins locaux.</p>
-        <div class="ordo-texte" id="ordoTexte"></div>`:''}
+        ${toutes.length?`<p class="sous">Dans l’ordre : traitement de la cause, puis douleur, puis soins locaux.${G?' Se met à jour quand tu coches ou décoches une ligne.':''}</p>
+        <div class="ordo-texte" id="ordoTexte"></div>
+        ${G?`<button class="btn ordo-copier" id="copierOrdo">${ICO_COPIER}Copier l’ordonnance</button>`:''}`:''}
         <div class="fav-actions">
           <button class="btn sec cr-depuis" id="versCR">${ICO_CR}${P.retourCR?'Ajouter l’ordonnance au compte rendu':'Rédiger le compte rendu de l’acte'}</button>
           ${toutes.length?`<button class="btn sec" id="favSave">${ICO_ETOILE} Enregistrer comme ordonnance type</button>`:''}
@@ -1791,15 +1863,23 @@ function vOrdo(){
     ${progressionHTML(etapes().length, etapes().length)}
     <section class="question fin" style="padding-bottom:120px">
       ${P.retourCR?`<div class="cr-retour"><span>${ICO_CR}<b>Ordonnance pour ton compte rendu</b>Vérifie-la, puis ajoute-la au compte rendu en cours.</span><button class="btn" id="versCR2">Ajouter au compte rendu</button></div>`:''}
-      ${G ? `<div class="cols2"><div class="col">${secConduite}${secRecopier}</div><div class="col">${secOrdo}</div></div>` : secConduite + secOrdo + secRecopier}
+      ${G ? `<div class="ordo-conduite">${secConduite}</div><div class="ordo-cols"><div class="col">${secOrdo}</div><div class="col ordo-d">${secRecopier}</div></div>` : secConduite + secOrdo + secRecopier}
       <p class="demo">Sources : HAS 2026 (antibiotiques en pratique bucco-dentaire), HAS 2024 (endocardite), SFCO 2015 (antithrombotiques), ANSM, RCP. Interactions avec le traitement du patient et médicaments ajoutés : thésaurus ANSM des interactions, base publique des médicaments (ANSM) et RCP. Outil d'aide à la décision : il ne remplace pas ton jugement clinique ni l'avis de ton senior.</p>
       <button class="lien-scan" data-has style="margin-top:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7.5h7M9 11h5"/></svg>Consulter les recommandations HAS</button>
     </section>
   </div>
-  ${toutes.length?`<div class="barre-action"><div class="in"><button class="btn" id="copierOrdo">Copier l’ordonnance</button></div></div>`:''}`;
-  const majTexte=()=>{ const z=$('#ordoTexte'); if(z) z.innerHTML=htmlOrdo(actives()); };
+  ${toutes.length && !G?`<div class="barre-action"><div class="in"><button class="btn" id="copierOrdo">Copier l’ordonnance</button></div></div>`:''}`;
+  const majTexte=(anim=false)=>{ const z=$('#ordoTexte'); if(z) majOrdoAnime(z, actives(), anim); };
   majTexte();
-  const bascule=id=>{ P.lignesOff.has(id)?P.lignesOff.delete(id):P.lignesOff.add(id); app.querySelector(`.ligne[data-id="${id}"]`)?.setAttribute('aria-pressed', !P.lignesOff.has(id)); majTexte(); };
+  const bascule=id=>{ P.lignesOff.has(id)?P.lignesOff.delete(id):P.lignesOff.add(id); app.querySelector(`.ligne[data-id="${id}"]`)?.setAttribute('aria-pressed', !P.lignesOff.has(id)); majTexte(true); };
+  // survol d'une ligne proposée : sa ligne d'ordonnance s'éclaire à côté
+  app.querySelectorAll('.ligne[data-id]').forEach(el=>{
+    const l=toutes.find(x=>x.id===el.dataset.id); if(!l) return;
+    const cles=new Set(blocsOrdo([l]).map(b=>b.titre));
+    const eclairer=on=>app.querySelectorAll('#ordoTexte .ol[data-k]').forEach(o=>o.classList.toggle('vise', on && cles.has(o.dataset.k)));
+    el.addEventListener('pointerenter', ()=>eclairer(true)); el.addEventListener('pointerleave', ()=>eclairer(false));
+    el.addEventListener('focusin', ()=>eclairer(true)); el.addEventListener('focusout', ()=>eclairer(false));
+  });
   app.querySelectorAll('button.ligne').forEach(b=>b.onclick=ev=>{ if(ev.target.closest('.vidal')) return; bascule(b.dataset.id); });
   app.querySelectorAll('[data-bascule]').forEach(b=>b.onclick=()=>bascule(b.dataset.bascule));
   app.querySelectorAll('[data-retirer]').forEach(b=>b.onclick=()=>{ P.ajouts=P.ajouts.filter(a=>a.id!==b.dataset.retirer); vOrdo(); });
@@ -2206,9 +2286,35 @@ function texteOrdo(lignes){
 }
 function htmlOrdo(lignes){
   if(!lignes.length) return '<p class="sous">Aucune ligne sélectionnée.</p>';
-  let h=blocsOrdo(lignes).map((b,i)=>`<div class="ol"><b>${i+1}/ ${esc(b.titre)}</b><span>${esc(b.pos)}</span>${b.horsAMM?'<span>Prescription hors autorisation de mise sur le marché.</span>':''}</div>`).join('');
-  if(lignes.some(l=>/^Antibioprophylaxie/.test(l.cat))) h+='<div class="ol"><span>Antibiotique à délivrer à l’unité.</span></div>';
+  let h=blocsOrdo(lignes).map((b,i)=>`<div class="ol" data-k="${esc(b.titre)}"><b>${i+1}/ ${esc(b.titre)}</b><span>${esc(b.pos)}</span>${b.horsAMM?'<span>Prescription hors autorisation de mise sur le marché.</span>':''}</div>`).join('');
+  if(lignes.some(l=>/^Antibioprophylaxie/.test(l.cat))) h+='<div class="ol" data-k="unite"><span>Antibiotique à délivrer à l’unité.</span></div>';
   return h;
+}
+/* Texte de l'ordonnance mis à jour sous les yeux : la ligne ajoutée apparaît et s'éclaire,
+   la ligne retirée s'efface, les autres glissent à leur nouvelle place, le cadre suit la hauteur. */
+function majOrdoAnime(z, lignes, anim){
+  const avant=new Map([...z.querySelectorAll('.ol[data-k]')].map(e=>[e.dataset.k, e]));
+  const pos=new Map([...avant].map(([k,e])=>[k, e.getBoundingClientRect()]));
+  const zr=z.getBoundingClientRect(), h0=z.offsetHeight;
+  z.innerHTML=htmlOrdo(lignes);
+  if(!anim || !MOTION || sansMouvement.matches) return;
+  const apres=new Set([...z.querySelectorAll('.ol[data-k]')].map(e=>e.dataset.k));
+  const h1=z.offsetHeight;
+  if(Math.abs(h1-h0)>1) MOTION.animate(z, {height:[h0+'px', h1+'px']}, {type:'spring', bounce:.15, visualDuration:.4}).finished.then(()=>{ z.style.height=''; }, ()=>{});
+  z.querySelectorAll('.ol[data-k]').forEach(e=>{
+    const r0=pos.get(e.dataset.k);
+    if(!r0){ e.classList.add('neuve'); MOTION.animate(e, {opacity:[0,1], y:[-10,0], scale:[.97,1]}, {type:'spring', bounce:.3, visualDuration:.4}); setTimeout(()=>e.classList.remove('neuve'), 1300); return; }
+    const dy=r0.top-e.getBoundingClientRect().top;
+    if(Math.abs(dy)>1) MOTION.animate(e, {y:[dy,0]}, {type:'spring', bounce:.2, visualDuration:.4});
+  });
+  avant.forEach((e,k)=>{
+    if(apres.has(k)) return;
+    const r=pos.get(k), fantome=e.cloneNode(true);
+    fantome.classList.add('fantome');
+    Object.assign(fantome.style, {top:(r.top-zr.top)+'px', left:(r.left-zr.left)+'px', width:r.width+'px'});
+    z.appendChild(fantome);
+    MOTION.animate(fantome, {opacity:[1,0], scale:[1,.96], x:[0,12]}, {duration:.2, ease:'easeIn'}).finished.then(()=>fantome.remove(), ()=>fantome.remove());
+  });
 }
 async function copierTexte(t){
   try{ await navigator.clipboard.writeText(t); return true; }
@@ -3701,6 +3807,29 @@ aller('accueil');
   document.addEventListener('touchend', () => { doigt = false; bouge = Date.now(); setTimeout(planifier, 60); }, {passive:true});
   document.addEventListener('touchcancel', () => { doigt = false; }, {passive:true});
   planifier();
+})();
+</script>
+<script>
+/* Fond vivant (ordinateur) : les nappes de couleur suivent doucement la souris,
+   et les cartes s'éclairent là où passe le pointeur. Rien sur écran tactile ni si
+   l'utilisateur a demandé de réduire les animations. */
+(function(){
+  const fin = matchMedia('(hover:hover) and (pointer:fine)'), calme = matchMedia('(prefers-reduced-motion:reduce)');
+  const deco = document.querySelector('.fond-deco'); if(!deco) return;
+  const CARTES = '.rubrique,.ligne,.mx-carte,.fav-carte,.mod-item,.outil,.tuile';
+  let ev = null, rq = 0;
+  addEventListener('pointermove', e => {
+    if(e.pointerType !== 'mouse' || !fin.matches || calme.matches) return;
+    ev = e;
+    if(rq) return;
+    rq = requestAnimationFrame(() => {
+      rq = 0;
+      deco.style.setProperty('--px', (ev.clientX / innerWidth * 2 - 1).toFixed(3));
+      deco.style.setProperty('--py', (ev.clientY / innerHeight * 2 - 1).toFixed(3));
+      const c = ev.target && ev.target.closest && ev.target.closest(CARTES);
+      if(c){ const r = c.getBoundingClientRect(); c.style.setProperty('--mx', Math.round(ev.clientX - r.left) + 'px'); c.style.setProperty('--my', Math.round(ev.clientY - r.top) + 'px'); }
+    });
+  }, {passive:true});
 })();
 </script>
 <script>

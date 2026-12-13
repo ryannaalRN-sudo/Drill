@@ -24,6 +24,23 @@ test('allergie aux pénicillines : pas d’amoxicilline', async ({ page }) => {
   await ouvrir(page);
   await page.evaluate(() => { P = nouveauP(); P.rep = { motif: 'avulsion_incluse', profil: 'adulte', allergies: ['peni'], atcd: ['aucun'], ttt: ['aucun'] }; P.i = 99; aller('prescri'); });
   await expect(page.locator('.v-ordo')).toBeVisible();
-  const lignes = await page.evaluate(() => [...document.querySelectorAll('.v-ordo .ordo-ligne b, .v-ordo .ligne-ordo b, .v-ordo li b')].map(x => x.textContent).join(' | '));
-  expect(lignes).not.toMatch(/amoxicilline/i);
+  const lignes = await page.locator('#ordoTexte .ol b').allTextContents();
+  expect(lignes.length).toBeGreaterThan(0);
+  expect(lignes.join(' | ')).not.toMatch(/amoxicilline/i);
+});
+
+test('décocher une ligne la retire du texte à recopier, la recocher la remet', async ({ page }) => {
+  await ouvrir(page);
+  await page.evaluate(() => { P = nouveauP(); P.rep = { motif: 'avulsion', profil: 'adulte', allergies: ['aucune'], atcd: ['ei_atcd'], ttt: ['aucun'] }; P.i = 99; aller('prescri'); });
+  const texte = page.locator('#ordoTexte');
+  await expect(texte).toContainText('Paracétamol');
+  const ligne = page.locator('button.ligne', { hasText: 'Paracétamol' }).first();
+  await ligne.click();
+  await expect(ligne).toHaveAttribute('aria-pressed', 'false');
+  await expect(texte).not.toContainText('Paracétamol');
+  await expect(texte.locator('.fantome')).toHaveCount(0, { timeout: 3000 });
+  await ligne.click();
+  await expect(texte).toContainText('Paracétamol');
+  const n = await texte.locator('.ol b').allTextContents();
+  expect(n.map(t => t.match(/^(\d+)\//)?.[1]).filter(Boolean)).toEqual(n.filter(t => /^\d+\//.test(t)).map((_, i) => String(i + 1)));
 });
