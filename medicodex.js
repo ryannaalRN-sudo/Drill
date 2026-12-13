@@ -259,18 +259,21 @@ document.addEventListener('click', ev => {
 }, true);
 
 /* ---------- Écran ---------- */
+/* Grand écran : les molécules du cabinet en cartes, avec leur classe */
+const SUGG_CLASSE_MX = { 'Amoxicilline': 'Antibiotique · pénicilline A', 'Amoxicilline acide clavulanique': 'Antibiotique · pénicilline + inhibiteur', 'Paracétamol': 'Antalgique de palier 1', 'Ibuprofène': 'Anti-inflammatoire non stéroïdien', 'Métronidazole': 'Antibiotique · nitro-imidazolé', 'Clarithromycine': 'Antibiotique · macrolide', 'Azithromycine': 'Antibiotique · macrolide', 'Aciclovir': 'Antiviral · herpès', 'Miconazole': 'Antifongique · candidose', 'Chlorhexidine': 'Antiseptique buccal' };
 const SUGG_MX = ['Amoxicilline', 'Amoxicilline acide clavulanique', 'Paracétamol', 'Ibuprofène', 'Métronidazole', 'Clarithromycine', 'Azithromycine', 'Aciclovir', 'Miconazole', 'Chlorhexidine'];
 const RUBRIQUES_MX = [['indications', 'Indications'], ['posologie', 'Posologie et mode d’administration'], ['contreIndications', 'Contre-indications'], ['precautions', 'Mises en garde et précautions'], ['interactions', 'Interactions'], ['grossesse', 'Grossesse et allaitement'], ['effets', 'Effets indésirables']];
 function vMedoc() {
   const calme = !!app.querySelector('.vue.v-medoc');
   const m = MX.cle && MXI ? MXI.mol.get(MX.cle) : null;
-  app.innerHTML = `<div class="vue v-medoc${m ? ' v-mx-fiche' : ''}${calme ? ' calme' : ''}">
+  app.innerHTML = `<div class="vue v-medoc${m ? ' v-mx-fiche' : ' v-mx-home'}${calme ? ' calme' : ''}">
     <header class="top">${m || MX.depuisScan ? `<button class="retour" id="mxRet">${ICO.retour}${MX.depuisScan ? 'Ordonnance scannée' : 'Recherche'}</button>` : `<div class="logo">${logo}Médicodex</div>`}</header>
     ${m ? ficheMX(m) : `<section class="accroche" style="padding:14px 0 10px"><h2>Une fiche par molécule</h2>
       <p class="sous" style="margin-top:6px">Toutes les spécialités, formes et posologies réunies. Données officielles de l’ANSM.</p></section>
       <label class="recherche">${ICO.loupe}<input id="mxQ" type="search" placeholder="Molécule, princeps ou générique" value="${esc(MX.q)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Rechercher un médicament"></label>
       <div id="mxScanZone">
         <button class="outil mx-scan" id="mxScan"><span class="ico l">${ICO_SCAN}</span><span><h3>Scanner une ordonnance</h3><p>La fiche de chaque médicament détecté</p></span><span class="fl">${ICO.fleche}</span></button>
+        ${GRAND() ? `<div class="mx-astuce"><p class="mx-astuce-t">Bon à savoir</p><ul><li>Tape la molécule ou le nom commercial : <i>Clamoxyl</i> ouvre l’amoxicilline.</li><li>Dans la fiche, saisis le poids de l’enfant : doses et volumes se calculent seuls.</li><li>Le RCP affiché est celui de la forme choisie.</li></ul><p class="mx-astuce-src">Base de données publique des médicaments (ANSM) · RCP · HAS 2026</p></div>` : ''}
         ${SC.depuisMx && SC.lignes.length ? `<button class="lien-scan" id="mxScanRep">${SC.lignes.length > 1 ? `Revoir les ${SC.lignes.length} médicaments scannés` : 'Revoir le médicament scanné'}</button>` : ''}
       </div>
       <div id="mxRes" class="mx-res"></div>`}
@@ -288,7 +291,9 @@ function vMedoc() {
       $('#mxScanZone').hidden = MX.q.trim().length >= 2;
       const res = chercherMX(MX.q);
       zone.innerHTML = MX.q.trim().length < 2
-        ? `<p class="groupe">Au cabinet dentaire</p><div class="mx-sugg">${SUGG_MX.map(s => `<button class="chip-pres" data-mxq="${esc(s)}">${esc(s)}</button>`).join('')}</div>`
+        ? (GRAND()
+          ? `<p class="groupe">Au cabinet dentaire</p><div class="mx-sugg-cartes">${SUGG_MX.map(s => `<button class="mx-carte mx-sugg-c" data-mxq="${esc(s)}"><span class="mx-pastille">${ICO_PILULE_MX}</span><span><b>${esc(s)}</b><small>${esc(SUGG_CLASSE_MX[s] || '')}</small></span></button>`).join('')}</div>`
+          : `<p class="groupe">Au cabinet dentaire</p><div class="mx-sugg">${SUGG_MX.map(s => `<button class="chip-pres" data-mxq="${esc(s)}">${esc(s)}</button>`).join('')}</div>`)
         : res.length ? res.map(x => {
             const marques = x.specs.filter(s => !estGeneriqueMX(x, s)).map(s => MEDS.titre(s.nom));
             const nbG = x.specs.length - marques.length;
@@ -305,6 +310,7 @@ function vMedoc() {
   }
   brancherFicheMX(m);
 }
+const ICO_PILULE_MX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="m8.9 8.9 6.2 6.2"/></svg>';
 const ICO_COPIE_MX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
 function schemasHTML(schemas, qui, kg, conc) {
   return schemas.filter(s => s.qui === qui).map(s => {
