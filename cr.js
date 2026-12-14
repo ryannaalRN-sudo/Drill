@@ -674,6 +674,8 @@ function crResultat() {
   </div>
   ${G ? '' : '<div class="barre-action"><div class="in"><button class="btn" id="crCopier">Copier le compte rendu</button></div></div>'}`;
   if (!CRS._calme) {
+    // la feuille sort comme d'une imprimante, puis la dent Drill la signe (coin haut droit)
+    if (MOTION && !sansMouvement.matches) $('#crApercu').classList.add('imprime');
     const items = [...app.querySelectorAll('#crApercu > *, #crApercu li')].slice(0, 18);
     anime(items, { opacity: [0, 1], y: [8, 0] }, { duration: .4, delay: MOTION ? MOTION.stagger(.025) : 0, ease: [.22, 1, .36, 1] });
   }
@@ -706,7 +708,11 @@ function crBrancherResultat() {
     const ok = await copierTexte(crTexte()), b = $('#crCopier');
     if (!ok) return toast('Copie impossible sur ce navigateur');
     toast('Compte rendu copié : colle-le dans le dossier du patient');
-    b.textContent = 'Copié ✓'; anime(b, { scale: [.95, 1.03, 1] }, { duration: .35 }); setTimeout(() => { if (b.isConnected) b.textContent = 'Copier le compte rendu'; }, 1800);
+    // le bouton devient une coche qui se trace, un reflet traverse la feuille copiée
+    const f = $('#crApercu'); if (f) { f.classList.remove('copie'); void f.offsetWidth; f.classList.add('copie'); }
+    b.classList.add('copie-ok'); b.innerHTML = `<span class="ok-ico">${ICO_COCHE}</span>Copié`;
+    anime(b, { scale: [.96, 1] }, { type: 'spring', bounce: .45, visualDuration: .3 });
+    clearTimeout(b._t); b._t = setTimeout(() => { if (b.isConnected) { b.classList.remove('copie-ok'); b.textContent = 'Copier le compte rendu'; } }, 2000);
   };
   $('#crAjoutActe').onclick = () => { CRS.actes.push({ id: null, dents: [], champs: {}, opts: {}, parDent: {}, optDents: {}, temp: false }); CRS.courant = CRS.actes.length - 1; CRS.ajout = true; CRS.i = 0; CRS.sens = 1; CRS.q = ''; vCR(); window.scrollTo(0, 0); };
   const formType = (nouveau) => {

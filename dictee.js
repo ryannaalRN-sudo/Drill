@@ -656,7 +656,7 @@ function dicStatut(type, liste) {
   const paires = (liste || []).slice(0, 2).map(x => `<b>${esc(x.avant)}</b> → <i>${esc(x.apres)}</i>`).join(', ') + ((liste || []).length > 2 ? '…' : '');
   s.className = 'dic-relu ' + type;
   if (type === 'corr') s.innerHTML = `<span class="dic-relu-ico">${ok}</span><span>Corrigé : ${paires}</span>`;
-  else if (type === 'ia') s.innerHTML = '<span class="dic-relu-pt"></span><span>L’IA relit avec le vocabulaire du métier…</span>';
+  else if (type === 'ia') s.innerHTML = dentSig('pense ia') + '<span>L’IA relit avec le vocabulaire du métier…</span>';
   else if (type === 'iaok') s.innerHTML = `<span class="dic-relu-ico">${ok}</span><span>Relu par l’IA${paires ? ' · ' + paires : ''}</span>`;
   else if (type === 'iarien') s.innerHTML = `<span class="dic-relu-ico">${ok}</span><span>Relu par l’IA</span>`;
   else s.innerHTML = '';
@@ -809,7 +809,7 @@ function dicteeOuvrir() {
     let R = loc;
     if (DIC.ia.R && DIC.ia.texte === texte) R = DIC.ia.R;   // déjà relu pendant la dictée
     else if (dicIA()) {
-      ok.disabled = true; ok.innerHTML = '<span class="roue"></span>L’IA relit ta dictée…';
+      ok.disabled = true; ok.innerHTML = dentSig('pense blanc') + 'L’IA relit ta dictée…';
       const att = DIC.ia.attente;
       const j = att && att.texte === texte ? await att.p : await dicAppelIA(texte);
       R = DICTEE.fusion(DICTEE.depuisIA(j), loc);
