@@ -1065,7 +1065,7 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
 @property --fond-b{syntax:'<color>';inherits:true;initial-value:rgba(28,111,216,.08)}
 @property --fond-c{syntax:'<color>';inherits:true;initial-value:rgba(91,79,217,.07)}
 html{background:var(--email)}
-body{background:transparent;--fond-a:rgba(43,208,176,.3);--fond-b:rgba(28,111,216,.15);--fond-c:rgba(91,79,217,.11);transition:--fond-a 1.2s ease,--fond-b 1.2s ease,--fond-c 1.2s ease}
+body{background:transparent;--fond-a:rgba(43,208,176,.3);--fond-b:rgba(28,111,216,.15);--fond-c:rgba(91,79,217,.11)}
 body[data-vue="cr"]{--fond-a:rgba(28,111,216,.22);--fond-b:rgba(43,208,176,.14);--fond-c:rgba(91,79,217,.09)}
 body[data-vue="ia"]{--fond-a:rgba(91,79,217,.22);--fond-b:rgba(43,208,176,.12);--fond-c:rgba(232,93,160,.08)}
 body[data-vue="modeles"]{--fond-a:rgba(232,160,40,.22);--fond-b:rgba(43,208,176,.12);--fond-c:rgba(232,93,117,.08)}
@@ -1440,8 +1440,8 @@ html.vt-theme::view-transition-new(root){z-index:2}
   -webkit-mask:var(--dent-masque) center/contain no-repeat;mask:var(--dent-masque) center/contain no-repeat;
   background:rgba(14,147,132,.2);background:color-mix(in srgb,var(--d2) 22%,transparent)}
 .dent-sig::before{content:"";position:absolute;inset:0;background:linear-gradient(165deg,var(--d1),var(--d2) 70%);transform-origin:50% 100%;transform:scaleY(var(--rempli));transition:transform .9s cubic-bezier(.22,1,.36,1)}
-.dent-sig::after{content:"";position:absolute;top:-10%;bottom:-10%;left:-70%;width:65%;background:linear-gradient(100deg,transparent 10%,rgba(255,255,255,.8) 50%,transparent 90%);opacity:0;pointer-events:none}
-.dent-sig.reflet::after{animation:dent-reflet 1s cubic-bezier(.45,0,.25,1) .2s}
+.dent-sig::after{content:"";position:absolute;top:-10%;bottom:-10%;left:-80%;width:75%;background:linear-gradient(100deg,transparent 5%,rgba(255,255,255,.95) 50%,transparent 95%);opacity:0;pointer-events:none}
+.dent-sig.reflet::after{animation:dent-reflet 1.2s cubic-bezier(.45,0,.25,1) .25s}
 .dent-sig.pense::after{animation:dent-reflet 1.5s cubic-bezier(.45,0,.25,1) infinite}
 .dent-sig.pense::before{animation:dent-niveau 1.5s cubic-bezier(.45,0,.55,1) infinite alternate}
 @keyframes dent-reflet{from{opacity:1;transform:translateX(0)}to{opacity:1;transform:translateX(320%)}}
@@ -1454,7 +1454,7 @@ html.vt-theme::view-transition-new(root){z-index:2}
 @keyframes dent-reflet-lent{0%{opacity:1;transform:translateX(0)}13%,100%{opacity:1;transform:translateX(320%)}}
 .affine .dent-sig,.dic-relu .dent-sig{width:11px;height:14px;margin:0 7px 0 2px}
 .btn .dent-sig{width:13px;height:16.5px;margin:0 9px 0 0;vertical-align:-3px}
-.prog-etapes li.but .dent-sig{width:12px;height:15px;--d1:#2FC7B0;--d1:color-mix(in srgb,var(--lagon) 65%,#fff);--d2:var(--lagon)}
+.prog-etapes li.but .dent-sig{width:14px;height:17.5px;--d1:#2FC7B0;--d1:color-mix(in srgb,var(--lagon) 65%,#fff);--d2:var(--lagon)}
 .prog-etapes li.but.cours{box-shadow:0 0 0 5px var(--lagon-pale)}
 @media (prefers-reduced-motion:reduce){.dent-sig::after{animation:none!important}.dent-sig.pense::before{animation:none}.dent-sig::before{transition:none}}
 /* Transitions entre écrans (View Transitions) : l'ancien écran s'efface par-dessus le nouveau,
@@ -1464,13 +1464,13 @@ html.vt-page::view-transition-old(vt-nav){display:none}
 html.vt-page::view-transition-new(vt-nav){animation:none}
 html.vt-page::view-transition-group(vt-nav){animation:none}
 html.vt-page::view-transition-new(root){animation:none}
-html.vt-page::view-transition-old(root){z-index:1;animation:vt-sortie .24s cubic-bezier(.4,0,.6,1) both}
-@keyframes vt-sortie{to{opacity:0;transform:translateY(-10px)}}
+html.vt-page::view-transition-old(root){z-index:1;animation:vt-sortie .3s cubic-bezier(.4,0,.6,1) both}
+@keyframes vt-sortie{to{opacity:0}}
 html.vt-page::view-transition-group(vt-carte){z-index:2;animation:none}
 html.vt-page::view-transition-old(vt-carte){animation:vt-souleve .3s cubic-bezier(.22,1,.36,1) both}
 @keyframes vt-souleve{to{opacity:0;transform:scale(1.06)}}
-html.vt-page::view-transition-group(vt-titre){z-index:3;animation-duration:.44s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
-html.vt-page::view-transition-old(vt-titre),html.vt-page::view-transition-new(vt-titre){animation-duration:.44s;height:100%;object-fit:contain;object-position:left center}
+html.vt-page::view-transition-group(vt-titre){z-index:3;animation-duration:.66s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
+html.vt-page::view-transition-old(vt-titre),html.vt-page::view-transition-new(vt-titre){animation-duration:.66s;height:100%;object-fit:contain;object-position:left center}
 html.vt-page::view-transition-old(vt-titre):only-child{animation:vt-souleve .3s cubic-bezier(.22,1,.36,1) both}
 @media screen{
 :root[data-theme="sombre"]{
@@ -1627,12 +1627,33 @@ function anime(el, valeurs, options){
    Navigation
 --------------------------------------------------------- */
 let vue = 'accueil';
+/* Les halos du fond changent de couleur selon l'écran : fondu des couleurs en 1,6 s, calculé image par image
+   (la transition CSS des variables de couleur est saccadée ou instantanée sur iPhone) */
+const FOND_VARS = ['--fond-a','--fond-b','--fond-c'];
+const rgbaFond = c => { const m = String(c).match(/-?[\d.]+/g); return m && m.length>=3 ? [+m[0], +m[1], +m[2], m[3]!=null ? +m[3] : 1] : null; };
+function effacerFond(){ const d=document.querySelector('.fond-deco'); if(changerFond.anim) changerFond.anim.stop(); changerFond.anim=null; if(d) FOND_VARS.forEach(k=>d.style.removeProperty(k)); }
+function changerFond(v){
+  const b = document.body, d = document.querySelector('.fond-deco');
+  if(b.dataset.vue === v) return;
+  const avant = d ? FOND_VARS.map(k=>getComputedStyle(d).getPropertyValue(k).trim()) : [];
+  b.dataset.vue = v;
+  if(!d || !MOTION || sansMouvement.matches || !avant[0]){ effacerFond(); return; }
+  if(changerFond.anim) changerFond.anim.stop();
+  FOND_VARS.forEach(k=>d.style.removeProperty(k));
+  const apres = FOND_VARS.map(k=>getComputedStyle(b).getPropertyValue(k).trim());
+  const A = avant.map(rgbaFond), B = apres.map(rgbaFond);
+  if(A.some(x=>!x) || B.some(x=>!x)) return;
+  const poser = t => FOND_VARS.forEach((k,i)=>d.style.setProperty(k, `rgba(${A[i].slice(0,3).map((x,j)=>Math.round(x+(B[i][j]-x)*t)).join(',')},${(A[i][3]+(B[i][3]-A[i][3])*t).toFixed(3)})`));
+  poser(0);
+  changerFond.anim = MOTION.animate(0, 1, {duration:1.6, ease:[.4,0,.2,1], onUpdate:poser, onComplete:()=>{ changerFond.anim=null; FOND_VARS.forEach(k=>d.style.removeProperty(k)); }});
+}
+document.addEventListener('drill-theme', effacerFond);
 function aller(v){
   vue = v;
   const onglets=[...document.querySelectorAll('.onglet')];
   onglets.forEach(b=>b.setAttribute('aria-current', b.dataset.vue===v ? 'page':'false'));
   placerIndic(onglets.findIndex(b=>b.dataset.vue===v), v==='ia');
-  document.body.dataset.vue = v;   // la bulle de l'assistant se cache dans Prescri'Dent et dans l'assistant
+  changerFond(v);   // couleurs des halos ; la bulle de l'assistant se cache dans Prescri'Dent et dans l'assistant
   vPrescri.vu = null; animerProgression.prec = null;
   // iOS : fermer le clavier avant de changer d'écran, sinon les barres fixes peuvent rester décalées
   if(document.activeElement && document.activeElement!==document.body) document.activeElement.blur();
@@ -1818,7 +1839,7 @@ const RAPPELS = [
   {s:'CCAM', t:'Avulsions sur arcade dans la même séance : un seul code pour toutes les dents.', l:'Ouvrir le Codage express', go:()=>{ C.q=''; C.cat='Chirurgie'; aller('code'); }},
   {s:'CCAM', t:'Dents de sagesse retenues ou à l’état de germe, dans la même séance : un seul code pour toutes.', l:'Ouvrir le Codage express', go:()=>{ C.q=''; C.cat='Chirurgie'; aller('code'); }},
   {s:'CCAM', t:'Radios rétroalvéolaires : un secteur, c’est 1 à 3 dents contiguës. 14 secteurs au maximum.', l:'Ouvrir le Codage express', go:()=>{ C.q=''; C.cat='Radiologie'; aller('code'); }},
-  {s:'Astuce', t:'Dicte ton compte rendu : les mots du métier se corrigent pendant que tu parles.', l:'Nouveau compte rendu', go:()=>{ CRS=nouveauCR(); aller('cr'); }},
+  {s:'Astuce', t:'Dicte ton compte rendu : la terminologie dentaire est reconnue et corrigée en temps réel.', l:'Nouveau compte rendu', go:()=>{ CRS=nouveauCR(); aller('cr'); }},
   {s:'Astuce', t:'Enregistre un compte rendu terminé comme type : la prochaine fois, change la dent et copie.', l:'Mes comptes rendus types', go:()=>{ if(matchMedia('(min-width:768px)').matches){ MOD.onglet='cr'; aller('modeles'); } else ouvrirCRTypes(); }},
   {s:'Astuce', t:'Le Scanner lit l’ordonnance du patient et signale ce qui compte avant ton geste.', l:'Ouvrir le Scanner', go:()=>aller('scan')},
   {s:'Astuce', t:'Le Médicodex calcule les posologies au poids et réunit formes et contre-indications.', l:'Ouvrir le Médicodex', go:()=>aller('medoc')},
@@ -1939,7 +1960,7 @@ function changerTheme(c, src){
   const t = document.startViewTransition(go);
   t.ready.then(()=>{
     if(THEME.actuel() === avant) return;
-    html.animate({clipPath:[`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`]}, {duration:680, easing:'cubic-bezier(.65,0,.35,1)', pseudoElement:'::view-transition-new(root)'});
+    html.animate({clipPath:[`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`]}, {duration:950, easing:'cubic-bezier(.65,0,.35,1)', pseudoElement:'::view-transition-new(root)'});
   }).catch(()=>{});
   t.finished.finally(()=>html.classList.remove('vt-theme'));
 }

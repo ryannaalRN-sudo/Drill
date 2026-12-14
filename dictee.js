@@ -656,7 +656,7 @@ function dicStatut(type, liste) {
   const paires = (liste || []).slice(0, 2).map(x => `<b>${esc(x.avant)}</b> → <i>${esc(x.apres)}</i>`).join(', ') + ((liste || []).length > 2 ? '…' : '');
   s.className = 'dic-relu ' + type;
   if (type === 'corr') s.innerHTML = `<span class="dic-relu-ico">${ok}</span><span>Corrigé : ${paires}</span>`;
-  else if (type === 'ia') s.innerHTML = dentSig('pense ia') + '<span>L’IA relit avec le vocabulaire du métier…</span>';
+  else if (type === 'ia') s.innerHTML = dentSig('pense ia') + '<span>L’IA relit avec la terminologie dentaire…</span>';
   else if (type === 'iaok') s.innerHTML = `<span class="dic-relu-ico">${ok}</span><span>Relu par l’IA${paires ? ' · ' + paires : ''}</span>`;
   else if (type === 'iarien') s.innerHTML = `<span class="dic-relu-ico">${ok}</span><span>Relu par l’IA</span>`;
   else s.innerHTML = '';
@@ -752,7 +752,7 @@ function dicteeOuvrir() {
       <div class="dic-zone"><div class="dic-fond" aria-hidden="true"></div><textarea class="dic-texte" rows="3" spellcheck="false" placeholder="Ex. Avulsion de la 36 sous tronculaire, articaïne, deux carpules, alvéolectomie, trois points résorbables, pas de prescription, contrôle à J7."></textarea></div>
       <p class="dic-relu" aria-live="polite"></p>
       <div class="dic-compris" aria-live="polite"></div>
-      <div class="dic-pied"><button class="btn" id="dicOk" disabled>Créer le compte rendu</button><p class="dic-note">${navigator.onLine ? 'Les mots du métier sont corrigés pendant que tu parles, puis l’IA relit ta dictée.' : 'Hors connexion : correction et analyse sur l’appareil.'}</p></div>
+      <div class="dic-pied"><button class="btn" id="dicOk" disabled>Créer le compte rendu</button><p class="dic-note">${navigator.onLine ? 'La terminologie dentaire est corrigée en temps réel, puis l’IA relit ta dictée.' : 'Hors connexion : correction et analyse sur l’appareil.'}</p></div>
     </div>`;
   document.body.appendChild(el);
   document.body.classList.add('dic-ouverte');
