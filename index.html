@@ -1969,7 +1969,7 @@ function menuTheme(src){
   const m = document.createElement('div');
   m.className = 'theme-menu'; m.setAttribute('role', 'menu');
   const c = THEME.choix();
-  const L = [['auto','Automatique','Comme ton téléphone ou ton ordinateur'],['clair','Clair',''],['sombre','Sombre','Bleu nuit, reposant le soir']];
+  const L = [['auto','Automatique','Comme ton téléphone ou ton ordinateur'],['clair','Clair',''],['sombre','Sombre','']];
   m.innerHTML = `<p class="theme-titre">Apparence</p>` + L.map(([v,t,d])=>`<button role="menuitemradio" aria-checked="${c===v}" data-t="${v}"><span class="theme-i">${THEME_ICO[v]}</span><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><span class="theme-ok">${ICO_COCHE}</span></button>`).join('');
   document.body.appendChild(m);
   const r = src.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
