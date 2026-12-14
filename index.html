@@ -1264,8 +1264,29 @@ body.dic-ouverte{overflow:hidden}
 .dic-etat{margin:0;font-size:.86rem;font-weight:700;color:var(--encre-2);text-align:center}
 .dictee.ecoute .dic-etat{color:#C3343A}
 .dic-sans{margin:14px 0 4px;padding:10px 12px;border-radius:12px;background:var(--cr-pale);color:var(--cr);font-weight:600;text-align:left}
-.dic-texte{display:block;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--trait);background:#FBFDFD;color:var(--encre);font:inherit;font-size:1rem;line-height:1.45;resize:vertical;min-height:100px}
+/* zone de texte : un fond identique derrière le texte, qui surligne les mots du métier et les corrections */
+.dic-zone{position:relative;margin-top:12px;border-radius:16px;background:#FBFDFD}
+.dic-fond,.dic-texte{box-sizing:border-box;padding:12px 14px;font:inherit;font-size:1rem;line-height:1.45;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4}
+.dic-fond{position:absolute;inset:0;border:1.5px solid transparent;border-radius:16px;color:transparent;overflow:hidden;pointer-events:none}
+.dic-texte{position:relative;display:block;width:100%;margin:0;border-radius:16px;border:1.5px solid var(--trait);background:transparent;color:var(--encre);resize:none;overflow:hidden;min-height:100px}
 .dic-texte:focus{outline:none;border-color:var(--cr);box-shadow:0 0 0 4px var(--cr-pale)}
+.dic-m{color:transparent;background:none;border-radius:4px}
+.dic-m.terme{background:linear-gradient(to top,rgba(28,111,216,.2) 0,rgba(28,111,216,.2) .34em,transparent .34em)}
+.dic-m.corr{background:rgba(14,147,132,.2);box-shadow:0 0 0 2px rgba(14,147,132,.2);animation:dicCorr 2.2s cubic-bezier(.2,.7,.3,1) both}
+@keyframes dicCorr{0%{background-color:rgba(14,147,132,.62);box-shadow:0 0 0 6px rgba(14,147,132,.28)}22%{background-color:rgba(14,147,132,.42);box-shadow:0 0 0 3px rgba(14,147,132,.22)}100%{background-color:rgba(14,147,132,.14);box-shadow:0 0 0 2px rgba(14,147,132,0)}}
+.dic-fantome{position:absolute;z-index:3;pointer-events:none;padding:1px 7px;border-radius:999px;background:#FFF1F1;color:#C3343A;font-size:.78rem;font-weight:700;line-height:1.4;white-space:nowrap;text-decoration:line-through;text-decoration-thickness:1.5px;box-shadow:0 4px 12px -4px rgba(195,52,58,.35);animation:dicFantome 1.45s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes dicFantome{0%{opacity:0;transform:translateY(10px) scale(.9)}14%{opacity:1;transform:translateY(0) scale(1)}55%{opacity:1;transform:translateY(-4px)}100%{opacity:0;transform:translateY(-20px)}}
+.dic-relu{display:flex;align-items:center;gap:7px;margin:8px 2px 0;font-size:.8rem;font-weight:600;color:var(--encre-2);line-height:1.35}
+.dic-relu:empty{display:none}
+.dic-relu b{color:#C3343A;font-weight:700;text-decoration:line-through;text-decoration-thickness:1.5px}
+.dic-relu i{font-style:normal;font-weight:800;color:#0B7A6E}
+.dic-relu-ico{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#0E9384;color:#fff}
+.dic-relu.ia .dic-relu-ico,.dic-relu.iaok .dic-relu-ico,.dic-relu.iarien .dic-relu-ico{background:var(--ia)}
+.dic-relu-ico svg{width:11px;height:11px}
+.dic-relu-pt{flex:none;width:10px;height:10px;margin:0 4px;border-radius:50%;background:var(--ia);animation:dicPt 1s ease-in-out infinite}
+@keyframes dicPt{0%,100%{transform:scale(.6);opacity:.45}50%{transform:scale(1.15);opacity:1}}
+.dic-relu.ia{color:#4B43B8}
+.dic-ia{text-transform:none;letter-spacing:0;font-weight:700;color:var(--ia)}
 .dic-compris{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .dic-compris-t{width:100%;margin:0 0 2px;font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--encre-2)}
 .dic-p{padding:5px 11px;border-radius:999px;font-size:.8rem;font-weight:700;background:var(--email);color:var(--encre)}
@@ -1281,7 +1302,7 @@ body.dic-ouverte{overflow:hidden}
   .dictee{align-items:center;padding:24px}
   .dic-feuille{border-radius:26px;padding:24px 28px;box-shadow:0 30px 80px -20px rgba(15,42,51,.4)}
 }
-@media (prefers-reduced-motion:reduce){.dictee.ecoute .dic-onde{animation:none;opacity:.4;transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){.dictee.ecoute .dic-onde{animation:none;opacity:.4;transform:scale(1.3)}.dic-m.corr,.dic-relu-pt{animation:none}}
 /* Hors connexion */
 .reseau{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:calc(12px + env(safe-area-inset-right));z-index:19;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(255,248,235,.92);color:#8A4B00;border:1px solid #F3D9A8;font-weight:700;font-size:.78rem;box-shadow:0 6px 18px -8px rgba(138,75,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none}
 .reseau[hidden]{display:none}
@@ -3688,6 +3709,7 @@ aller('accueil');
 <script src="has.js"></script>
 <script src="cr-actes.js"></script>
 <script src="cr.js"></script>
+<script src="lexique.js"></script>
 <script src="dictee.js"></script>
 <script src="lecteur-pdf.js"></script>
 <script>

@@ -274,7 +274,8 @@
     return String(texte || '').split(/[.;!?\n]+|\s(?:puis|ensuite|apres ca|après ça|après cela|et aussi|également)\s/i).map(x => x.trim()).filter(Boolean);
   }
   function analyser(texte) {
-    const brut = String(texte || '');
+    // les mots du métier mal entendus sont d'abord rendus (« huit Car pull » → « huit carpules »)
+    const brut = window.LEXIQUE ? LEXIQUE.corriger(String(texte || '')).texte : String(texte || '');
     const morceaux = decouper(brut);
     const blocs = morceaux.map(m => ({ txt: m, t: chiffres(nD(m)) }));
     const tout = chiffres(nD(brut));
@@ -547,10 +548,197 @@
 
 /* =====================================================================
    Fenêtre de dictée
+   ---------------------------------------------------------------------
+   Pendant qu'on parle, les mots du métier mal entendus sont corrigés
+   sous les yeux : le mot corrigé s'allume, l'ancien s'envole barré, et
+   les termes reconnus sont soulignés. Après une courte pause, l'IA relit
+   la dictée avec le lexique (corrections montrées de la même façon) ;
+   son analyse est gardée pour « Créer le compte rendu ».
    ===================================================================== */
 const ICO_MICRO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
-const DIC = { reco: null, ecoute: false, fixe: '', provisoire: '', el: null };
+const DIC = { reco: null, ecoute: false, fixe: '', provisoire: '', queue: '', el: null, maj: null, flash: [], faites: [], refus: new Set(), minSaisie: null,
+  ia: { seq: 0, texte: '', R: null, attente: null, minuteur: null } };
 const dicteeDispo = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+const dicIA = () => navigator.onLine && typeof IA_URL !== 'undefined' && !!IA_URL;
+const dicNorm = s => window.LEXIQUE ? LEXIQUE.norm(s) : String(s).toLowerCase();
+
+/* ---------- Remplacer des passages du texte en gardant les repères (curseur, éclats) ---------- */
+function dicRemplacer(t, liste) {
+  liste = liste.slice().sort((a, b) => a.debut - b.debut).filter((x, i, L) => !i || x.debut >= L[i - 1].fin);
+  let out = '', pos = 0; const flash = [], pas = [];
+  liste.forEach(x => {
+    out += t.slice(pos, x.debut);
+    const debut = out.length; out += x.apres;
+    flash.push({ debut, fin: out.length, avant: x.avant });
+    pas.push({ a: x.debut, b: x.fin, d: x.apres.length - (x.fin - x.debut), fin: out.length });
+    pos = x.fin;
+  });
+  out += t.slice(pos);
+  const decal = p => { let d = 0; for (const s of pas) { if (p >= s.b) d += s.d; else if (p > s.a) return s.fin; } return p + d; };
+  return { texte: out, flash, decal, change: liste.length > 0 };
+}
+// le texte écrit dans la zone : pendant l'écoute, la partie fixée + ce qui s'entend encore
+function dicEcrire(t) {
+  const zone = DIC.el && DIC.el.querySelector('.dic-texte'); if (!zone) return;
+  if (DIC.ecoute) { DIC.fixe = t; zone.value = t + (DIC.provisoire ? ' ' + DIC.provisoire : ''); }
+  else { DIC.fixe = t; zone.value = t; }
+}
+// applique des corrections au texte courant, garde le curseur, puis les montre
+function dicAppliquer(liste, source) {
+  const zone = DIC.el && DIC.el.querySelector('.dic-texte'); if (!zone || !liste.length) return 0;
+  liste = liste.filter(x => !DIC.refus.has(dicNorm(x.avant)));
+  if (!liste.length) return 0;
+  const base = DIC.ecoute ? DIC.fixe : zone.value;
+  const focus = document.activeElement === zone, c0 = zone.selectionStart, c1 = zone.selectionEnd;
+  const r = dicRemplacer(base, liste); if (!r.change) return 0;
+  DIC.flash = DIC.flash.map(f => ({ ...f, debut: r.decal(f.debut), fin: r.decal(f.fin) }));
+  dicEcrire(r.texte);
+  if (focus && !DIC.ecoute) try { zone.setSelectionRange(r.decal(c0), r.decal(c1)); } catch (e) {}
+  r.flash.forEach(f => { DIC.faites.push({ avant: f.avant, apres: r.texte.slice(f.debut, f.fin) }); });
+  dicPeindre(r.flash);
+  dicStatut(source === 'ia' ? 'iaok' : 'corr', r.flash.map(f => ({ avant: f.avant, apres: r.texte.slice(f.debut, f.fin) })));
+  if (DIC.maj) DIC.maj();
+  return r.flash.length;
+}
+// correction sur l'appareil : tout le texte fixé, ou (en tapant) sauf le mot en cours
+function dicCorrigerLocal(tout) {
+  const zone = DIC.el && DIC.el.querySelector('.dic-texte'); if (!zone || !window.LEXIQUE) return 0;
+  const t = DIC.ecoute ? DIC.fixe : zone.value;
+  let lim = -1;
+  if (!tout && !DIC.ecoute && document.activeElement === zone) {
+    lim = zone.selectionEnd;
+    while (lim > 0 && /[\p{L}'’-]/u.test(t[lim - 1])) lim--;
+  }
+  const liste = LEXIQUE.corriger(t).origine.filter(x => x.corr && (lim < 0 || x.f <= lim || x.d > zone.selectionEnd))
+    .map(x => ({ debut: x.d, fin: x.f, avant: x.avant, apres: x.apres }));
+  return dicAppliquer(liste, 'local');
+}
+
+/* ---------- Le fond de la zone : termes soulignés, corrections allumées ---------- */
+function dicPeindre(nouveaux) {
+  const el = DIC.el; if (!el) return;
+  const zone = el.querySelector('.dic-texte'), fond = el.querySelector('.dic-fond'); if (!zone || !fond) return;
+  zone.style.height = 'auto';
+  zone.style.height = (zone.scrollHeight + 3) + 'px';
+  const t = zone.value, maintenant = performance.now(), DUREE = 2200;
+  (nouveaux || []).forEach(f => DIC.flash.push({ ...f, t0: maintenant, neuf: true }));
+  DIC.flash = DIC.flash.filter(f => maintenant - f.t0 < DUREE && f.fin <= t.length && f.debut < f.fin);
+  let spans = window.LEXIQUE ? LEXIQUE.corriger(t).origine.filter(x => !x.corr).map(x => ({ d: x.d, f: x.f, k: 'terme' })) : [];
+  DIC.flash.forEach(x => { spans = spans.filter(s => s.f <= x.debut || s.d >= x.fin); spans.push({ d: x.debut, f: x.fin, k: 'corr', x }); });
+  spans.sort((a, b) => a.d - b.d);
+  let h = '', p = 0;
+  spans.forEach((s, i) => {
+    if (s.d < p) return;
+    const age = s.x ? Math.round(maintenant - s.x.t0) : 0;
+    h += esc(t.slice(p, s.d)) + `<mark class="dic-m ${s.k}"${s.x ? ` data-i="${i}" style="animation-delay:-${age}ms"` : ''}>${esc(t.slice(s.d, s.f))}</mark>`;
+    if (s.x) s.x.i = i;
+    p = s.f;
+  });
+  fond.innerHTML = h + esc(t.slice(p)) + '​';
+  // l'ancien mot s'envole, barré, au-dessus du mot corrigé
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  DIC.flash.filter(f => f.neuf).forEach(f => {
+    f.neuf = false;
+    const m = fond.querySelector(`mark[data-i="${f.i}"]`); if (!m || !f.avant || calme) return;
+    const g = document.createElement('span');
+    g.className = 'dic-fantome'; g.textContent = f.avant;
+    g.style.left = Math.max(4, m.offsetLeft) + 'px'; g.style.top = (m.offsetTop - 15) + 'px';
+    el.querySelector('.dic-zone').appendChild(g);
+    setTimeout(() => g.remove(), 1500);
+  });
+  if (DIC.flash.length) { clearTimeout(DIC.repeint); DIC.repeint = setTimeout(() => dicPeindre(), DUREE + 60); }
+}
+
+/* ---------- La ligne d'état sous la zone ---------- */
+function dicStatut(type, liste) {
+  const s = DIC.el && DIC.el.querySelector('.dic-relu'); if (!s) return;
+  const ok = typeof ICO_COCHE !== 'undefined' ? ICO_COCHE : '✓';
+  const paires = (liste || []).slice(0, 2).map(x => `<b>${esc(x.avant)}</b> → <i>${esc(x.apres)}</i>`).join(', ') + ((liste || []).length > 2 ? '…' : '');
+  s.className = 'dic-relu ' + type;
+  if (type === 'corr') s.innerHTML = `<span class="dic-relu-ico">${ok}</span><span>Corrigé : ${paires}</span>`;
+  else if (type === 'ia') s.innerHTML = '<span class="dic-relu-pt"></span><span>L’IA relit avec le vocabulaire du métier…</span>';
+  else if (type === 'iaok') s.innerHTML = `<span class="dic-relu-ico">${ok}</span><span>Relu par l’IA${paires ? ' · ' + paires : ''}</span>`;
+  else if (type === 'iarien') s.innerHTML = `<span class="dic-relu-ico">${ok}</span><span>Relu par l’IA</span>`;
+  else s.innerHTML = '';
+  if (typeof anime === 'function' && s.firstChild) anime(s, { opacity: [0, 1], y: [4, 0] }, { duration: .25 });
+}
+
+/* ---------- Relecture par l'IA, après une pause ---------- */
+async function dicAppelIA(texte) {
+  try {
+    const ctrl = new AbortController(), minuteur = setTimeout(() => ctrl.abort(), 9000);
+    const r = await fetch(IA_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+      body: JSON.stringify({ mode: 'dictee', texte, catalogue: DICTEE.catalogue(), lexique: window.LEXIQUE ? LEXIQUE.pourIA() : '' }) }).finally(() => clearTimeout(minuteur));
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+// une correction de l'IA n'est prise que si elle ressemble à un mot mal entendu
+function dicPaireOk(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  a = a.trim(); b = b.trim();
+  if (!a || !b || a === b || a.length > 60 || b.length > 60 || /[\n.;!?]/.test(a)) return false;
+  // jamais les nombres ni les dents : ils restent écrits exactement comme dits
+  const nombres = s => (dicNorm(s).match(/\d+|\b(zero|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante|cent|cents|mille|demie?)\b/g) || []).join(',');
+  if (nombres(a) !== nombres(b)) return false;
+  if (!window.LEXIQUE) return true;
+  const na = LEXIQUE.norm(a).split(' ').length, nb = LEXIQUE.norm(b).split(' ').length;
+  if (nb > na + 2 || na > nb + 4) return false;
+  const ka = LEXIQUE.cle(a), kb = LEXIQUE.cle(b);
+  return LEXIQUE._lev(ka, kb, 99) <= Math.max(3, Math.ceil(Math.max(ka.length, kb.length) * .5));
+}
+function dicPlanifierIA(delai) {
+  clearTimeout(DIC.ia.minuteur);
+  if (!dicIA() || !DIC.el) return;
+  DIC.ia.minuteur = setTimeout(dicRelireIA, delai == null ? 1600 : delai);
+}
+async function dicRelireIA() {
+  const el = DIC.el; if (!el) return;
+  const zone = el.querySelector('.dic-texte');
+  if (DIC.ecoute && DIC.provisoire) { dicPlanifierIA(900); return; }   // encore en train de parler
+  const texte = (DIC.ecoute ? DIC.fixe : zone.value).trim();
+  if (texte.length < 12 || texte === DIC.ia.texte || (DIC.ia.attente && DIC.ia.attente.texte === texte)) return;
+  const seq = ++DIC.ia.seq;
+  dicStatut('ia');
+  const p = dicAppelIA(texte);
+  DIC.ia.attente = { texte, p };
+  const j = await p;
+  if (seq !== DIC.ia.seq || DIC.el !== el) return;
+  DIC.ia.attente = null;
+  if (!j || !Array.isArray(j.actes)) { dicStatut(''); return; }
+  // les mots corrigés par l'IA, retrouvés dans le texte actuel (on a pu continuer à parler)
+  const actuel = DIC.ecoute ? DIC.fixe : zone.value, liste = [];
+  const lettre = /[\p{L}\p{N}]/u;
+  (Array.isArray(j.corrections) ? j.corrections : []).slice(0, 20).forEach(c => {
+    if (!c || !dicPaireOk(c.avant, c.apres)) return;
+    const avant = c.avant.trim(), apres = c.apres.trim();
+    const rx = new RegExp(avant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'); let m;
+    while ((m = rx.exec(actuel))) {
+      const d = m.index, f = d + m[0].length;
+      if (lettre.test(actuel[d - 1] || '') || lettre.test(actuel[f] || '')) continue;
+      if (liste.some(x => d < x.fin && f > x.debut)) continue;
+      liste.push({ debut: d, fin: f, avant: m[0], apres });
+    }
+  });
+  const n = dicAppliquer(liste, 'ia');
+  if (!n) dicStatut('iarien');
+  const fin = (DIC.ecoute ? DIC.fixe : zone.value).trim();
+  const ia = DICTEE.depuisIA(j);
+  DIC.ia.texte = fin; DIC.ia.R = ia ? DICTEE.fusion(ia, DICTEE.analyser(fin)) : null;
+  if (DIC.maj) DIC.maj();
+}
+// l'analyse de l'IA, même un peu ancienne, complétée de ce qui a été dit depuis
+function dicAnalyse(txt) {
+  const loc = DICTEE.analyser(txt);
+  const R0 = DIC.ia.R; if (!R0) return { R: loc, ia: false };
+  if (DIC.ia.texte === txt.trim()) return { R: R0, ia: true };
+  const R = DICTEE.fusion(JSON.parse(JSON.stringify(R0)), loc);
+  loc.actes.forEach(a => { if (!R.actes.some(x => x.id === a.id)) R.actes.push(a); });
+  if (!(R.anesth && R.anesth.aucune) && !(loc.anesth && loc.anesth.aucune)) R.anesth = { ...(R.anesth || {}), ...(loc.anesth || {}) };
+  if (loc.presc) R.presc = loc.presc;
+  return { R, ia: false };
+}
+
 function dicteeOuvrir() {
   if (DIC.el) return;
   const el = document.createElement('div');
@@ -561,31 +749,47 @@ function dicteeOuvrir() {
       <div class="dic-tete"><p class="dic-titre">${ICO_MICRO}Dicter le compte rendu</p><button class="dic-x" aria-label="Fermer">×</button></div>
       <p class="dic-aide">Dis l’acte, les dents, l’anesthésie et les gestes, comme à un collègue. <b>Ne dis pas le nom du patient.</b></p>
       ${micro ? `<div class="dic-micro-zone"><button class="dic-micro" aria-pressed="false" aria-label="Parler"><span class="dic-onde"></span><span class="dic-onde"></span><span class="dic-onde"></span>${ICO_MICRO}</button><p class="dic-etat">Touche le micro et parle</p></div>` : `<p class="dic-etat dic-sans">Ton navigateur ne gère pas la dictée ici : touche la zone ci-dessous et utilise le micro du clavier.</p>`}
-      <textarea class="dic-texte" rows="4" placeholder="Ex. Avulsion de la 36 sous tronculaire, articaïne, deux carpules, alvéolectomie, trois points résorbables, pas de prescription, contrôle à J7."></textarea>
+      <div class="dic-zone"><div class="dic-fond" aria-hidden="true"></div><textarea class="dic-texte" rows="3" spellcheck="false" placeholder="Ex. Avulsion de la 36 sous tronculaire, articaïne, deux carpules, alvéolectomie, trois points résorbables, pas de prescription, contrôle à J7."></textarea></div>
+      <p class="dic-relu" aria-live="polite"></p>
       <div class="dic-compris" aria-live="polite"></div>
-      <div class="dic-pied"><button class="btn" id="dicOk" disabled>Créer le compte rendu</button><p class="dic-note">${navigator.onLine ? 'L’IA relit ta dictée avant de remplir le compte rendu.' : 'Hors connexion : analyse sur l’appareil seulement.'}</p></div>
+      <div class="dic-pied"><button class="btn" id="dicOk" disabled>Créer le compte rendu</button><p class="dic-note">${navigator.onLine ? 'Les mots du métier sont corrigés pendant que tu parles, puis l’IA relit ta dictée.' : 'Hors connexion : correction et analyse sur l’appareil.'}</p></div>
     </div>`;
   document.body.appendChild(el);
   document.body.classList.add('dic-ouverte');
-  DIC.el = el; DIC.fixe = ''; DIC.provisoire = '';
+  DIC.el = el; DIC.fixe = ''; DIC.provisoire = ''; DIC.flash = []; DIC.faites = []; DIC.refus = new Set();
+  clearTimeout(DIC.ia.minuteur); DIC.ia = { seq: DIC.ia.seq + 1, texte: '', R: null, attente: null, minuteur: null };
   const zone = el.querySelector('.dic-texte'), ok = el.querySelector('#dicOk');
   const maj = () => {
-    const R = DICTEE.analyser(zone.value);
+    const { R, ia } = dicAnalyse(zone.value);
     const P = DICTEE.resume(R);
     const c = el.querySelector('.dic-compris');
     const avant = new Set([...c.querySelectorAll('span')].map(s => s.textContent));
-    c.innerHTML = P.length ? `<p class="dic-compris-t">Compris</p>${P.map(x => `<span class="dic-p dic-${x.k}">${esc(x.t)}</span>`).join('')}` : '';
-    if (typeof anime === 'function') c.querySelectorAll('span').forEach(s => { if (!avant.has(s.textContent)) anime(s, { opacity: [0, 1], scale: [.85, 1] }, { type: 'spring', visualDuration: .3, bounce: .35 }); });
+    c.innerHTML = P.length ? `<p class="dic-compris-t">Compris${ia ? ' <span class="dic-ia">· relu par l’IA</span>' : ''}</p>${P.map(x => `<span class="dic-p dic-${x.k}">${esc(x.t)}</span>`).join('')}` : '';
+    if (typeof anime === 'function') c.querySelectorAll('.dic-p').forEach(s => { if (!avant.has(s.textContent)) anime(s, { opacity: [0, 1], scale: [.85, 1] }, { type: 'spring', visualDuration: .3, bounce: .35 }); });
     ok.disabled = !R.actes.length;
     ok.textContent = R.actes.length ? 'Créer le compte rendu' : 'Dis au moins l’acte réalisé';
   };
-  zone.addEventListener('input', () => { if (!DIC.ecoute) DIC.fixe = zone.value; maj(); });
-  maj();
+  DIC.maj = maj;
+  zone.addEventListener('input', () => {
+    if (!DIC.ecoute) DIC.fixe = zone.value;
+    // un mot corrigé que l'on remet tel quel : on ne le corrige plus
+    DIC.faites.forEach(x => { if (zone.value.includes(x.avant) && !zone.value.includes(x.apres)) DIC.refus.add(dicNorm(x.avant)); });
+    DIC.flash = [];
+    dicPeindre(); maj();
+    clearTimeout(DIC.minSaisie); DIC.minSaisie = setTimeout(() => dicCorrigerLocal(false), 700);
+    dicPlanifierIA(1800);
+  });
+  zone.addEventListener('blur', () => { clearTimeout(DIC.minSaisie); if (DIC.el === el) dicCorrigerLocal(true); });
+  const repeindre = () => dicPeindre();
+  addEventListener('resize', repeindre);
+  dicPeindre(); maj();
   const fermer = () => {
     dicteeStop();
+    clearTimeout(DIC.ia.minuteur); clearTimeout(DIC.minSaisie); DIC.ia.seq++;
+    removeEventListener('resize', repeindre);
     document.body.classList.remove('dic-ouverte');
     const f = el.querySelector('.dic-feuille');
-    const fin = () => { el.remove(); if (DIC.el === el) DIC.el = null; };
+    const fin = () => { el.remove(); if (DIC.el === el) { DIC.el = null; DIC.maj = null; } };
     if (typeof MOTION !== 'undefined' && MOTION && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       MOTION.animate(el.querySelector('.dic-voile'), { opacity: 0 }, { duration: .2 });
       MOTION.animate(f, { opacity: 0, y: 30 }, { duration: .2 }).finished.then(fin, fin);
@@ -598,17 +802,17 @@ function dicteeOuvrir() {
   if (mic) mic.onclick = () => DIC.ecoute ? dicteeStop() : dicteeEcouter(zone, maj);
   ok.onclick = async () => {
     dicteeStop();
+    clearTimeout(DIC.ia.minuteur); clearTimeout(DIC.minSaisie);
+    dicCorrigerLocal(true);
     const texte = zone.value.trim(); if (!texte) return;
     const loc = DICTEE.analyser(texte);
     let R = loc;
-    if (navigator.onLine && typeof IA_URL !== 'undefined' && IA_URL) {
+    if (DIC.ia.R && DIC.ia.texte === texte) R = DIC.ia.R;   // déjà relu pendant la dictée
+    else if (dicIA()) {
       ok.disabled = true; ok.innerHTML = '<span class="roue"></span>L’IA relit ta dictée…';
-      try {
-        const ctrl = new AbortController(), minuteur = setTimeout(() => ctrl.abort(), 9000);
-        const r = await fetch(IA_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'dictee', texte, catalogue: DICTEE.catalogue() }), signal: ctrl.signal }).finally(() => clearTimeout(minuteur));
-        const j = await r.json();
-        R = DICTEE.fusion(DICTEE.depuisIA(j), loc);
-      } catch (e) { R = loc; }
+      const att = DIC.ia.attente;
+      const j = att && att.texte === texte ? await att.p : await dicAppelIA(texte);
+      R = DICTEE.fusion(DICTEE.depuisIA(j), loc);
     }
     if (!R.actes.length) { ok.disabled = false; ok.textContent = 'Créer le compte rendu'; toast('Je n’ai pas reconnu l’acte : précise-le'); return; }
     const etape = DICTEE.appliquer(R);
@@ -628,18 +832,26 @@ function dicteeEcouter(zone, maj) {
   const el = DIC.el, mic = el.querySelector('.dic-micro'), etat = el.querySelector('.dic-etat');
   const r = new SR();
   r.lang = 'fr-FR'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
-  DIC.fixe = zone.value.trim(); DIC.reco = r; DIC.ecoute = true;
+  DIC.fixe = zone.value.trim(); DIC.provisoire = ''; DIC.reco = r; DIC.ecoute = true;
   mic.setAttribute('aria-pressed', 'true'); el.classList.add('ecoute'); etat.textContent = 'Je t’écoute… touche à nouveau pour finir';
   r.onresult = e => {
-    let prov = '';
+    if (DIC.el !== el) return;
+    let prov = '', fini = false;
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const x = e.results[i][0].transcript;
-      if (e.results[i].isFinal) DIC.fixe = (DIC.fixe ? DIC.fixe.replace(/\s+$/, '') + ' ' : '') + x.trim();
-      else prov += x;
+      if (e.results[i].isFinal) {
+        // après l'arrêt, la fin de phrase remplace ce qui s'entendait encore
+        let base = DIC.fixe;
+        if (!DIC.ecoute && DIC.queue && base.endsWith(DIC.queue)) { base = base.slice(0, -DIC.queue.length); DIC.queue = ''; }
+        DIC.fixe = (base.trim() ? base.replace(/\s+$/, '') + ' ' : '') + x.trim(); fini = true;
+      } else if (DIC.ecoute) prov += x;
     }
-    zone.value = DIC.fixe + (prov ? ' ' + prov.trim() : '');
-    zone.scrollTop = zone.scrollHeight;
-    maj();
+    DIC.provisoire = DIC.ecoute ? prov.trim() : '';
+    zone.value = DIC.fixe + (DIC.provisoire ? ' ' + DIC.provisoire : '');
+    if (!(fini && dicCorrigerLocal(true))) { dicPeindre(); maj(); }
+    const f = el.querySelector('.dic-feuille'), z = zone.getBoundingClientRect(), fr = f.getBoundingClientRect();
+    if (z.bottom > fr.bottom - 8) f.scrollTop += z.bottom - fr.bottom + 16;
+    if (fini) dicPlanifierIA(DIC.ecoute ? 1600 : 300);
   };
   r.onerror = e => {
     if (e.error === 'no-speech' || e.error === 'aborted') return;
@@ -654,9 +866,18 @@ function dicteeEcouter(zone, maj) {
   try { r.start(); } catch (e) { DIC.ecoute = false; }
 }
 function dicteeStop() {
-  const r = DIC.reco; DIC.ecoute = false; DIC.reco = null;
+  const r = DIC.reco, ecoutait = DIC.ecoute; DIC.ecoute = false; DIC.reco = null;
   if (r) try { r.stop(); } catch (e) {}
-  if (DIC.el) { DIC.el.classList.remove('ecoute'); const m = DIC.el.querySelector('.dic-micro'); if (m) m.setAttribute('aria-pressed', 'false'); const t = DIC.el.querySelector('.dic-etat'); if (t && !t.classList.contains('dic-sans')) t.textContent = 'Touche le micro pour continuer'; }
+  if (DIC.el) {
+    DIC.el.classList.remove('ecoute'); const m = DIC.el.querySelector('.dic-micro'); if (m) m.setAttribute('aria-pressed', 'false');
+    const t = DIC.el.querySelector('.dic-etat'); if (t && !t.classList.contains('dic-sans')) t.textContent = 'Touche le micro pour continuer';
+    // ce qui s'entendait encore est gardé (la fin de phrase peut encore arriver et le remplacer) ; puis correction et relecture
+    const zone = DIC.el.querySelector('.dic-texte'), el = DIC.el;
+    if (ecoutait && zone) {
+      DIC.queue = DIC.provisoire; DIC.provisoire = ''; DIC.fixe = zone.value;
+      setTimeout(() => { if (DIC.el !== el || DIC.ecoute) return; DIC.queue = ''; dicCorrigerLocal(true); dicPlanifierIA(0); }, 700);
+    }
+  }
 }
 
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#crDicter'); if (b) dicteeOuvrir(); });

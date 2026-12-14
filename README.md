@@ -9,7 +9,7 @@ Outil clinique pour étudiants en chirurgie dentaire :
 - **Ordinateur et iPad** : barre de navigation à gauche, écrans sur deux colonnes (aperçu du compte rendu en direct pendant le questionnaire, sélection du codage toujours visible, conduite à tenir à côté de l’ordonnance)
 - **Médicodex** (une fiche par molécule ; scan d'une ordonnance pour ouvrir la fiche de chaque médicament détecté), **Scanner** et **Recommandations HAS** (antibiotiques en pratique bucco-dentaire, 2026)
 
-- **Dictée vocale** du compte rendu : on dit l'acte, les dents, l'anesthésie et la prescription, le questionnaire se remplit
+- **Dictée vocale** du compte rendu : on dit l'acte, les dents, l'anesthésie et la prescription, le questionnaire se remplit. Les mots du métier mal entendus (« Car pull » → carpules, « sept a nest » → Septanest) sont corrigés en direct grâce au lexique de `lexique.js`, puis l'IA relit la dictée
 - **Hors connexion** : l'appli s'installe et fonctionne sans réseau (sauf l'assistant IA, le scanner et la dictée)
 
 Application web statique hébergée sur GitHub Pages. Aucune donnée patient n'est enregistrée.

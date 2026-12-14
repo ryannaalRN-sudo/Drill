@@ -66,6 +66,11 @@ Remplis le JSON demandé en n'utilisant QUE les identifiants du catalogue (actes
 - suites : incident « oui », « non » ou « inconnu » ; rdv = la phrase du prochain rendez-vous telle que dite ; remarques = ce qui ne rentre nulle part ailleurs.
 - contexte : antécédents ou traitements du patient s'ils sont dits (ex. « sous AOD »).
 Ne recopie jamais un nom de personne : s'il en apparaît un, ignore-le.`;
+// La dictée sort d'une reconnaissance vocale qui écorche les mots du métier : l'IA les rend au texte
+const CONSIGNES_LEXIQUE = `
+La dictée vient d'une reconnaissance vocale qui écrit mal les mots du métier (« car pull » pour carpule, « sept a nest » pour Septanest, « vie cryl » pour Vicryl, « gouttes à percha » pour gutta-percha). Comprends chaque passage comme le terme voulu, en t'aidant du LEXIQUE DU MÉTIER, et remplis les champs en conséquence.
+- corrections : un objet par passage mal transcrit. avant = le passage recopié EXACTEMENT tel qu'il est écrit dans la dictée (mêmes lettres, mêmes majuscules, sans ponctuation autour) ; apres = le terme voulu, écrit comme dans le lexique et accordé (« huit car pull » → avant « car pull », apres « carpules »).
+  Ne corrige QUE des mots mal entendus : aucune reformulation, aucune ponctuation, aucune faute d'orthographe ordinaire, jamais un nombre ni un numéro de dent (« huit » reste « huit »). Ne mets pas un terme déjà bien écrit. Liste vide si tout est juste.`;
 const PAIRE = { type: 'OBJECT', properties: { id: { type: 'STRING' }, valeur: { type: 'STRING' } }, required: ['id', 'valeur'] };
 const SCHEMA_DICTEE = {
   type: 'OBJECT',
@@ -81,6 +86,7 @@ const SCHEMA_DICTEE = {
     patient: { type: 'OBJECT', properties: { profil: { type: 'STRING' }, age: { type: 'STRING' }, poids: { type: 'STRING' } } },
     suites: { type: 'OBJECT', properties: { incident: { type: 'STRING', enum: ['oui', 'non', 'inconnu'] }, incidentTxt: { type: 'STRING' }, rdv: { type: 'STRING' }, remarques: { type: 'STRING' } } },
     contexte: { type: 'STRING' },
+    corrections: { type: 'ARRAY', items: { type: 'OBJECT', properties: { avant: { type: 'STRING' }, apres: { type: 'STRING' } }, required: ['avant', 'apres'] } },
   },
   required: ['actes'],
 };
@@ -410,9 +416,10 @@ async function traiter(request, env) {
     if (corps.mode === 'dictee') {
       const texte = String(corps.texte || '').slice(0, 3000).trim();
       const catalogue = String(corps.catalogue || '').slice(0, 30000);
+      const lexique = String(corps.lexique || '').slice(0, 16000);
       if (!texte || !catalogue) return json({ erreur: 'Dictée vide' }, 400, cors);
       const g = await gemini(env, {
-        systemInstruction: { parts: [{ text: CONSIGNES_DICTEE + '\n\nCATALOGUE\n' + catalogue }] },
+        systemInstruction: { parts: [{ text: CONSIGNES_DICTEE + (lexique ? CONSIGNES_LEXIQUE : '') + '\n\nCATALOGUE\n' + catalogue + (lexique ? '\n\nLEXIQUE DU MÉTIER\n' + lexique : '') }] },
         contents: [{ role: 'user', parts: [{ text: 'Dictée : ' + texte }] }],
         generationConfig: { temperature: 0, maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: SCHEMA_DICTEE },
       }, { delai: 8000, relance: 2500, rapide: true });
