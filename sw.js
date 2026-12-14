@@ -13,7 +13,7 @@ const DELAI = 4000;   // au-delà, on sert la réserve sans attendre le réseau
 // Indispensable au premier lancement hors ligne
 const ESSENTIEL = [
   './', 'index.html', 'manifest.webmanifest',
-  'recos.js', 'medicaments.js', 'medicodex.js', 'has.js', 'cr-actes.js', 'cr.js', 'dictee.js', 'lecteur-pdf.js',
+  'recos.js', 'medicaments.js', 'medicodex.js', 'has.js', 'cr-actes.js', 'cr.js', 'lexique.js', 'dictee.js', 'lecteur-pdf.js',
   'vendor/motion.js', 'ccam-dentaire.json', 'bdpm.json',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png',
 ];
