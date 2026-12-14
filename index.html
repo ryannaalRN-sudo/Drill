@@ -1657,7 +1657,17 @@ const sansMouvement = matchMedia('(prefers-reduced-motion: reduce)');
 const RESSORT = {type:'spring', visualDuration:.3, bounce:0};
 function anime(el, valeurs, options){
   if(!MOTION || !el) return null;
+  // pendant qu'une transition d'écran se prépare, le contenu du nouvel écran ne s'anime pas :
+  // Safari (iPhone, Mac) affiche l'écran déjà en place pendant le fondu, puis rejouait la fin
+  // de l'animation après coup (les cartes sautaient de quelques pixels : l'écran « tremblait »)
+  if(vtCapture(el)) return null;
   return MOTION.animate(el, valeurs, sansMouvement.matches ? {duration:0} : options);
+}
+function enTransition(){ return document.documentElement.classList.contains('vt-page'); }
+function vtCapture(el){
+  if(!enTransition()) return false;
+  const n = el && !el.nodeType && el.length !== undefined ? el[0] : el;
+  return !n || !n.nodeType || app.contains(n);
 }
 
 /* ---------------------------------------------------------
@@ -1757,7 +1767,7 @@ function placerPill(doux){
 /* Les cartes d'un nouvel écran arrivent en cascade (seulement celles qu'on voit) */
 const CARTES_ENTREE = '.acc-tete > *, .du-jour, .outil, .tuile, .rubrique, .mx-carte, .mx-tete, .mx-schema, .mx-astuce, .compteur, .mod-item, .mod-det, .mod-nouveau, .fav-carte, .cr-lat, .acte, .accroche, .recherche';
 function entreeCartes(sel){
-  if(!MOTION || sansMouvement.matches) return;
+  if(!MOTION || sansMouvement.matches || enTransition()) return;   // le fondu de la transition suffit
   const H=window.innerHeight, petit=!matchMedia('(min-width:768px)').matches;
   const els=[...app.querySelectorAll(sel)].filter(e=>{ const r=e.getBoundingClientRect(); return r.height && r.top<H && r.bottom>0; }).slice(0, petit ? 12 : 16);
   if(!els.length) return;
