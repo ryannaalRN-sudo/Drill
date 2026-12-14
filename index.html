@@ -670,7 +670,7 @@ body[data-vue="cr"] .chip-pres[aria-pressed="true"],body[data-vue="cr"] .lien-sc
 .mx-carte .mx-pastille svg{width:17px;height:17px;color:var(--lagon)}
 .mx-astuce{margin-top:14px;padding:14px 16px;border-radius:var(--r-l);background:var(--verre-2);border:1.5px solid var(--trait)}
 .mx-astuce-t{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;margin:0 0 6px}
-.mx-astuce-i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--lagon-pale);color:var(--lagon);font:800 .72rem/1 var(--display);font-style:italic}
+.mx-astuce-i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--lagon-pale);color:var(--lagon-encre);font:800 .72rem/1 var(--display);font-style:italic}
 .mx-astuce ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.86rem;color:var(--encre-2)}
 .mx-astuce-src{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--trait);font-size:.74rem;color:var(--encre-2)}
 .mx-tete{padding:8px 0 4px}
@@ -1111,6 +1111,14 @@ body[data-vue="ia"] .fond-deco .dent-fond{color:rgba(91,79,217,.065)}
   body[data-vue="modeles"] .nav-pill{background:var(--ambre-pale)}
   body .onglets .onglet[aria-current="page"]{background:transparent}
   .onglet.nav-mod[aria-current="page"]{color:var(--ambre-encre)}
+  /* onglet choisi : texte foncé sur la pastille pâle (lisible), icône dans la couleur de la section */
+  body .onglets .onglet[aria-current="page"]{color:var(--lagon-encre)}
+  body .onglets .onglet:not(.nav-ia)[aria-current="page"] svg{color:var(--lagon)}
+  body[data-vue="cr"] .onglets .onglet[aria-current="page"]{color:var(--cr-fonce)}
+  body .onglets .onglet.nav-ia[aria-current="page"]{color:var(--ia-encre)}
+  body[data-vue="cr"] .onglets .onglet:not(.nav-ia)[aria-current="page"] svg{color:var(--cr)}
+  body .onglets .onglet.nav-mod[aria-current="page"]{color:var(--ambre-encre)}
+  body .onglets .onglet.nav-mod[aria-current="page"] svg{color:var(--ambre)}
   .nav-logo img{transition:transform .3s cubic-bezier(.3,1.4,.5,1),box-shadow .3s}
   /* Mes modèles */
   .v-modeles{--vue-w:1120px}
@@ -1512,6 +1520,35 @@ html.vt-page::view-transition-old(vt-titre):only-child{animation:vt-souleve .3s 
 [data-theme="sombre"] .dic-feuille{box-shadow:0 -12px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)}
 [data-theme="sombre"] img.icone-app,[data-theme="sombre"] .nav-logo img{filter:drop-shadow(0 4px 14px rgba(20,161,144,.35))}
 [data-theme="sombre"] ::selection{background:rgba(43,208,176,.35)}
+/* Lisibilité en sombre : texte blanc sur des aplats de couleur un peu plus profonds,
+   sections et éléments choisis en clair (plus de couleur vive sur fond pâle de la même couleur) */
+[data-theme="sombre"] :is(.btn:not(.sec),.mini:not(.sec),.badge,.guide-suiv,.acte.dans .plus,.cr-pd-n,.m-plus i){background-color:#0B7569;background-color:color-mix(in srgb,var(--lagon) 68%,#000)}
+[data-theme="sombre"] :is(.prog-etapes li.fait,.cr-d[aria-pressed="true"],.recap-l.fait .recap-n,.switch[aria-checked="true"]){background-color:#0B7569;background-color:color-mix(in srgb,var(--lagon) 68%,#000);border-color:#0B7569;border-color:color-mix(in srgb,var(--lagon) 68%,#000)}
+[data-theme="sombre"] :is(.btn.ia,.saisie button){background-color:#5247C4;background-color:color-mix(in srgb,var(--ia) 76%,#000)}
+[data-theme="sombre"] .prog-etapes li.cours{color:var(--lagon-encre)}
+[data-theme="sombre"] body[data-vue="cr"] .prog-etapes li.cours{color:var(--cr-fonce)}
+[data-theme="sombre"] .sugg{background:var(--ia-pale);color:#fff;box-shadow:inset 0 0 0 1px var(--ia-bord)}
+[data-theme="sombre"] :is(.affine,.onglet.ia,.onglet.nav-ia){color:var(--ia-encre)}
+[data-theme="sombre"] .onglet[aria-current="page"]{color:var(--lagon-encre)}
+[data-theme="sombre"] body[data-vue="cr"] .onglet[aria-current="page"]{color:var(--cr-fonce)}
+[data-theme="sombre"] .onglet.ia[aria-current="page"]{color:var(--ia-encre)}
+[data-theme="sombre"] .mx-astuce-i{color:var(--lagon-encre)}
+[data-theme="sombre"] .p-droite button{color:#C9D9DD}
+@media (min-width:768px){
+  [data-theme="sombre"] .nav-pill{background:rgba(43,208,176,.17)}
+  [data-theme="sombre"] body[data-vue="cr"] .nav-pill{background:rgba(61,135,236,.22)}
+  [data-theme="sombre"] body[data-vue="ia"] .nav-pill{background:rgba(124,108,255,.24)}
+  [data-theme="sombre"] body[data-vue="modeles"] .nav-pill{background:rgba(232,160,40,.18)}
+  [data-theme="sombre"] body .onglets .onglet[aria-current="page"]{color:#fff}
+  [data-theme="sombre"] body .onglets .onglet:not(.nav-ia)[aria-current="page"] svg{color:var(--lagon-encre)}
+  [data-theme="sombre"] body[data-vue="cr"] .onglets .onglet:not(.nav-ia)[aria-current="page"] svg{color:var(--cr-fonce)}
+  [data-theme="sombre"] body .onglets .onglet.nav-mod[aria-current="page"] svg{color:var(--ambre-encre)}
+}
+/* Guide : les écrans de démonstration restent dessinés en clair sur leur fond coloré */
+[data-theme="sombre"] .decor{--carte:#FFFFFF;--encre:#0F2A33;--encre-2:#4A6470;--trait:#DCE6E8;--trait-fort:#BFD3D6;--survol:#FBFDFD;--papier:#FFFFFF;
+  --lagon:#0E9384;--lagon-pale:#E1F4F1;--lagon-encre:#065E54;--lagon-bord:#B3E0D8;--cr:#1C6FD8;--cr-pale:#E6EFFC;--cr-fonce:#0E4A94;--cr-bord:#CFE0F7;
+  --ia:#5B4FD9;--ia-pale:#EEECFC;--ia-encre:#4B43B8;--ia-bord:#D6D2F7;--ambre:#C77A0A;--ambre-pale:#FDF3E2;--ambre-encre:#7A4A05;--ambre-bord:#F0D29E;
+  --gencive:#E8546B;--gencive-pale:#FDECEF;--gencive-encre:#8E1F31;--gencive-bord:#F4C3CC;--fonce:#0F2A33}
 }
 </style>
 </head>
