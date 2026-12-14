@@ -673,7 +673,8 @@ function crResultat() {
     ${G ? '</div></div>' : '<div style="height:110px"></div>'}
   </div>
   ${G ? '' : '<div class="barre-action"><div class="in"><button class="btn" id="crCopier">Copier le compte rendu</button></div></div>'}`;
-  if (!CRS._calme) {
+  // en arrivant par un onglet ou une carte (transition d'écran), le compte rendu est déjà là : pas d'impression rejouée
+  if (!CRS._calme && !(typeof enTransition === 'function' && enTransition())) {
     // la feuille sort comme d'une imprimante, puis la dent Drill la signe (coin haut droit)
     if (MOTION && !sansMouvement.matches) $('#crApercu').classList.add('imprime');
     const items = [...app.querySelectorAll('#crApercu > *, #crApercu li')].slice(0, 18);
