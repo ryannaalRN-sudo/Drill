@@ -30,3 +30,44 @@ test('navigation : barre du bas (téléphone) ou latérale (ordinateur)', async 
   await page.click('.onglet[data-vue="medoc"]');
   await expect(page.locator('.onglet[data-vue="medoc"]')).toHaveAttribute('aria-current', 'page');
 });
+
+test('recherche de l’accueil : rubriques regroupées, et chaque résultat mène au bon écran', async ({ page }) => {
+  await ouvrir(page);
+  await page.fill('#accQ', 'endo');
+  await expect(page.locator('.rr-t').first()).toHaveText('Prescri’Dent');
+  await expect(page.locator('.acc-corps')).toBeHidden();
+  await page.fill('#accQ', 'HBGD036');
+  await expect(page.locator('.rr-t')).toHaveText(['Codes CCAM']);
+  await page.locator('.rr').first().click();
+  await expect(page.locator('.v-code')).toBeVisible();
+  expect(await page.evaluate(() => C.q)).toBe('HBGD036');
+  await page.evaluate(() => aller('accueil'));
+  await page.fill('#accQ', 'zzzq');
+  await expect(page.locator('.rr-vide')).toContainText('Rien trouvé');
+  await page.fill('#accQ', '');
+  await expect(page.locator('.acc-corps')).toBeVisible();
+});
+
+test('rappel du jour : chaque rappel ouvre son écran', async ({ page }) => {
+  await ouvrir(page);
+  await expect(page.locator('#duJour')).toBeVisible();
+  const n = await page.evaluate(() => RAPPELS.length);
+  for (let i = 0; i < n; i++) {
+    const v = await page.evaluate(i => { aller('accueil'); RAPPELS[i].go(); return vue; }, i);
+    expect(['has', 'code', 'medoc', 'cr', 'scan', 'modeles']).toContain(v);
+  }
+});
+
+test('apparence : sombre puis clair, mémorisé', async ({ page }, info) => {
+  await ouvrir(page);
+  await page.click(grand(info) ? '.nav-theme' : '.theme-btn');
+  await page.click('.theme-menu [data-t="sombre"]');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'sombre');
+  expect(await page.evaluate(() => localStorage.getItem('drill-theme'))).toBe('sombre');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'sombre');
+  await page.waitForFunction(() => typeof aller === 'function');
+  await page.click(grand(info) ? '.nav-theme' : '.theme-btn');
+  await page.click('.theme-menu [data-t="clair"]');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'clair');
+});
