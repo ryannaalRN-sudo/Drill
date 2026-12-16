@@ -384,7 +384,7 @@ function emploiDMX(d, f) {
   const o = ligneDMX(d, f);
   return `<section class="compteur mx-dm-emploi" id="mxDmEmploi"><h3>Mode d’emploi</h3>
       <p class="sous" style="font-size:.86rem">${esc(f.n)} · ${esc(f.p)}</p>
-      <ul class="mx-dm-l"><li>${esc(f.emploi)}</li><li><b>Rythme</b> : ${esc(d.rythme)}</li>${d.consignes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+      <ul class="mx-dm-l"><li>${esc(f.emploi)}</li><li><b>Rythme</b> : ${esc(f.rythme || d.rythme)}</li>${d.consignes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
       <div class="mx-schema"><div class="mx-st"><h4>Sur l’ordonnance</h4></div>
         <p class="mx-dose"><b>${esc(o.titre)}</b><br>${esc(o.pos)}</p>
         <div class="mx-bas"><button class="mini sec" data-dmcp>${ICO_COPIE_MX}<span>Copier</span></button><button class="mini" data-dmaj>Ajouter à Prescri’Dent</button></div>
