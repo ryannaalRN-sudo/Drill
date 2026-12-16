@@ -30,6 +30,18 @@ test('topiques : Hyalugel, dispositif médical, a sa fiche et sa ligne d’ordon
   await expect(page.locator('.mx-dm-emploi')).toContainText('10 ml');
 });
 
+test('parapharmacie : BioXtra, le rythme suit la présentation choisie', async ({ page }) => {
+  await ouvrir(page);
+  await page.click('.onglet[data-vue="medoc"]');
+  await page.locator('#mxTop [data-topi]', { hasText: 'Bouche sèche' }).click();
+  await page.locator('#mxTop .mx-top-c', { hasText: 'BioXtra' }).click();
+  await expect(page.locator('.mx-tete h2')).toHaveText('BioXtra');
+  await page.click('[data-dmf="1"]');
+  await expect(page.locator('.mx-dm-l')).toContainText('18 doses');
+  await page.click('[data-dmf="2"]');
+  await expect(page.locator('.mx-dm-l')).toContainText('5 fois par jour au plus');
+});
+
 test('topiques : une marque s’ouvre sur sa forme (Dynexan → crème buccale)', async ({ page }) => {
   await ouvrir(page);
   await page.click('.onglet[data-vue="medoc"]');

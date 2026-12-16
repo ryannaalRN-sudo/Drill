@@ -231,6 +231,146 @@ const DM_MX = [
       'À utiliser dans les 2 mois après la première utilisation.',
       'Arrêter en cas de sensation de brûlure.'],
     src: SRC_VIDAL_DM, url: 'https://www.vidal.fr/parapharmacie/elgydium-clinic-xeroleave-spray-bucc-183875.html'
+  },
+  {
+    id: 'bioxtra', nom: 'BioXtra', labo: 'Laboratoire MOC', statut: 'Dispositif médical de classe IIa',
+    type: 'Bouche sèche, enzymes salivaires', alias: 'bioxtra bouche seche xerostomie hyposialie salive substitut salivaire lactoperoxydase colostrum xylitol fluor',
+    compo: 'Enzymes de la salive (lactoperoxydase ; avec lysozyme et lactoferrine dans le gel et le bain de bouche), lactosérum de colostrum, xylitol. Gel spray : fluor 150 ppm. Bain de bouche : fluor 1 450 ppm, sans alcool. Sans corps gras.',
+    indications: [
+      'Sécheresse buccale (xérostomie) : le gel est un substitut de la salive naturelle.',
+      'Sans corps gras : compatible avec une oxygénothérapie.'],
+    formes: [
+      { n: 'Gel buccal', p: 'tube de 40 ml', emploi: 'Appliquer avec un doigt propre ou un coton-tige sur les gencives, la langue ou sous la prothèse, puis retirer ou recracher l’excédent. Éviter de boire ou de se brosser les dents juste après.',
+        rythme: 'Jusqu’à 5 applications par jour (taille d’un gros pois) ou 10 petites, soit environ 3 g par 24 heures.',
+        ordo: 'Appliquer une noisette (taille d’un gros pois) sur les gencives et la langue, jusqu’à 5 fois par jour.' },
+      { n: 'Gel spray', p: 'flacon de 50 ml', emploi: 'Vaporiser 2 à 4 doses sur la langue et l’intérieur des joues lorsque la bouche est sèche.',
+        rythme: '18 doses au plus par 24 heures.',
+        ordo: '2 à 4 pulvérisations sur la langue et l’intérieur des joues quand la bouche est sèche, sans dépasser 18 par jour.' },
+      { n: 'Bain de bouche', p: 'flacon de 250 ml', emploi: 'Rincer la bouche 30 secondes avec 10 ml (gobelet doseur), puis recracher. Ne pas avaler, ne pas rincer à l’eau ensuite.',
+        rythme: '5 fois par jour au plus.',
+        ordo: 'Bain de bouche avec 10 ml pendant 30 secondes, puis recracher, jusqu’à 5 fois par jour. Ne pas avaler.' }],
+    rythme: 'Selon la présentation.',
+    consignes: [],
+    precautions: [
+      'Adulte et enfant dès 12 ans ; avant 12 ans, sur avis médical.',
+      'Contient du lactose et des traces de protéines de lait, de blanc d’œuf et de gluten (< 20 ppm) : ne pas utiliser en cas d’allergie à l’un des composants.',
+      'Gel : contient du dextrose, à prendre en compte chez le diabétique.',
+      'Gel spray : sorbitol 5 %, laxatif à forte dose.',
+      'Gel spray et bain de bouche fluorés : en cas d’autres apports de fluor, demander l’avis d’un dentiste ou d’un médecin.',
+      'À utiliser dans les 3 mois après ouverture.'],
+    src: SRC_VIDAL_DM, url: 'https://www.vidal.fr/parapharmacie/bioxtra-gel-humectant-bouche-seche-26459.html'
+  },
+  {
+    id: 'gc-dry-mouth', nom: 'GC Dry Mouth', labo: 'GC', statut: 'Dispositif médical',
+    type: 'Bouche sèche, gel au pH neutre', alias: 'dry mouth gc gel bouche seche xerostomie hyposialie salive substitut salivaire sjogren radiotherapie prothese',
+    compo: 'Diglycérine, eau, gomme de cellulose, carraghénane, citrate de sodium, arôme, éthylparabène, alcool benzylique. Sans sucre, pH neutre.',
+    indications: [
+      'Sécheresse buccale : respiration par la bouche pendant le sommeil, bouche sèche due à un médicament, syndrome de Sjögren, radiothérapie, maladies chroniques qui réduisent la salive.',
+      'Porteurs de prothèses : protection et lubrification des muqueuses.',
+      'N’apporte ni calcium, ni phosphate, ni fluor : GC l’associe le soir à Tooth Mousse ou MI Paste Plus.'],
+    formes: [
+      { n: 'Gel buccal', p: 'tube de 40 g', emploi: 'Appliquer une quantité généreuse avec un doigt propre sur la langue, les muqueuses et, si besoin, les faces des dents.',
+        ordo: 'Appliquer sur la langue et les muqueuses avec un doigt propre dès que la bouche est sèche, de jour comme de nuit.' }],
+    rythme: 'Dès que la bouche paraît sèche, à tout moment du jour ou de la nuit.',
+    consignes: [],
+    precautions: [
+      'Sous traitement médical : demander l’avis d’un professionnel de santé avant utilisation.',
+      'Contient un parabène (éthylparabène).',
+      'En cas de contact avec les yeux, rincer aussitôt à l’eau.'],
+    src: 'Brochure du fabricant (GC) et notice reprise par les pharmacies en ligne', url: ''
+  },
+  {
+    id: 'tooth-mousse', nom: 'GC Tooth Mousse', labo: 'GC', statut: 'Dispositif médical de classe I',
+    type: 'Reminéralisant CPP-ACP, sans fluor', alias: 'tooth mousse gc cpp acp recaldent caseine remineralisation reminéralisation sensibilite hypersensibilite taches blanches orthodontie erosion fluorose hypomineralisation',
+    compo: 'CPP-ACP (Recaldent : phosphopeptides de caséine du lait de vache et phosphate de calcium amorphe), xylitol, oxyde de zinc, parabènes (hydroxybenzoates). Sans fluor.',
+    indications: [
+      'Reminéraliser et stopper les lésions carieuses initiales.',
+      'Hypersensibilité dentinaire.',
+      'Pendant et après un traitement orthodontique : taches blanches de déminéralisation.',
+      'Protection contre les attaques acides ; bouche sèche, fluorose, hypominéralisation.'],
+    formes: [
+      { n: 'Pâte', p: 'tube de 40 g', emploi: 'Sur des dents nettoyées, étaler une petite quantité avec un doigt propre ou un applicateur, laisser agir 3 à 5 minutes, ne pas rincer. Peut s’appliquer en gouttière.',
+        ordo: 'Le soir après le brossage, étaler une petite quantité sur les dents avec un doigt propre et laisser fondre, sans rincer.' }],
+    rythme: 'Selon l’indication du praticien ; à domicile, le soir après le brossage, en laissant le produit fondre pendant la nuit.',
+    consignes: ['Ne pas rincer après l’application.'],
+    precautions: [
+      'Contre-indiqué en cas d’allergie aux protéines de lait de vache ou aux hydroxybenzoates (parabènes).',
+      'À utiliser sur indication d’un professionnel dentaire.'],
+    src: 'Brochure du fabricant (GC) et notice reprise par les pharmacies en ligne', url: ''
+  },
+  {
+    id: 'mi-paste-plus', nom: 'GC MI Paste Plus', labo: 'GC', statut: 'Dispositif médical',
+    type: 'Reminéralisant CPP-ACP + fluor', alias: 'mi paste plus gc cpp acp recaldent caseine fluor fluorure remineralisation reminéralisation sensibilite taches blanches orthodontie erosion risque carieux',
+    compo: 'CPP-ACP (Recaldent : phosphopeptides de caséine du lait de vache et phosphate de calcium amorphe) et fluorure de sodium (900 ppm de fluor), xylitol, parabènes (hydroxybenzoates).',
+    indications: [
+      'Reminéraliser et stopper les lésions carieuses initiales, en apportant aussi du fluor.',
+      'Hypersensibilité, notamment après un éclaircissement.',
+      'Pendant et après un traitement orthodontique : taches blanches de déminéralisation.',
+      'Risque carieux élevé, racines exposées, érosion, salive diminuée (radiothérapie), reflux acide.'],
+    formes: [
+      { n: 'Pâte', p: 'tube de 40 g', emploi: 'Sur des dents nettoyées, étaler une petite quantité avec un doigt propre ou un applicateur, laisser agir 3 à 5 minutes, ne pas rincer. Peut s’appliquer en gouttière.',
+        ordo: 'Le soir après le brossage, étaler une petite quantité sur les dents avec un doigt propre et laisser fondre, sans rincer.' }],
+    rythme: 'Selon l’indication du praticien ; à domicile, de préférence le soir après le brossage.',
+    consignes: ['Ne pas rincer après l’application.'],
+    precautions: [
+      'Contre-indiqué en cas d’allergie aux protéines de lait de vache ou aux hydroxybenzoates (parabènes).',
+      'Enfant : contre-indiqué avant 6 ans selon la brochure GC (plus de 500 ppm de fluor), avant 12 ans selon la notice reprise en pharmacie.',
+      'Grossesse : ne pas utiliser au-delà du 4e mois, selon la notice reprise en pharmacie.'],
+    src: 'Brochure du fabricant (GC) et notice reprise par les pharmacies en ligne ; Vidal (données administratives)', url: 'https://www.vidal.fr/parapharmacie/gc-mi-paste-plus-emuls-menthe-95524.html'
+  },
+  {
+    id: 'urgo-aphtes', nom: 'Urgo Filmogel Aphtes', labo: 'Urgo', statut: 'Dispositif médical',
+    type: 'Pansement liquide, aphtes', alias: 'urgo filmogel aphte aphtes pansement liquide film plaie buccale',
+    compo: 'Dérivé cellulosique, acide minéral, acides carboxyliques, alcool, eau, arôme, sucralose. Forme un film transparent.',
+    indications: [
+      'Aphtes et petites plaies de la bouche, chez l’adulte : le film isole la lésion des aliments et de la salive jusqu’à 4 heures, soulage la douleur et aide la cicatrisation.'],
+    formes: [
+      { n: 'Pansement liquide', p: 'flacon de 6 ml avec spatule', emploi: 'Essuyer un côté de la spatule sur le bord du flacon, couvrir l’aphte avec la pointe, puis laisser sécher une dizaine de secondes avant de fermer la bouche. Recommencer si le film ne se forme pas.',
+        ordo: 'Appliquer sur l’aphte jusqu’à 4 fois par jour, de préférence avant les principaux repas.' }],
+    rythme: 'Jusqu’à 4 fois par jour, de préférence avant les principaux repas.',
+    consignes: ['Ne pas gratter le film ; ne pas fumer pendant l’utilisation.'],
+    precautions: [
+      'Réservé à l’adulte (pas avant 18 ans) ; pas pendant la grossesse ni l’allaitement.',
+      'Ne pas utiliser en cas d’allergie aux dérivés salicylés.',
+      'Pas pour une aphtose majeure (aphte de plus de 1 cm) ou herpétiforme, qui demande un avis médical, ni sur une plaie infectée, une brûlure ou une plaie profonde qui saigne.',
+      'Peut piquer à l’application.',
+      'Consulter sans amélioration après 5 jours.',
+      'À utiliser dans les 6 mois après ouverture.'],
+    src: 'Notice du fabricant reprise par les pharmacies en ligne', url: ''
+  },
+  {
+    id: 'mucidol', nom: 'Mucidol', labo: 'PediAct', statut: 'Dispositif médical de classe I',
+    type: 'Mucites, chimio ou radiothérapie', alias: 'mucidol mucite mucites chimiotherapie radiotherapie glycerol miel canneberge myrtille hypertonique',
+    compo: 'Solution hypertonique au goût de miel : glycérol 73,85 %, miel, eau, mucocyanidine (extraits de canneberge et de myrtille).',
+    indications: [
+      'Mucites buccales dues à une chimiothérapie ou à une radiothérapie, chez l’adulte et l’enfant de plus de 8 ans.'],
+    formes: [
+      { n: 'Spray buccal', p: 'flacon de 20 ml', emploi: 'Agiter le flacon, puis pulvériser 4 à 5 fois dans la bouche.',
+        ordo: 'Agiter, puis 4 à 5 pulvérisations dans la bouche, 3 à 4 fois par jour.' }],
+    rythme: '3 à 4 fois par jour.',
+    consignes: [],
+    precautions: [
+      'Ne pas utiliser avant 8 ans.',
+      'Uniquement dans la bouche.',
+      'À utiliser dans les 30 jours après la première utilisation ; ne pas congeler ni mettre au réfrigérateur.'],
+    src: SRC_VIDAL_DM, url: 'https://www.vidal.fr/parapharmacie/mucidol-spray-buccal-mucites-buccales-8-adulte-264419.html'
+  },
+  {
+    id: 'delabarre', nom: 'Delabarre', labo: 'Laboratoires Delabarre', statut: 'Dispositif médical',
+    type: 'Gel gingival, poussées dentaires', alias: 'delabarre gel gingival premieres dents poussee dentaire bebe nourrisson tamarin',
+    compo: 'Extrait de pulpe de tamarin, glycérine, hydroxyéthylcellulose, saccharine, conservateurs (benzoate de sodium, sorbate de potassium).',
+    indications: [
+      'Douleurs des poussées dentaires : apaise la gencive et facilite la percée de la dent.'],
+    formes: [
+      { n: 'Gel gingival', p: 'tube de 20 g', emploi: 'Masser doucement la gencive douloureuse avec un doigt parfaitement propre pendant 2 à 3 minutes.',
+        ordo: 'Masser la gencive douloureuse avec un peu de gel pendant 2 à 3 minutes, 2 à 4 fois par jour.' }],
+    rythme: '2 à 4 applications par jour, dès que les gencives rougissent.',
+    consignes: [],
+    precautions: [
+      'Arrêter en cas d’irritation.',
+      'Ne pas utiliser si l’enfant a déjà réagi au gel ou à l’un de ses composants.',
+      'Conserver à moins de 25 °C.'],
+    src: 'Notice du fabricant reprise par les pharmacies en ligne', url: ''
   }
 ];
 
@@ -238,9 +378,10 @@ const DM_MX = [
    m = spécialité de la base ANSM (nom exact), f = forme à ouvrir ; dm = dispositif médical ci-dessus */
 const TOPIQUES_MX = [
   { c: 'Aphtes et plaies', l: [
-    { dm: 'hyalugel' }, { dm: 'hyalugel-forte' }, { dm: 'bloxaphte' }, { dm: 'aftaclear' }, { dm: 'cicalium' }, { dm: 'hyalugel-ado' },
+    { dm: 'hyalugel' }, { dm: 'hyalugel-forte' }, { dm: 'bloxaphte' }, { dm: 'aftaclear' }, { dm: 'urgo-aphtes' }, { dm: 'cicalium' }, { dm: 'hyalugel-ado' },
     { m: 'PANSORAL', t: 'Pansoral', s: 'Salicylate de choline, cétalkonium · gel' },
-    { m: 'BUCCOBET', t: 'Buccobet', s: 'Bétaméthasone · corticoïde local' }] },
+    { m: 'BUCCOBET', t: 'Buccobet', s: 'Bétaméthasone · corticoïde local' },
+    { dm: 'mucidol' }] },
   { c: 'Gencives', l: [
     { m: 'PAROEX', t: 'Paroex', s: 'Chlorhexidine 0,12 % · bain de bouche' },
     { m: 'ELUDRILPERIO', t: 'Eludrilperio', s: 'Chlorhexidine 0,20 % · bain de bouche' },
@@ -256,7 +397,7 @@ const TOPIQUES_MX = [
     { m: 'AFTAGEL', t: 'Aftagel', s: 'Lidocaïne, zinc · gel buccal' },
     { m: 'PANSORAL', t: 'Pansoral', s: 'Salicylate de choline, cétalkonium · gel' },
     { m: 'DOLODENT', t: 'Dolodent', s: 'Amyléine · solution gingivale' },
-    { dm: 'hyalugel-1eres-dents' }] },
+    { dm: 'hyalugel-1eres-dents' }, { dm: 'delabarre' }] },
   { c: 'Mycoses et herpès', l: [
     { m: 'DAKTARIN', t: 'Daktarin', s: 'Miconazole 2 % · gel buccal' },
     { m: 'LORAMYC', t: 'Loramyc', s: 'Miconazole · comprimé muco-adhésif' },
@@ -264,11 +405,12 @@ const TOPIQUES_MX = [
     { m: 'MYCOSTATINE', t: 'Mycostatine', s: 'Nystatine · suspension buvable' },
     { m: 'ZOVIRAX', f: '5 %, crème', t: 'Zovirax crème', s: 'Aciclovir 5 % · herpès labial' }] },
   { c: 'Bouche sèche', l: [
-    { dm: 'aequasyal' }, { dm: 'hydral' }, { dm: 'xeroleave' },
+    { dm: 'aequasyal' }, { dm: 'bioxtra' }, { dm: 'hydral' }, { dm: 'xeroleave' }, { dm: 'gc-dry-mouth' },
     { m: 'ARTISIAL', t: 'Artisial', s: 'Salive artificielle · pulvérisation buccale' }] },
-  { c: 'Fluor', l: [
+  { c: 'Fluor et reminéralisation', l: [
     { m: 'DURAPHAT', t: 'Duraphat', s: 'Fluor · suspension dentaire, dentifrice' },
     { m: 'FLUOGEL', t: 'Fluogel', s: 'Fluorure de sodium · gel dentaire' },
+    { dm: 'mi-paste-plus' }, { dm: 'tooth-mousse' },
     { m: 'FLUOCARIL BI-FLUORE', t: 'Fluocaril bi-fluoré', s: 'Fluor · pâte dentifrice' },
     { m: 'FLUODONTYL', t: 'Fluodontyl', s: 'Fluorure de sodium · pâte dentifrice' }] }
 ];
