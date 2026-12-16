@@ -668,6 +668,13 @@ body[data-vue="cr"] .chip-pres[aria-pressed="true"],body[data-vue="cr"] .lien-sc
 .mx-sugg-c small{font-size:.72rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mx-pastille{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--lagon-pale);color:var(--lagon)}
 .mx-carte .mx-pastille svg{width:17px;height:17px;color:var(--lagon)}
+.mx-top{margin-top:18px;min-width:0}   /* sinon la rangée de filtres élargit toute la grille des résultats */
+.mx-top-cats{margin-top:2px;margin-bottom:8px}
+.mx-dm-note{margin:10px 0 0;padding:10px 12px;border-radius:var(--r-s);background:var(--verre-2);border:1.5px solid var(--trait);color:var(--encre-2);font-size:.84rem;line-height:1.4}
+.mx-dm-emploi{margin-top:14px}
+.mx-dm-emploi h3{margin-bottom:2px}
+.mx-dm-l{margin:10px 0 12px;padding-left:18px;display:grid;gap:5px;font-size:.92rem;line-height:1.4;color:var(--encre)}
+.mx-dm-l b{font-weight:700}
 .mx-astuce{margin-top:14px;padding:14px 16px;border-radius:var(--r-l);background:var(--verre-2);border:1.5px solid var(--trait)}
 .mx-astuce-t{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;margin:0 0 6px}
 .mx-astuce-i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--lagon-pale);color:var(--lagon-encre);font:800 .72rem/1 var(--display);font-style:italic}
@@ -1921,7 +1928,7 @@ function rechercherTout(q){
   // médicaments : la base officielle si elle est chargée, sinon la liste du cabinet
   let meds = [];
   if(typeof MXI!=='undefined' && MXI && typeof chercherMX==='function'){
-    meds = chercherMX(q, 3).map(m=>({t:m.nom, s:`${m.specs.length} spécialité${m.specs.length>1?'s':''}`, sc:Math.max(scoreR(mots, m.nom), scoreR(mots, m.nom) < 0 ? 2 : 0), go:()=>{ MX.q=''; MX.cle=m.cle; MX.forme=null; MX.conc=null; MX.depuisScan=false; aller('medoc'); }}));
+    meds = chercherMX(q, 3).map(m=>({t:m.nom, s:m.dm ? 'Dispositif médical' : `${m.specs.length} spécialité${m.specs.length>1?'s':''}`, sc:Math.max(scoreR(mots, m.nom), scoreR(mots, m.nom) < 0 ? 2 : 0), go:()=>{ MX.q=''; MX.cle=m.cle; MX.forme=formeMarqueMX(m, q); MX.conc=null; MX.depuisScan=false; aller('medoc'); }}));
   } else if(window.MEDS && MEDS.LISTE){
     meds = meilleurs(MEDS.LISTE.map(m=>({t:m.dci.replace(/^./,c=>c.toUpperCase()), s:'Médicodex', sc:scoreR(mots, m.dci, m.mots), go:()=>ouvrirMX(m.dci)})));
   }
@@ -4186,6 +4193,7 @@ aller('accueil');
   }, 1500);
 })();
 </script>
+<script src="topiques.js"></script>
 <script src="medicodex.js"></script>
 <script src="has.js"></script>
 <script src="cr-actes.js"></script>

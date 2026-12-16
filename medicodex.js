@@ -40,6 +40,11 @@ function indexMX() {
     for (const e of BD.noms.values()) ajouter(e.subs, e.nom, e.cis, e.pres, 'spe');
     for (const e of BD.dci.values()) ajouter(e.subs, e.nom, e.cis, e.pres, 'dci');
     mol.forEach(m => { m.nom = majMX([...m.noms.keys()].sort().map(k => m.noms.get(k)).join(' + ')); });
+    // gels, sprays et bains de bouche vendus comme dispositifs médicaux : absents de la base ANSM (topiques.js)
+    (typeof DM_MX !== 'undefined' ? DM_MX : []).forEach(d => mol.set('dm:' + d.id, {
+      cle: 'dm:' + d.id, nom: d.nom, dm: d, noms: new Map(), specs: [], formes: new Map(),
+      mots: nMX([d.nom, d.type, d.compo, d.alias, d.labo, d.formes.map(f => f.n).join(' ')].join(' ')).replace(/[^a-z0-9 ]/g, ' ')
+    }));
     MXI = { mol, liste: [...mol.values()] };
     return MXI;
   });
@@ -53,12 +58,34 @@ function chercherMX(q, n = 20) {
   const res = [];
   for (const m of MXI.liste) {
     let sc = 99;
-    if (mots.every(w => m.cle.includes(w))) sc = m.cle.startsWith(mots[0]) ? (m.cle.includes(' + ') ? 1 : 0) : 2;
+    if (m.dm) { if (mots.every(w => m.mots.includes(w))) sc = nMX(m.nom).startsWith(mots[0]) ? 0 : 2.5; }
+    else if (mots.every(w => m.cle.includes(w))) sc = m.cle.startsWith(mots[0]) ? (m.cle.includes(' + ') ? 1 : 0) : 2;
     else if (m.specs.some(s => mots.every(w => nMX(s.nom).includes(w)))) sc = m.specs.some(s => nMX(s.nom).startsWith(mots[0])) ? 3 : 4;
     if (sc < 99) res.push({ m, sc });
   }
   res.sort((a, b) => a.sc - b.sc || b.m.specs.length - a.m.specs.length || a.m.cle.length - b.m.cle.length);
   return res.slice(0, n).map(x => x.m);
+}
+/* Recherche par nom commercial (« Dynexan », « Daktarin ») : la fiche s'ouvre sur la forme de cette marque */
+function formeMarqueMX(m, q) {
+  if (!m || m.dm) return null;
+  const mots = nMX(q).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length >= 2);
+  if (!mots.length || mots.every(w => m.cle.includes(w))) return null;
+  const s = m.specs.find(x => nMX(x.nom).startsWith(mots[0]) && mots.every(w => nMX(x.nom).includes(w))) || m.specs.find(x => mots.every(w => nMX(x.nom).includes(w)));
+  const f = s && s.pres.length ? normFormeMX(s.pres[0]) : null;
+  return f && m.formes.has(f) ? f : null;
+}
+/* Ouvre la fiche d'une spécialité de la base (nom exact), sur sa forme */
+function ouvrirMarqueMX(nom, forme) {
+  if (!MXI) return false;
+  for (const m of MXI.liste) {
+    const s = m.specs.find(x => x.nom === nom);
+    if (!s) continue;
+    const f = forme && m.formes.has(forme) ? forme : (s.pres.length ? normFormeMX(s.pres[0]) : null);
+    MX.cle = m.cle; MX.forme = f && m.formes.has(f) ? f : null; MX.conc = null;
+    return true;
+  }
+  return false;
 }
 /* Meilleure molécule pour un libellé d'ordonnance (« Amoxicilline (forme buvable) », « Chlorhexidine 0,12 % … ») */
 function moleculeMX(texte) {
@@ -269,7 +296,7 @@ function vMedoc() {
   const m = MX.cle && MXI ? MXI.mol.get(MX.cle) : null;
   app.innerHTML = `<div class="vue v-medoc${m ? ' v-mx-fiche' : ' v-mx-home'}${calme ? ' calme' : ''}">
     <header class="top">${m || MX.depuisScan ? `<button class="retour" id="mxRet">${ICO.retour}${MX.depuisScan ? 'Ordonnance scannée' : 'Recherche'}</button>` : `<div class="logo">${logo}Médicodex</div>`}</header>
-    ${m ? ficheMX(m) : `<section class="accroche" style="padding:14px 0 10px"><h2>Une fiche par molécule</h2>
+    ${m ? (m.dm ? ficheDMX(m) : ficheMX(m)) : `<section class="accroche" style="padding:14px 0 10px"><h2>Une fiche par molécule</h2>
       <p class="sous" style="margin-top:6px">Toutes les spécialités, formes et posologies réunies. Données officielles de l’ANSM.</p></section>
       <label class="recherche">${ICO.loupe}<input id="mxQ" type="search" placeholder="Molécule, princeps ou générique" value="${esc(MX.q)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Rechercher un médicament"></label>
       <div id="mxScanZone">
@@ -292,14 +319,16 @@ function vMedoc() {
       $('#mxScanZone').hidden = MX.q.trim().length >= 2;
       const res = chercherMX(MX.q);
       zone.innerHTML = MX.q.trim().length < 2
-        ? `<p class="groupe">Au cabinet dentaire</p><div class="mx-sugg-cartes">${SUGG_MX.map(s => `<button class="mx-carte mx-sugg-c" data-mxq="${esc(s)}"><span class="mx-pastille">${ICO_PILULE_MX}</span><span><b>${esc(s)}</b><small>${esc(SUGG_CLASSE_MX[s] || '')}</small></span></button>`).join('')}</div>${GRAND() ? '' : ASTUCE_MX}`
+        ? `<p class="groupe">Au cabinet dentaire</p><div class="mx-sugg-cartes">${SUGG_MX.map(s => `<button class="mx-carte mx-sugg-c" data-mxq="${esc(s)}"><span class="mx-pastille">${ICO_PILULE_MX}</span><span><b>${esc(s)}</b><small>${esc(SUGG_CLASSE_MX[s] || '')}</small></span></button>`).join('')}</div>${topiquesHTML()}${GRAND() ? '' : ASTUCE_MX}`
         : res.length ? res.map(x => {
+            if (x.dm) return `<button class="mx-carte" data-cle="${esc(x.cle)}"><span><b>${esc(x.nom)}</b><small>${esc(x.dm.type)} · dispositif médical</small></span>${ICO.fleche}</button>`;
             const marques = x.specs.filter(s => !estGeneriqueMX(x, s)).map(s => MEDS.titre(s.nom));
             const nbG = x.specs.length - marques.length;
             return `<button class="mx-carte" data-cle="${esc(x.cle)}"><span><b>${esc(x.nom)}</b><small>${esc([marques.slice(0, 3).join(', ') + (marques.length > 3 ? '…' : ''), nbG ? `${nbG} générique${nbG > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ') || `${x.formes.size} forme${x.formes.size > 1 ? 's' : ''}`)}</small></span>${ICO.fleche}</button>`;
           }).join('')
         : '<p class="sous" style="margin-top:14px">Aucun médicament trouvé. Vérifie l’orthographe ou essaie la molécule (DCI).</p>';
-      zone.querySelectorAll('[data-cle]').forEach(b => b.onclick = () => { MX.cle = b.dataset.cle; MX.forme = null; MX.conc = null; vMedoc(); window.scrollTo(0, 0); });
+      zone.querySelectorAll('[data-cle]').forEach(b => b.onclick = () => { MX.cle = b.dataset.cle; MX.forme = formeMarqueMX(MXI.mol.get(MX.cle), MX.q); MX.conc = null; vMedoc(); window.scrollTo(0, 0); });
+      brancherTopiquesMX();
       zone.querySelectorAll('[data-mxq]').forEach(b => b.onclick = () => { qi.value = b.dataset.mxq; afficher(); const r = chercherMX(qi.value, 1)[0]; if (r) { MX.cle = r.cle; MX.forme = null; MX.conc = null; vMedoc(); window.scrollTo(0, 0); } });
     };
     qi.oninput = afficher;
@@ -307,7 +336,104 @@ function vMedoc() {
     if (!MXI) indexMX().then(() => { if (vue === 'medoc' && !MX.cle) afficher(); }).catch(() => { zone.innerHTML = '<p class="sous" style="margin-top:14px">Base officielle indisponible : vérifie ta connexion.</p>'; });
     return;
   }
-  brancherFicheMX(m);
+  if (m.dm) brancherDMX(m); else brancherFicheMX(m);
+}
+/* ---------- Topiques buccaux : rubrique de l'accueil et fiche des dispositifs médicaux ---------- */
+const ICO_TUBE_MX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v3l-1 1v12a3 3 0 0 1-3 3 3 3 0 0 1-3-3V7L8 6Z"/><path d="M9 11h6"/></svg>';
+const dmMX = id => (typeof DM_MX !== 'undefined' ? DM_MX : []).find(d => d.id === id);
+function carteTopiqueMX(x) {
+  if (x.dm) {
+    const d = dmMX(x.dm); if (!d) return '';
+    return `<button class="mx-carte mx-sugg-c mx-top-c" data-dm="${esc(d.id)}"><span class="mx-pastille dm">${ICO_TUBE_MX}</span><span><b>${esc(d.nom)}</b><small>${esc(d.type)}</small></span></button>`;
+  }
+  return `<button class="mx-carte mx-sugg-c mx-top-c" data-marque="${esc(x.m)}"${x.f ? ` data-mxf="${esc(x.f)}"` : ''}><span class="mx-pastille">${ICO_PILULE_MX}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`;
+}
+function topiquesHTML() {
+  if (typeof TOPIQUES_MX === 'undefined') return '';
+  const i = Math.min(MX.topi || 0, TOPIQUES_MX.length - 1);
+  return `<section class="mx-top" id="mxTop"><p class="groupe">Topiques buccaux</p>
+      <div class="has-doms mx-top-cats">${TOPIQUES_MX.map((c, k) => `<button class="chip-pres" data-topi="${k}" aria-pressed="${k === i}">${esc(c.c)}</button>`).join('')}</div>
+      <div class="mx-sugg-cartes mx-top-cartes">${TOPIQUES_MX[i].l.map(carteTopiqueMX).join('')}</div>
+    </section>`;
+}
+function brancherTopiquesMX() {
+  const t = $('#mxTop'); if (!t) return;
+  const cartes = () => {
+    t.querySelectorAll('[data-dm]').forEach(b => b.onclick = () => { MX.cle = 'dm:' + b.dataset.dm; MX.forme = null; MX.conc = null; vMedoc(); window.scrollTo(0, 0); });
+    t.querySelectorAll('[data-marque]').forEach(b => b.onclick = () => {
+      if (!ouvrirMarqueMX(b.dataset.marque, b.dataset.mxf)) { toast('Absent de la base officielle pour le moment'); return; }
+      vMedoc(); window.scrollTo(0, 0);
+    });
+  };
+  t.querySelectorAll('[data-topi]').forEach(b => b.onclick = () => {
+    MX.topi = +b.dataset.topi;
+    t.querySelectorAll('[data-topi]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const z = t.querySelector('.mx-top-cartes');
+    z.innerHTML = TOPIQUES_MX[MX.topi].l.map(carteTopiqueMX).join('');
+    cartes();
+    anime(z.children, { opacity: [0, 1], y: [6, 0] }, { duration: .28, delay: MOTION ? MOTION.stagger(.025) : 0, ease: [.22, 1, .36, 1] });
+  });
+  cartes();
+}
+/* Fiche d'un dispositif médical : notice du fabricant (pas de RCP) */
+function ligneDMX(d, f) {
+  const titre = `${d.nom} ${f.n.toLowerCase()} (${f.p})`;
+  return { titre, pos: f.ordo, texte: `${titre}\n${f.ordo}` };
+}
+function emploiDMX(d, f) {
+  const o = ligneDMX(d, f);
+  return `<section class="compteur mx-dm-emploi" id="mxDmEmploi"><h3>Mode d’emploi</h3>
+      <p class="sous" style="font-size:.86rem">${esc(f.n)} · ${esc(f.p)}</p>
+      <ul class="mx-dm-l"><li>${esc(f.emploi)}</li><li><b>Rythme</b> : ${esc(d.rythme)}</li>${d.consignes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+      <div class="mx-schema"><div class="mx-st"><h4>Sur l’ordonnance</h4></div>
+        <p class="mx-dose"><b>${esc(o.titre)}</b><br>${esc(o.pos)}</p>
+        <div class="mx-bas"><button class="mini sec" data-dmcp>${ICO_COPIE_MX}<span>Copier</span></button><button class="mini" data-dmaj>Ajouter à Prescri’Dent</button></div>
+      </div>
+    </section>`;
+}
+function ficheDMX(m) {
+  const d = m.dm, i = Math.max(0, d.formes.findIndex(f => f.n === MX.forme)), f = d.formes[i];
+  const rub = (t, h, ouvert) => `<details class="pr mx-rub"${ouvert ? ' open' : ''}><summary><span>${t}</span></summary><div class="mx-rcp">${h}</div></details>`;
+  const ul = l => `<ul class="mx-l">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  return `<section class="mx-tete">
+      <h2>${esc(d.nom)}</h2>
+      <p class="sous" id="mxClasse">${esc(d.type)}</p>
+      ${d.url ? `<a class="mx-vidal" href="${esc(d.url)}" target="_blank" rel="noopener"><span>Voir la fiche Vidal</span><b aria-hidden="true">↗</b></a>` : ''}
+      <p class="sous mx-compte">${esc(d.statut)} · ${esc(d.labo)} · non remboursé</p>
+    </section>
+    <p class="mx-dm-note">Ce n’est pas un médicament : il n’a pas de RCP. Les informations ci-dessous viennent de la notice du fabricant.</p>
+    ${GRAND() ? '<div class="cols2 mx-cols"><div class="col">' : ''}
+    ${d.formes.length > 1 ? `<p class="groupe">Présentations</p><div class="mx-sugg mx-formes" id="mxDmFormes">${d.formes.map((x, k) => `<button class="chip-pres" data-dmf="${k}" aria-pressed="${k === i}">${esc(x.n)}</button>`).join('')}</div>` : ''}
+    ${emploiDMX(d, f)}
+    ${GRAND() ? '</div><div class="col">' : ''}
+    <div class="mx-rubriques">
+      ${rub('Indications', ul(d.indications), true)}
+      ${rub('Composition', `<p>${esc(d.compo)}</p>`)}
+      ${rub('Précautions', ul(d.precautions), true)}
+    </div>
+    ${GRAND() ? '</div></div>' : ''}
+    <p class="demo">Source : ${esc(d.src)}, relue en décembre 2026. Vérifie toujours la notice du produit.</p>`;
+}
+function brancherDMX(m) {
+  const d = m.dm;
+  const forme = () => d.formes[Math.max(0, d.formes.findIndex(f => f.n === MX.forme))];
+  const boutons = () => {
+    const aj = app.querySelector('[data-dmaj]'), cp = app.querySelector('[data-dmcp]');
+    if (aj) aj.onclick = () => { const o = ligneDMX(d, forme()); versPrescriMX({ titre: o.titre, pos: o.pos, classe: d.type }); };
+    if (cp) cp.onclick = async () => {
+      const ok = await copierTexte(ligneDMX(d, forme()).texte);
+      if (!ok) { toast('Copie impossible sur ce navigateur'); return; }
+      toast('Copié : colle-le sur ton ordonnance');
+      const lib = cp.querySelector('span'); if (lib) { lib.textContent = 'Copié'; cp.classList.add('ok'); setTimeout(() => { if (cp.isConnected) { lib.textContent = 'Copier'; cp.classList.remove('ok'); } }, 1600); }
+    };
+  };
+  app.querySelectorAll('[data-dmf]').forEach(b => b.onclick = () => {
+    MX.forme = d.formes[+b.dataset.dmf].n;
+    app.querySelectorAll('[data-dmf]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    majMorceauMX('#mxDmEmploi', emploiDMX(d, forme()), b);
+    boutons();
+  });
+  boutons();
 }
 const ICO_PILULE_MX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="m8.9 8.9 6.2 6.2"/></svg>';
 const ICO_COPIE_MX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
