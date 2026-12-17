@@ -43,6 +43,24 @@
   appliquer();
   if(mq.addEventListener) mq.addEventListener('change', function(){ if(choix()==='auto'){ appliquer(); document.dispatchEvent(new CustomEvent('drill-theme')); } });
 })();
+/* Lancement : si un fichier de Drill manque ou plante avant la fin du chargement (versions mélangées
+   après une mise à jour, réseau coupé en plein chargement), la réserve hors-ligne est vidée et Drill
+   se relance tout seul, une seule fois. */
+(function(){
+  function reparer(){
+    if(window.DRILL_PRET) return;
+    window.DRILL_ACCROC = true;          // ce lancement a eu un problème : la relance reste mémorisée (pas de boucle)
+    if(!navigator.onLine) return;
+    try{ if(sessionStorage.getItem('drill-relance')) return; sessionStorage.setItem('drill-relance','1'); }catch(e){ return; }
+    var relancer=function(){ location.reload(); };
+    if(window.caches && caches.delete) caches.delete('drill-hors-ligne-v1').then(relancer, relancer); else relancer();
+  }
+  addEventListener('error', function(e){
+    var t=e.target;
+    if(t && t.tagName==='SCRIPT'){ reparer(); return; }                             // fichier introuvable
+    if(e.filename && e.filename.indexOf(location.origin)===0) reparer();          // plantage dans un fichier de Drill
+  }, true);
+})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -261,8 +279,11 @@ h3{font-size:1.1rem;font-weight:700}
 .redir .btn.sec{width:100%}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .paysage{display:none}
+/* Téléphone tourné : Drill reste en portrait. iOS ne laisse pas une appli web bloquer la rotation,
+   on recouvre donc l'écran ; règle placée hors des mises en page larges, car un téléphone couché
+   dépasse 768 px de large et ne doit pas prendre la mise en page de l'ordinateur. */
 @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
-  .paysage{display:flex;position:fixed;inset:0;z-index:50;background:var(--email);flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font-family:var(--display);font-weight:700;font-size:1.2rem}
+  .paysage{display:flex!important;position:fixed;inset:0;z-index:1000;touch-action:none;background:var(--email);flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font-family:var(--display);font-weight:700;font-size:1.2rem}
   .paysage svg{width:48px;height:48px;color:var(--lagon)}
 }
 .groupe{margin:16px 2px 2px;font-family:var(--display);font-weight:700;font-size:.95rem;color:var(--encre-2)}
@@ -928,8 +949,6 @@ body .guide{top:var(--derive);bottom:calc(0px - var(--derive))}
   .top{padding-top:28px}
   .v-accueil > .top{display:none}
   .v-accueil .accroche{padding-top:40px}
-  /* le guide garde tout l'écran, la barre latérale reste derrière */
-  .paysage{display:none!important}
 }
 @media (min-width:1000px){
   /* Accueil : bienvenue et guide côte à côte, outils sur trois colonnes */
@@ -1774,7 +1793,7 @@ function placerPill(doux){
 /* Les cartes d'un nouvel écran arrivent en cascade (seulement celles qu'on voit) */
 const CARTES_ENTREE = '.acc-tete > *, .du-jour, .outil, .tuile, .rubrique, .mx-carte, .mx-tete, .mx-schema, .mx-astuce, .compteur, .mod-item, .mod-det, .mod-nouveau, .fav-carte, .cr-lat, .acte, .accroche, .recherche';
 function entreeCartes(sel){
-  if(!MOTION || sansMouvement.matches || enTransition()) return;   // le fondu de la transition suffit
+  if(!MOTION || sansMouvement.matches || enTransition() || entreeCartes.non) return;   // le fondu de la transition (ou l'écran de lancement) suffit
   const H=window.innerHeight, petit=!matchMedia('(min-width:768px)').matches;
   const els=[...app.querySelectorAll(sel)].filter(e=>{ const r=e.getBoundingClientRect(); return r.height && r.top<H && r.bottom>0; }).slice(0, petit ? 12 : 16);
   if(!els.length) return;
@@ -4153,13 +4172,19 @@ function fermerGuide(depuisHistorique){
   if(a) a.finished.then(fin, fin); else fin();
 }
 
+// sous l'écran de lancement, l'accueil se pose sans animation : c'est le lancement qui le fait apparaître
+entreeCartes.non = !!document.getElementById('splash');
 aller('accueil');
+entreeCartes.non = false;
 // Écran de lancement : visible un court instant à l'ouverture de l'app
 (function(){
   const sp=document.getElementById('splash'); if(!sp){ const b=document.getElementById('couleurBarre'); if(b) b.content=FOND(); return; }
   const reduit=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const barre=document.getElementById('couleurBarre');
   const fondu=(delai)=>setTimeout(()=>{ sp.classList.add('fini'); if(barre) barre.content=FOND(); setTimeout(()=>sp.remove(), 500); }, delai);
+  // filet de sécurité : quoi qu'il arrive aux animations (appli mise en arrière-plan au lancement, erreur…), l'écran s'en va
+  const filet=d=>setTimeout(()=>{ if(sp.isConnected){ if(barre) barre.content=FOND(); sp.remove(); } }, d);
+  filet(6000);
   if(reduit) return fondu(300);
   if(!MOTION){ sp.classList.add('sans-motion'); return fondu(1100); }
   const A=MOTION.animate, img=sp.querySelector('img'), logoL=sp.querySelector('.logo-l'), mot=sp.querySelector('.mot');
@@ -4167,12 +4192,20 @@ aller('accueil');
   // qui oblige à redessiner l'écran. Le fond est un disque centré sur le logo, identique au fond de l'écran,
   // qui rétrécit par mise à l'échelle au lieu d'un clip-path (repeint à chaque image).
   const disque=document.createElement('div'); disque.className='sp-disque'; sp.prepend(disque);
-  const r=logoL.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, W=window.innerWidth, H=window.innerHeight;
-  const R=Math.ceil(Math.hypot(Math.max(cx,W-cx), Math.max(cy,H-cy)))+2;
-  // dégradé recalculé sur tout le disque, aligné sur l'écran (sinon un rectangle apparaît en rétrécissant)
-  const x0=R-cx, y0=R-cy;
-  Object.assign(disque.style,{width:2*R+'px', height:2*R+'px', left:(cx-R)+'px', top:(cy-R)+'px',
-    backgroundImage:`radial-gradient(${Math.round(.7*W)}px ${Math.round(.4*H)}px at ${Math.round(x0+.25*W)}px ${Math.round(y0+.3*H)}px,rgba(127,245,221,.28),transparent 70%),linear-gradient(180deg,#20BDA1 ${y0}px,#0E9384 ${Math.round(y0+.45*H)}px,#0A3556 ${y0+H}px)`});
+  // Sur iPhone, la taille de l'écran peut encore changer pendant les premiers instants de l'appli installée
+  // (zones sûres, barre d'état) : le disque est mesuré au lancement, puis remesuré juste avant de se refermer.
+  let mesure='';
+  const poserDisque=()=>{
+    const r=logoL.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    const W=Math.max(window.innerWidth, document.documentElement.clientWidth), H=Math.max(window.innerHeight, document.documentElement.clientHeight);
+    if(mesure===[cx,cy,W,H].join()) return; mesure=[cx,cy,W,H].join();
+    const R=Math.ceil(Math.hypot(Math.max(cx,W-cx), Math.max(cy,H-cy)))+24;
+    // dégradé recalculé sur tout le disque, aligné sur l'écran (sinon un rectangle apparaît en rétrécissant)
+    const x0=R-cx, y0=R-cy;
+    Object.assign(disque.style,{width:2*R+'px', height:2*R+'px', left:(cx-R)+'px', top:(cy-R)+'px',
+      backgroundImage:`radial-gradient(${Math.round(.7*W)}px ${Math.round(.4*H)}px at ${Math.round(x0+.25*W)}px ${Math.round(y0+.3*H)}px,rgba(127,245,221,.28),transparent 70%),linear-gradient(180deg,#20BDA1 ${y0}px,#0E9384 ${Math.round(y0+.45*H)}px,#0A3556 ${y0+H}px)`});
+  };
+  poserDisque();
   // le logo arrive en rebondissant, un halo s'en échappe, les lettres montent une à une
   A(img, {opacity:[0,1]}, {duration:.35});
   A(img, {transform:['scale(.35) rotate(-14deg)','scale(1) rotate(0deg)']}, {type:'spring', bounce:.4, visualDuration:.85});
@@ -4181,15 +4214,25 @@ aller('accueil');
   A(sp.querySelectorAll('.mot i'), {transform:['translateY(110%)','translateY(0%)'], opacity:[0,1]}, {duration:.75, delay:MOTION.stagger(.08,{startDelay:.45}), ease:[.16,1,.3,1]});
   // l'écran de lancement se referme sur le logo et dévoile l'accueil
   setTimeout(()=>{
+    if(!sp.isConnected) return;
+    poserDisque();
     if(barre) barre.content=FOND();
+    sp.style.pointerEvents='none';   // l'accueil répond dès qu'il apparaît
     sp.style.background='none';   // le disque (même dégradé, même position) prend le relais
     A(logoL, {transform:['scale(1)','scale(1.08)','scale(0)']}, {duration:.8, ease:[.65,0,.35,1], times:[0,.35,1]});
     A(mot, {opacity:[1,0], transform:['translateY(0px)','translateY(10px)']}, {duration:.3, ease:'easeIn'});
     A(disque, {transform:['scale(1)','scale(0)']}, {duration:.85, ease:[.65,0,.35,1]})
       .finished.then(()=>sp.remove(), ()=>sp.remove());
+    filet(1600);
     const elements=[...document.querySelectorAll('#app .vue > *:not(.outils):not(.tuiles), #app .outils > *, #app .tuiles > *')].slice(0,12);
-    A(elements, {opacity:[0,1], transform:['translateY(22px)','translateY(0px)']}, {duration:.8, delay:MOTION.stagger(.08,{startDelay:.4}), ease:[.22,1,.36,1]});
-    A(document.querySelector('.onglets'), {transform:['translateY(90px)','translateY(0px)']}, {duration:.8, delay:.55, ease:[.22,1,.36,1]});
+    const onglets=document.querySelector('.onglets');
+    // à la fin, les styles posés par l'animation sont retirés : la feuille de style reprend la main
+    // (cartes « Bientôt » estompées, survols, barre d'onglets sans transformation résiduelle)
+    const net=els=>()=>setTimeout(()=>els.forEach(e=>{ if(e){ e.style.removeProperty('transform'); e.style.removeProperty('opacity'); } }), 40);
+    const ae=A(elements, {opacity:[0,1], transform:['translateY(22px)','translateY(0px)']}, {duration:.8, delay:MOTION.stagger(.08,{startDelay:.4}), ease:[.22,1,.36,1]});
+    const ao=A(onglets, {transform:['translateY(90px)','translateY(0px)']}, {duration:.8, delay:.55, ease:[.22,1,.36,1]});
+    if(ae && ae.finished) ae.finished.then(net(elements), net(elements));
+    if(ao && ao.finished) ao.finished.then(net([onglets]), net([onglets]));
   }, 1500);
 })();
 </script>
@@ -4346,6 +4389,12 @@ aller('accueil');
 <script>
 /* Mode hors-ligne : service worker (sw.js) et pastille « Hors connexion » */
 (function(){
+  // Android, appli installée : le téléphone reste en portrait (iOS ignore ce verrou : l'écran « Tourne ton téléphone » prend le relais)
+  try{
+    const tel = Math.min(screen.width, screen.height) < 600;
+    if(tel && matchMedia('(display-mode: standalone)').matches && screen.orientation && screen.orientation.lock)
+      screen.orientation.lock('portrait').catch(() => {});
+  }catch(e){}
   if('serviceWorker' in navigator && location.protocol !== 'file:' && !/[?&]sans-sw\b/.test(location.search)){
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
@@ -4371,6 +4420,10 @@ aller('accueil');
   addEventListener('online', majReseau); addEventListener('offline', majReseau);
   majReseau();
 })();
+// tout est chargé : la réparation automatique du lancement n'a plus lieu d'être ;
+// après un lancement sans accroc, une prochaine relance redevient possible
+window.DRILL_PRET = true;
+if(!window.DRILL_ACCROC){ try{ sessionStorage.removeItem('drill-relance'); }catch(e){} }
 </script>
 </body>
 </html>

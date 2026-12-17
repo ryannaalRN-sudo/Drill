@@ -1,14 +1,17 @@
 /* =====================================================================
    Drill — mode hors-ligne (service worker)
    ---------------------------------------------------------------------
-   En ligne : chaque fichier de l'appli est demandé au serveur (donc
-   toujours la dernière version publiée), puis gardé en réserve.
-   Hors ligne, ou réseau trop lent : la réserve prend le relais.
+   En ligne : chaque fichier de l'appli est revérifié auprès du serveur
+   (donc toujours la dernière version publiée), puis gardé en réserve.
+   Réseau absent ou trop lent à l'ouverture : la page ET tous ses
+   fichiers viennent de la réserve, pour ne jamais mélanger deux
+   versions de Drill (cause de plantages au lancement).
    Les appels à l'IA (Assistant, scanner, RCP) ne passent jamais ici.
    ===================================================================== */
 const RESERVE = 'drill-hors-ligne-v1';
 const POLICES = 'drill-polices-v1';
-const DELAI = 4000;   // au-delà, on sert la réserve sans attendre le réseau
+const DELAI_PAGE = 2000;   // ouverture : au-delà, la réserve sert la page sans attendre le réseau
+const DELAI = 4000;        // fichiers d'une page venue du réseau
 
 // Indispensable au premier lancement hors ligne
 const ESSENTIEL = [
@@ -42,13 +45,70 @@ self.addEventListener('activate', e => {
   })());
 });
 
-// Réseau d'abord (avec délai maximal), réserve sinon
-async function reseauPuisReserve(req, cle) {
-  const c = await caches.open(RESERVE);
-  const reseau = fetch(req).then(r => {
-    if (r && r.ok && r.type === 'basic') c.put(cle || req, r.clone()).catch(() => {});
-    return r;
-  });
+// Requête au serveur, toujours revérifiée (le cache HTTP de GitHub Pages garde sinon
+// jusqu'à 10 minutes une ancienne version de certains fichiers et pas des autres)
+async function auServeur(req) {
+  if (req.mode === 'navigate') {
+    const r = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+    return r.redirected ? Response.redirect(r.url, 302) : r;
+  }
+  return fetch(req, { cache: 'no-cache' });
+}
+const garderEnReserve = (c, cle, r) => { if (r && r.ok && r.type === 'basic') return c.put(cle, r.clone()).catch(() => {}); };
+
+// Pages ouvertes depuis la réserve : leurs fichiers viennent aussi de la réserve
+const DEPUIS_RESERVE = new Set();
+
+// Réserve mise à jour d'un bloc : tous les fichiers essentiels, ou rien
+let rafraichissement = null;
+function rafraichirTout() {
+  if (rafraichissement) return rafraichissement;
+  rafraichissement = (async () => {
+    const reponses = await Promise.all(ESSENTIEL.map(u => fetch(u, { cache: 'no-cache' })));
+    if (reponses.some(r => !r.ok)) return;
+    const c = await caches.open(RESERVE);
+    await Promise.all(reponses.map((r, i) => c.put(ESSENTIEL[i], r)));
+  })().catch(() => {}).finally(() => { rafraichissement = null; });
+  return rafraichissement;
+}
+
+// Ouverture d'une page : réseau d'abord (délai court), réserve sinon
+async function page(e) {
+  const req = e.request, c = await caches.open(RESERVE);
+  const cle = new URL('./', self.location).href;
+  const enReserve = () => c.match(req, { ignoreSearch: true }).then(r => r || c.match(cle));
+  const depuisReserve = r => { if (e.resultingClientId) DEPUIS_RESERVE.add(e.resultingClientId); return r; };
+  if (self.navigator && self.navigator.onLine === false) {
+    const r = await enReserve(); if (r) return depuisReserve(r);
+  }
+  const reseau = auServeur(req);
+  let minuteur, servie = false;
+  const delai = new Promise(ok => { minuteur = setTimeout(ok, DELAI_PAGE); });
+  try {
+    const r = await Promise.race([reseau, delai]);
+    if (r) {
+      clearTimeout(minuteur); servie = true;
+      if (new URL(req.url).pathname === new URL(cle).pathname) garderEnReserve(c, cle, r);
+      return r;
+    }
+  } catch (err) { clearTimeout(minuteur); }
+  const r = await enReserve();
+  if (r) {
+    // le réseau finit par répondre : toute la réserve passe à la nouvelle version, d'un bloc, pour la prochaine ouverture
+    e.waitUntil(reseau.then(n => { if (!servie && n && n.ok) return rafraichirTout(); }).catch(() => {}));
+    return depuisReserve(r);
+  }
+  return reseau;
+}
+
+// Fichiers d'une page : réseau d'abord (avec délai maximal), réserve sinon
+async function fichier(e) {
+  const req = e.request, c = await caches.open(RESERVE);
+  if (DEPUIS_RESERVE.has(e.clientId)) {
+    const r = await c.match(req, { ignoreSearch: true });
+    if (r) return r;
+  }
+  const reseau = auServeur(req).then(r => { garderEnReserve(c, req, r); return r; });
   let minuteur;
   const delai = new Promise(ok => { minuteur = setTimeout(ok, DELAI); });
   try {
@@ -56,7 +116,7 @@ async function reseauPuisReserve(req, cle) {
     if (r) { clearTimeout(minuteur); return r; }
   } catch (err) { clearTimeout(minuteur); }
   // réseau lent ou absent : la réserve, sinon on attend quand même le réseau
-  const enReserve = await c.match(cle || req, { ignoreSearch: true });
+  const enReserve = await c.match(req, { ignoreSearch: true });
   if (enReserve) { reseau.catch(() => {}); return enReserve; }
   return reseau;
 }
@@ -77,6 +137,6 @@ self.addEventListener('fetch', e => {
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') { e.respondWith(polices(req)); return; }
   if (url.origin !== self.location.origin) return;
   if (req.headers.has('range')) return;                   // lecture partielle d'un PDF : laissée au navigateur
-  if (req.mode === 'navigate') { e.respondWith(reseauPuisReserve(req, new URL('./', self.location).href)); return; }
-  e.respondWith(reseauPuisReserve(req));
+  if (req.mode === 'navigate') { e.respondWith(page(e)); return; }
+  e.respondWith(fichier(e));
 });
