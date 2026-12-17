@@ -71,3 +71,17 @@ test('apparence : sombre puis clair, mémorisé', async ({ page }, info) => {
   await page.click('.theme-menu [data-t="clair"]');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'clair');
 });
+
+test('téléphone couché : Drill demande de revenir en portrait (pas sur ordinateur)', async ({ page }, info) => {
+  await ouvrir(page);
+  const paysage = page.locator('.paysage');
+  if (info.project.name === 'telephone') {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(paysage).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(paysage).toBeHidden();
+  } else {
+    await page.setViewportSize({ width: 1280, height: 480 });
+    await expect(paysage).toBeHidden();
+  }
+});
