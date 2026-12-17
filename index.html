@@ -27,6 +27,25 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Drill">
+<!-- iPhone : image affichée par iOS pendant l'ouverture de l'appli installée (sinon un écran noir),
+     le même dégradé que l'écran de lancement de Drill (icons/lancement, une image par taille d'écran) -->
+<link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/lancement/750x1334.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/lancement/1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/lancement/1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/lancement/828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/lancement/1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/lancement/1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/lancement/1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/lancement/1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/lancement/1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/lancement/1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/lancement/1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/lancement/1260x2736.png">
+<script>
+/* Lancement : la page garde le dégradé de l'écran de lancement tant que celui-ci est affiché,
+   pour qu'aucun fond clair n'apparaisse si iOS affiche la page avant de l'avoir entièrement lue */
+document.documentElement.classList.add('lance');
+</script>
 <script>
 /* Thème : automatique (réglage du téléphone), clair ou sombre. Posé avant l'affichage pour éviter un éclair blanc. */
 (function(){
@@ -495,6 +514,8 @@ body[data-vue="cr"] .chip-pres[aria-pressed="true"],body[data-vue="cr"] .lien-sc
 .patient .champ input{width:100%;min-width:0}
 .opt{transition:border-color .15s, background .15s, transform .12s}
 .opt:active{transform:scale(.985)}
+html.lance{background:radial-gradient(70% 40% at 25% 30%,rgba(127,245,221,.28),transparent 70%),linear-gradient(180deg,#20BDA1 0%,#0E9384 45%,#0A3556 100%);background-color:#0E9384}
+html.lance body{background:transparent}
 #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
   background:radial-gradient(70% 40% at 25% 30%,rgba(127,245,221,.28),transparent 70%),linear-gradient(180deg,#20BDA1 0%,#0E9384 45%,#0A3556 100%);transition:opacity .45s ease, visibility .45s}
 #splash .sp-disque{position:fixed;z-index:0;border-radius:50%;background-color:#0E9384;background-repeat:no-repeat;
@@ -506,6 +527,11 @@ body[data-vue="cr"] .chip-pres[aria-pressed="true"],body[data-vue="cr"] .lien-sc
 #splash .halo{position:absolute;inset:-6px;border-radius:32px;border:3px solid rgba(255,255,255,.75);opacity:0}
 #splash .mot{position:relative;display:flex;overflow:hidden;padding:2px 4px 6px;font-family:var(--display);font-weight:800;font-size:2rem;letter-spacing:.02em;color:#fff}
 #splash .mot i{display:inline-block;font-style:normal}
+/* état de départ : rien n'apparaît avant l'animation (sinon le logo s'affiche, disparaît, puis rebondit) */
+#splash img{opacity:0}
+#splash .mot i{opacity:0;transform:translateY(110%)}
+#splash.sans-motion .mot i{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){ #splash img,#splash .mot i{opacity:1;transform:none} }
 #splash.sans-motion img{animation:splashLogo .7s cubic-bezier(.2,1.3,.4,1) both}
 #splash.sans-motion .mot{animation:splashTxt .6s .25s ease-out both}
 #splash.fini{opacity:0;visibility:hidden;transition:opacity .45s ease, visibility .45s}
@@ -4178,12 +4204,13 @@ aller('accueil');
 entreeCartes.non = false;
 // Écran de lancement : visible un court instant à l'ouverture de l'app
 (function(){
-  const sp=document.getElementById('splash'); if(!sp){ const b=document.getElementById('couleurBarre'); if(b) b.content=FOND(); return; }
+  const finLancement=()=>document.documentElement.classList.remove('lance');   // la page reprend son propre fond
+  const sp=document.getElementById('splash'); if(!sp){ finLancement(); const b=document.getElementById('couleurBarre'); if(b) b.content=FOND(); return; }
   const reduit=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const barre=document.getElementById('couleurBarre');
-  const fondu=(delai)=>setTimeout(()=>{ sp.classList.add('fini'); if(barre) barre.content=FOND(); setTimeout(()=>sp.remove(), 500); }, delai);
+  const fondu=(delai)=>setTimeout(()=>{ finLancement(); sp.classList.add('fini'); if(barre) barre.content=FOND(); setTimeout(()=>sp.remove(), 500); }, delai);
   // filet de sécurité : quoi qu'il arrive aux animations (appli mise en arrière-plan au lancement, erreur…), l'écran s'en va
-  const filet=d=>setTimeout(()=>{ if(sp.isConnected){ if(barre) barre.content=FOND(); sp.remove(); } }, d);
+  const filet=d=>setTimeout(()=>{ if(sp.isConnected){ finLancement(); if(barre) barre.content=FOND(); sp.remove(); } }, d);
   filet(6000);
   if(reduit) return fondu(300);
   if(!MOTION){ sp.classList.add('sans-motion'); return fondu(1100); }
@@ -4216,6 +4243,7 @@ entreeCartes.non = false;
   setTimeout(()=>{
     if(!sp.isConnected) return;
     poserDisque();
+    finLancement();
     if(barre) barre.content=FOND();
     sp.style.pointerEvents='none';   // l'accueil répond dès qu'il apparaît
     sp.style.background='none';   // le disque (même dégradé, même position) prend le relais
